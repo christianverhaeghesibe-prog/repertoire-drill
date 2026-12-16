@@ -108,7 +108,8 @@ useEffect(()=>{
    setUsername(cloud.username||"");
    setChessComUsername(cloud.chessComUsername||"");
    setChessComProfile(cloud.chessComProfile||null);
-   setFocusOpeningId(cloud.focusOpeningId||"");\n   setReviewSchedule(cloud.reviewSchedule||{});
+   setFocusOpeningId(cloud.focusOpeningId||"");
+   setReviewSchedule(cloud.reviewSchedule||{});
    if(cloud.dailyTasks)setDailyTasks(cloud.dailyTasks);
    if(cloud.visualTheme)setVisualTheme(cloud.visualTheme);
    if(cloud.pieceStyle)setPieceStyle(cloud.pieceStyle);
