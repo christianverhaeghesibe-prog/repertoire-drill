@@ -782,3 +782,33 @@
  .modal-opening-picker .opening-detail-meta p{font-size:14px}
  .modal-opening-picker .opening-line>b{font-size:17px}
 }
+
+
+/* Overview recent-game list: clear, compact, tablet-friendly results. */
+.overview-recent-games{min-width:0}
+.overview-recent-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:16px}
+.overview-recent-head h3{margin:4px 0 5px;color:var(--text);font-size:21px}
+.overview-recent-head p{margin:0;font-size:13px}
+.overview-game-list{display:grid;gap:9px}
+.overview-game-row{display:grid;grid-template-columns:66px minmax(0,1fr) auto auto;align-items:center;gap:13px;min-width:0;padding:12px;border:1px solid var(--border);border-radius:12px;background:linear-gradient(110deg,#ffffff08,#ffffff03)}
+.game-outcome{display:grid;place-items:center;min-height:38px;padding:0 8px;border-radius:8px;font-size:11px;font-weight:900;letter-spacing:.7px}
+.game-outcome.win{background:#1b9b6130;border:1px solid #35c98299;color:#83edb5}
+.game-outcome.loss{background:#e3445630;border:1px solid #f0647799;color:#ff9eaa}
+.game-outcome.draw{background:#9b8cb51c;border:1px solid #9b8cb555;color:#d0c4e7}
+.game-outcome.unknown{background:#ffffff0b;border:1px solid var(--border);color:var(--muted)}
+.overview-game-info{display:grid;gap:5px;min-width:0}
+.overview-game-info>b,.overview-game-info b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);font-size:13px}
+.overview-game-info i{font-style:normal;color:var(--muted);font-weight:500}
+.overview-game-info small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:11px}
+.overview-game-score{color:var(--text);font-size:12px;white-space:nowrap}
+.overview-game-row .practice-btn{white-space:nowrap}
+.recent-games-empty{display:grid;justify-items:center;gap:9px;padding:26px 12px;text-align:center;color:var(--muted)}
+.recent-games-empty>b{color:var(--text)}
+.recent-games-empty p{max-width:380px;margin:0;font-size:12px;line-height:1.55}
+@media(max-width:680px){
+ .overview-recent-head{align-items:flex-start;flex-direction:column}
+ .overview-game-row{grid-template-columns:56px minmax(0,1fr) auto;gap:9px;padding:10px}
+ .overview-game-score{display:none}
+ .overview-game-row .practice-btn{grid-column:2/4;justify-self:start}
+ .game-outcome{min-height:34px;font-size:10px}
+}
