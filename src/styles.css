@@ -1060,3 +1060,22 @@
 .app-shell .anime-board-frame>small{display:block;padding-top:9px;color:#f4cba9!important;font-size:8px;letter-spacing:1px;text-align:center}
 @media(max-width:760px){.app-shell .anime-epic-hero{min-height:540px;padding:28px 22px;align-items:flex-end}.app-shell .anime-epic-hero:before{background:radial-gradient(ellipse at 78% 24%,#b84d5a77,transparent 34%),linear-gradient(0deg,#100f20 0%,#151225dd 45%,#34203d 100%);background-size:cover;background-position:center}
 .app-shell .anime-epic-hero .hero-copy{width:100%;max-width:520px}.app-shell .anime-epic-hero .hero-overline{margin-top:10px}.app-shell .anime-epic-hero h2{font-size:clamp(48px,12vw,72px)}.app-shell .anime-epic-hero .hero-motto{margin-top:18px}.app-shell .anime-epic-hero .hero-stamp{top:18px;right:18px}.app-shell .anime-epic-hero .hero-scroll-mark{display:none}.app-shell .anime-board-feature{grid-template-columns:1fr}.app-shell .anime-board-frame{justify-self:center}}
+
+
+/* Match the reference board: warm maple squares, deep walnut frame, generous study size. */
+.app-shell .board{box-shadow:0 10px 28px #08061155, inset 0 0 0 2px #f4c98a55!important;}
+.app-shell .board .square.light{background:var(--board-light,#f6d9a5)!important;}
+.app-shell .board .square.dark{background:var(--board-dark,#a95f32)!important;}
+.app-shell .board{background:var(--board-frame,#512719)!important;border-color:var(--board-frame,#512719)!important;}
+.opening-detail-page .opening-detail{grid-template-columns:minmax(280px, min(48%, 560px)) minmax(0,1fr);gap:22px 28px;}
+.opening-detail-page .opening-detail-board{max-width:560px;width:100%;}
+.opening-detail-page .opening-detail-board .board{width:100%;max-width:560px;border-width:7px;}
+.app-shell .anime-board-feature{grid-template-columns:minmax(0,1fr) minmax(320px,560px);}
+.app-shell .anime-board-frame{max-width:560px;padding:14px;}
+@media(max-width:760px){
+ .opening-detail-page .opening-detail{grid-template-columns:minmax(0,1fr);}
+ .opening-detail-page .opening-detail-board{max-width:min(100%,560px);}
+ .opening-detail-page .opening-detail-board .board{max-width:560px;}
+ .app-shell .anime-board-feature{grid-template-columns:1fr;}
+ .app-shell .anime-board-frame{max-width:min(100%,560px);}
+}
