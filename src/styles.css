@@ -347,3 +347,60 @@
 @media(prefers-reduced-motion:reduce){
  .app-shell *, .app-shell *:before, .app-shell *:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+
+
+/* Anime Arena: dark violet esports atmosphere with neon-red highlights. */
+.app-shell.anime-theme-arena{
+ --anime-accent:#ff456c;
+ --anime-accent-soft:#3b1b38;
+ --anime-board-light:#e9dfec;
+ --anime-board-dark:#80658d;
+ --anime-ink:#f7efff;
+ --anime-glow:#b45cff;
+ background:
+  radial-gradient(ellipse at 82% 0%,#8d35bd28,transparent 38%),
+  radial-gradient(ellipse at 12% 65%,#ff315b12,transparent 42%),
+  #0d0b16;
+ color:#f7efff;
+}
+.app-shell.anime-theme-arena .sidebar{
+ background:linear-gradient(180deg,#171020 0%,#100c19 100%);
+}
+.app-shell.anime-theme-arena .brand-mark{
+ background:linear-gradient(145deg,#c44bff,#f13e70);
+ box-shadow:0 0 24px #d343ff55;
+}
+.app-shell.anime-theme-arena .sidebar nav button.nav-active{
+ background:linear-gradient(90deg,#ff456c2b,#a64bff12);
+ box-shadow:inset 3px 0 #ff456c;
+}
+.app-shell.anime-theme-arena .topbar{background:#100c19eF}
+.app-shell.anime-theme-arena .hero{
+ background:
+  radial-gradient(circle at 82% 32%,#b14bff35,transparent 34%),
+  radial-gradient(circle at 18% 110%,#ff3e6b24,transparent 42%),
+  linear-gradient(118deg,#21142c 0%,#171326 56%,#261326 100%);
+ border-color:#c14cff55;
+}
+.app-shell.anime-theme-arena .hero:after{
+ background:linear-gradient(110deg,transparent,#ff4b7a16,transparent);
+}
+.app-shell.anime-theme-arena .hero h2 i{color:#ff6387}
+.app-shell.anime-theme-arena .hero .btn-light{
+ background:linear-gradient(120deg,#a84bff,#f04470);
+ box-shadow:0 7px 24px #b53cff45;
+}
+.app-shell.anime-theme-arena .brand-mark,
+.app-shell.anime-theme-arena .board{
+ box-shadow:0 0 0 1px #b85bff66,0 0 30px #a33bff35,0 12px 30px #05030b77;
+}
+.app-shell.anime-theme-arena .primary{
+ background:linear-gradient(120deg,#a94cff,#f04470);
+ box-shadow:0 5px 18px #b541ff35;
+}
+.app-shell.anime-theme-arena .page-heading em{color:#ff6486}
+.app-shell.anime-theme-arena .anime-theme-option.selected,
+.app-shell.anime-theme-arena .piece-style-option.selected{
+ border-color:#ff456c;
+ box-shadow:0 0 0 3px #ff456c25,0 0 26px #a94cff24;
+}
