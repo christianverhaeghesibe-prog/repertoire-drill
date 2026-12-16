@@ -1210,3 +1210,38 @@
 .app-shell .puzzle-info .micro{color:#928a9b}
 @media(max-width:1050px){.puzzle-stats-row{grid-template-columns:repeat(2,minmax(0,1fr))}.puzzle-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.app-shell .puzzle-session-grid{grid-template-columns:minmax(0,1fr)}.app-shell .puzzle-session-grid .puzzle-info{position:static}}
 @media(max-width:680px){.app-shell .puzzle-hero{align-items:flex-start;flex-direction:column;padding:23px 19px;min-height:0}.puzzle-hero-mark{min-width:0}.puzzle-hero-copy h1{font-size:30px}.puzzle-stats-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.app-shell .puzzle-stat{padding:10px;gap:8px}.puzzle-stat-icon{flex-basis:30px;width:30px;height:30px}.puzzle-stat b{font-size:17px}.puzzle-block-heading{align-items:stretch;flex-direction:column}.puzzle-difficulty-control,.app-shell .puzzle-difficulty-control select{width:100%}.puzzle-category-grid{grid-template-columns:1fr}.puzzle-category-card>p{min-height:0}.puzzle-all-themes{align-items:stretch;flex-direction:column}.puzzle-all-themes label{align-items:stretch;flex-direction:column}.app-shell .puzzle-all-themes select{width:100%}.puzzle-session-heading{align-items:flex-start;flex-direction:column}.puzzle-live-source{align-self:flex-start}.app-shell .puzzle-session-grid .puzzle-board-card{padding:12px}.app-shell .puzzle-session-grid .board{width:100%;border-width:5px}}
+
+
+/* Puzzle training: dedicated dark violet / crimson workspace */
+.app-shell .page-content-puzzles{background:radial-gradient(ellipse at 82% 0%,#432747 0,transparent 38%),linear-gradient(145deg,#141321 0%,#1b1729 52%,#211725 100%);color:#eee7e2;min-height:calc(100vh - 66px);margin:0;max-width:none;padding:30px clamp(18px,3vw,42px) 64px}
+.app-shell:has(.page-content-puzzles){background:#171421}
+.app-shell:has(.page-content-puzzles) .topbar{background:#1b1728;border-color:#393047;color:#eee7e2}
+.app-shell:has(.page-content-puzzles) .breadcrumbs{color:#aaa0b2}
+.app-shell:has(.page-content-puzzles) .breadcrumbs b{color:#f3e8df}
+.app-shell:has(.page-content-puzzles) .live-dot{color:#c6a06b}
+.app-shell .page-content-puzzles .puzzle-stats-row,.app-shell .page-content-puzzles .puzzle-library-block{color:#eee7e2}
+.app-shell .page-content-puzzles .puzzle-stat,.app-shell .page-content-puzzles .puzzle-category-card,.app-shell .page-content-puzzles .puzzle-all-themes,.app-shell .page-content-puzzles .puzzle-info,.app-shell .page-content-puzzles .puzzle-board-card{background:linear-gradient(145deg,#262033,#201c2b);border-color:#493a50;box-shadow:0 8px 24px #08060d35}
+.app-shell .page-content-puzzles .puzzle-stat small,.app-shell .page-content-puzzles .puzzle-category-top>small{color:#b4a8ba}
+.app-shell .page-content-puzzles .puzzle-stat b,.app-shell .page-content-puzzles .puzzle-category-card h3,.app-shell .page-content-puzzles .puzzle-block-heading h2,.app-shell .page-content-puzzles .puzzle-session-heading h2,.app-shell .page-content-puzzles .puzzle-info h3{color:#f5eadd}
+.app-shell .page-content-puzzles .puzzle-stat em,.app-shell .page-content-puzzles .puzzle-category-card>p,.app-shell .page-content-puzzles .puzzle-block-heading p,.app-shell .page-content-puzzles .puzzle-info .muted{color:#b4a9b8}
+.app-shell .page-content-puzzles .eyebrow{color:#c7a36f}
+.app-shell .page-content-puzzles .puzzle-difficulty-control,.app-shell .page-content-puzzles .puzzle-all-themes label{color:#c1b2c4}
+.app-shell .page-content-puzzles .puzzle-difficulty-control select,.app-shell .page-content-puzzles .puzzle-all-themes select{background:#171421;color:#f2e7dc;border-color:#59465d}
+.app-shell .page-content-puzzles .puzzle-category-card .puzzle-theme{background:#31283b;border-color:#55445d;color:#e1d5e2}
+.app-shell .page-content-puzzles .puzzle-category-card .puzzle-theme:hover,.app-shell .page-content-puzzles .puzzle-category-card .puzzle-theme.active{background:#593247;border-color:#d29a6c;color:#ffe0ad}
+.app-shell .page-content-puzzles .puzzle-session-grid .puzzle-board-card{background:#211c2c}
+.app-shell .page-content-puzzles .puzzle-info .puzzle-actions .chip{background:#302638;color:#f0dfd4;border-color:#705267}
+.app-shell .page-content-puzzles .puzzle-thinking-list strong{color:#f1e4d7}
+.app-shell .page-content-puzzles .puzzle-thinking-list small{color:#b7aabc}
+.app-shell .page-content-puzzles .puzzle-info .micro{color:#a99bae}
+.puzzle-theme-search{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px 13px;border:1px solid #59465d;border-radius:9px;background:#211c2c;color:#c7a36f}
+.puzzle-theme-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#f4e8df;font-size:11px}
+.puzzle-theme-search input::placeholder{color:#95899b}
+.puzzle-theme-search span{color:#c2b2c6;font:9px "DM Mono",monospace;white-space:nowrap}
+.app-shell .page-content-puzzles .puzzle-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.app-shell .page-content-puzzles .puzzle-category-card{padding:16px}
+.app-shell .page-content-puzzles .puzzle-category-card>p{min-height:0}
+.app-shell .page-content-puzzles .puzzle-category-chips{display:flex;flex-wrap:wrap;gap:7px}
+.app-shell .page-content-puzzles .puzzle-category-card .puzzle-theme{border-radius:20px;padding:7px 10px}
+.app-shell .page-content-puzzles .puzzle-category-card .puzzle-theme:disabled{opacity:.7}
+@media(max-width:780px){.app-shell .page-content-puzzles .puzzle-category-grid{grid-template-columns:1fr}.puzzle-theme-search{flex-wrap:wrap}.puzzle-theme-search input{flex-basis:70%}}
