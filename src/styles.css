@@ -897,78 +897,36 @@
 @media(max-width:760px){.opening-detail-page .opening-detail{grid-template-columns:1fr;}.opening-detail-page .opening-detail-board,.opening-detail-page .opening-line,.opening-detail-page .opening-detail-actions,.opening-detail-page .micro{grid-column:1;grid-row:auto;}.opening-detail-page .opening-detail-board{max-width:min(100%,420px);}}
 
 
-/* Material piece finishes — applied to every board, including previews and drills. */
-.app-shell.piece-style-wood .board .square .white-piece,
-.app-shell.piece-style-wood .piece-sample.sample-wood{
-  color:#d9a45f!important;-webkit-text-fill-color:transparent;
-  background-image:repeating-linear-gradient(12deg,#f6d69a 0 3px,#c88b45 3px 6px,#e7b66f 6px 9px,#a96c35 9px 11px);
-  background-clip:text;-webkit-background-clip:text;
-  -webkit-text-stroke:.45px #74431f;
-  filter:drop-shadow(0 2px 1px #24170d99)!important;
+
+/* Solid chess silhouettes with reliable material colouring on every board. */
+.app-shell .board .square .white-piece,
+.app-shell .board .square .black-piece{
+  background:none!important;
+  background-image:none!important;
+  background-clip:border-box!important;
+  -webkit-background-clip:border-box!important;
+  -webkit-text-fill-color:currentColor!important;
+  filter:drop-shadow(0 2px 2px #0008)!important;
   text-shadow:none!important;
 }
-.app-shell.piece-style-wood .board .square .black-piece{
-  color:#633719!important;-webkit-text-fill-color:transparent;
-  background-image:repeating-linear-gradient(12deg,#9b6030 0 3px,#4b2818 3px 6px,#754323 6px 9px,#321b12 9px 11px);
-  background-clip:text;-webkit-background-clip:text;
-  -webkit-text-stroke:.45px #24130d;
-  filter:drop-shadow(0 2px 1px #080604bb)!important;
-  text-shadow:none!important;
-}
-.app-shell.piece-style-metal .board .square .white-piece,
-.app-shell.piece-style-metal .piece-sample.sample-metal{
-  color:#e7edf3!important;-webkit-text-fill-color:transparent;
-  background-image:linear-gradient(145deg,#fff 0%,#aebbc8 18%,#f8fbff 34%,#778797 49%,#f4f7fa 65%,#9aa9b8 82%,#fff 100%);
-  background-clip:text;-webkit-background-clip:text;
-  -webkit-text-stroke:.45px #596777;
-  filter:drop-shadow(0 2px 2px #11182799)!important;
-  text-shadow:none!important;
-}
-.app-shell.piece-style-metal .board .square .black-piece{
-  color:#303a47!important;-webkit-text-fill-color:transparent;
-  background-image:linear-gradient(145deg,#aeb8c4 0%,#4c5868 18%,#202a38 42%,#8995a3 58%,#303b49 76%,#111827 100%);
-  background-clip:text;-webkit-background-clip:text;
-  -webkit-text-stroke:.5px #111923;
-  filter:drop-shadow(0 2px 2px #000b)!important;
-  text-shadow:none!important;
-}
-.app-shell.piece-style-marble .board .square .white-piece,
-.app-shell.piece-style-marble .piece-sample.sample-marble{
-  color:#f7f6f2!important;-webkit-text-fill-color:transparent;
-  background-image:repeating-linear-gradient(132deg,#fff 0 8px,#d8d6d1 9px 10px,#f2f0eb 12px 21px,#b9b8b5 22px 23px,#fff 25px 34px);
-  background-clip:text;-webkit-background-clip:text;
-  -webkit-text-stroke:.55px #777a80;
-  filter:drop-shadow(0 2px 2px #11182788)!important;
-  text-shadow:none!important;
-}
-.app-shell.piece-style-marble .board .square .black-piece{
-  color:#34343b!important;-webkit-text-fill-color:transparent;
-  background-image:repeating-linear-gradient(132deg,#777983 0 8px,#292b33 9px 10px,#4a4c55 12px 21px,#171920 22px 23px,#666873 25px 34px);
-  background-clip:text;-webkit-background-clip:text;
-  -webkit-text-stroke:.5px #171820;
-  filter:drop-shadow(0 2px 2px #000b)!important;
-  text-shadow:none!important;
-}
-.app-shell.piece-style-glass .board .square .white-piece,
-.app-shell.piece-style-glass .piece-sample.sample-glass{
-  color:#dff8ff!important;-webkit-text-fill-color:transparent;
-  background-image:linear-gradient(135deg,#fff 0%,#bceeff 22%,#f5ffff 39%,#76bad5 54%,#e6fbff 72%,#9ed8ed 88%,#fff 100%);
-  background-clip:text;-webkit-background-clip:text;
-  -webkit-text-stroke:.5px #4c9bb8;
-  filter:drop-shadow(0 2px 3px #15384b99) drop-shadow(0 0 3px #a8edff88)!important;
-  text-shadow:none!important;
-}
-.app-shell.piece-style-glass .board .square .black-piece{
-  color:#183d58!important;-webkit-text-fill-color:transparent;
-  background-image:linear-gradient(135deg,#a9eaff 0%,#285d7b 22%,#102d48 43%,#5e9fbd 59%,#15334f 78%,#081d32 100%);
-  background-clip:text;-webkit-background-clip:text;
-  -webkit-text-stroke:.5px #09283f;
-  filter:drop-shadow(0 2px 3px #000b)!important;
-  text-shadow:none!important;
-}
-.app-shell.piece-style-wood .piece-sample.sample-wood,
-.app-shell.piece-style-metal .piece-sample.sample-metal,
-.app-shell.piece-style-marble .piece-sample.sample-marble,
-.app-shell.piece-style-glass .piece-sample.sample-glass{
-  font-size:clamp(22px,2.4vw,30px);
-}
+.app-shell.piece-style-classic .board .square .white-piece{color:#f7f4e9!important;-webkit-text-stroke:.45px #4c5149;}
+.app-shell.piece-style-classic .board .square .black-piece{color:#242a30!important;-webkit-text-stroke:.35px #d5d9d4;}
+.app-shell.piece-style-wood .board .square .white-piece{color:#e7b66f!important;-webkit-text-stroke:.7px #74431f;filter:drop-shadow(0 2px 2px #25170dcc)!important;}
+.app-shell.piece-style-wood .board .square .black-piece{color:#754323!important;-webkit-text-stroke:.65px #321b12;filter:drop-shadow(0 2px 2px #080604cc)!important;}
+.app-shell.piece-style-metal .board .square .white-piece{color:#dce5ef!important;-webkit-text-stroke:.7px #68798b;text-shadow:0 1px 0 #fff,0 -1px 0 #9eacba!important;filter:drop-shadow(0 2px 2px #111827aa)!important;}
+.app-shell.piece-style-metal .board .square .black-piece{color:#4b5868!important;-webkit-text-stroke:.7px #17202b;text-shadow:0 1px 0 #aeb8c4!important;filter:drop-shadow(0 2px 2px #000c)!important;}
+.app-shell.piece-style-marble .board .square .white-piece{color:#f0eee8!important;-webkit-text-stroke:.7px #8b8b8b;text-shadow:0 1px 0 #fff,0 -1px 0 #c6c4bd!important;filter:drop-shadow(0 2px 2px #11182799)!important;}
+.app-shell.piece-style-marble .board .square .black-piece{color:#555760!important;-webkit-text-stroke:.7px #24252b;text-shadow:0 1px 0 #a9a9a9!important;filter:drop-shadow(0 2px 2px #000c)!important;}
+.app-shell.piece-style-glass .board .square .white-piece{color:#c8f2ff!important;-webkit-text-stroke:.7px #4c9bb8;text-shadow:0 1px 0 #fff,0 0 5px #a8edff!important;filter:drop-shadow(0 2px 3px #15384baa)!important;}
+.app-shell.piece-style-glass .board .square .black-piece{color:#286783!important;-webkit-text-stroke:.7px #09283f;text-shadow:0 1px 0 #a9eaff!important;filter:drop-shadow(0 2px 3px #000c)!important;}
+.app-shell.piece-style-sakura .board .square .white-piece{color:#ffe0ef!important;-webkit-text-stroke:.5px #a94c7a;filter:drop-shadow(0 0 4px #f28fbd)!important;}
+.app-shell.piece-style-sakura .board .square .black-piece{color:#9e4776!important;-webkit-text-stroke:.5px #4e1f3a;filter:drop-shadow(0 2px 2px #0009)!important;}
+.app-shell.piece-style-neon .board .square .white-piece{color:#bafff8!important;-webkit-text-stroke:.55px #177d79;filter:drop-shadow(0 0 4px #61fff1)!important;}
+.app-shell.piece-style-neon .board .square .black-piece{color:#176f75!important;-webkit-text-stroke:.55px #092f38;filter:drop-shadow(0 0 5px #61fff1)!important;}
+.app-shell.piece-style-shadow .board .square .white-piece{color:#dedee5!important;-webkit-text-stroke:.55px #555563;filter:drop-shadow(0 3px 3px #000c)!important;}
+.app-shell.piece-style-shadow .board .square .black-piece{color:#181922!important;-webkit-text-stroke:.55px #777985;filter:drop-shadow(0 3px 3px #000c)!important;}
+.piece-sample{font-family:"DejaVu Sans","Segoe UI Symbol","Noto Sans Symbols 2",serif!important;color:#e8e1d3!important;text-shadow:0 1px 1px #111!important;}
+.piece-sample.sample-wood{color:#d9a15a!important;text-shadow:0 1px 0 #5c3218,0 2px 2px #000!important;}
+.piece-sample.sample-metal{color:#cbd5e1!important;text-shadow:0 1px 0 #fff,0 -1px 0 #596777,0 2px 2px #000!important;}
+.piece-sample.sample-marble{color:#ece9e1!important;text-shadow:0 1px 0 #fff,0 -1px 0 #777,0 2px 2px #000!important;}
+.piece-sample.sample-glass{color:#b9edff!important;text-shadow:0 0 5px #79dfff,0 2px 2px #000!important;}
