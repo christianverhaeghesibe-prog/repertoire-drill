@@ -112,3 +112,20 @@
 
 .puzzle-tools{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:0 0 15px;padding:13px 15px;background:#fff;border:1px solid var(--line);border-radius:9px}.puzzle-tools label{display:grid;gap:6px;min-width:190px;color:#71808a;font:9px 'DM Mono',monospace;letter-spacing:.8px}.puzzle-tools select{min-width:190px;border:1px solid #d5dee4;border-radius:6px;background:#fbfcfd;padding:9px 10px;color:#344451;font:11px 'DM Sans',sans-serif}.puzzle-tools .chip{display:inline-flex;align-items:center;gap:7px}.puzzle-tags{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:12px}.puzzle-tags span{padding:5px 8px;border-radius:20px;background:#eef4e9;color:#577543;font-size:9px;text-transform:capitalize}.puzzle-actions{display:grid;gap:8px}.puzzle-actions .chip.full{width:100%;margin-top:0}.puzzle-info .micro{display:block;margin-top:13px;line-height:1.6}
 @media(max-width:760px){.puzzle-tools{align-items:stretch;flex-direction:column}.puzzle-tools label,.puzzle-tools select{width:100%;min-width:0}.puzzle-tools .chip{justify-content:center}}
+
+
+/* Lichess-style puzzle theme library */
+.puzzle-section-library{margin:0 0 18px}
+.puzzle-section-heading{display:flex;flex-direction:column;gap:4px;margin:0 0 10px}
+.puzzle-section-heading>b{font-size:15px;color:#304139}
+.puzzle-section-heading>span{font-size:11px;color:#7a8780}
+.puzzle-section-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.puzzle-section-card{min-width:0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:13px}
+.puzzle-section-card>div:first-child{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.puzzle-section-card>div:first-child>b{font-size:12px;color:#33443a}
+.puzzle-section-card>div:first-child>small{font-size:10px;color:#87918b;line-height:1.45}
+.puzzle-theme-buttons{display:flex;flex-wrap:wrap;gap:6px}
+.puzzle-theme{border:1px solid #dfe6dc;background:#f7f9f5;color:#52634f;border-radius:6px;padding:6px 9px;font-size:10px;cursor:pointer;transition:background .15s,border-color .15s}
+.puzzle-theme:hover,.puzzle-theme.active{background:#e8f1e2;border-color:#94b47f;color:#36532e}
+.puzzle-theme:disabled{opacity:.55;cursor:wait}
+@media(max-width:680px){.puzzle-section-grid{grid-template-columns:1fr}.puzzle-section-card{padding:12px}.puzzle-theme{font-size:10px}}
