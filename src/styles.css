@@ -895,3 +895,80 @@
 .opening-detail-page .opening-detail-actions{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;}
 .opening-detail-page .micro{grid-column:1/-1;}
 @media(max-width:760px){.opening-detail-page .opening-detail{grid-template-columns:1fr;}.opening-detail-page .opening-detail-board,.opening-detail-page .opening-line,.opening-detail-page .opening-detail-actions,.opening-detail-page .micro{grid-column:1;grid-row:auto;}.opening-detail-page .opening-detail-board{max-width:min(100%,420px);}}
+
+
+/* Material piece finishes — applied to every board, including previews and drills. */
+.app-shell.piece-style-wood .board .square .white-piece,
+.app-shell.piece-style-wood .piece-sample.sample-wood{
+  color:#d9a45f!important;-webkit-text-fill-color:transparent;
+  background-image:repeating-linear-gradient(12deg,#f6d69a 0 3px,#c88b45 3px 6px,#e7b66f 6px 9px,#a96c35 9px 11px);
+  background-clip:text;-webkit-background-clip:text;
+  -webkit-text-stroke:.45px #74431f;
+  filter:drop-shadow(0 2px 1px #24170d99)!important;
+  text-shadow:none!important;
+}
+.app-shell.piece-style-wood .board .square .black-piece{
+  color:#633719!important;-webkit-text-fill-color:transparent;
+  background-image:repeating-linear-gradient(12deg,#9b6030 0 3px,#4b2818 3px 6px,#754323 6px 9px,#321b12 9px 11px);
+  background-clip:text;-webkit-background-clip:text;
+  -webkit-text-stroke:.45px #24130d;
+  filter:drop-shadow(0 2px 1px #080604bb)!important;
+  text-shadow:none!important;
+}
+.app-shell.piece-style-metal .board .square .white-piece,
+.app-shell.piece-style-metal .piece-sample.sample-metal{
+  color:#e7edf3!important;-webkit-text-fill-color:transparent;
+  background-image:linear-gradient(145deg,#fff 0%,#aebbc8 18%,#f8fbff 34%,#778797 49%,#f4f7fa 65%,#9aa9b8 82%,#fff 100%);
+  background-clip:text;-webkit-background-clip:text;
+  -webkit-text-stroke:.45px #596777;
+  filter:drop-shadow(0 2px 2px #11182799)!important;
+  text-shadow:none!important;
+}
+.app-shell.piece-style-metal .board .square .black-piece{
+  color:#303a47!important;-webkit-text-fill-color:transparent;
+  background-image:linear-gradient(145deg,#aeb8c4 0%,#4c5868 18%,#202a38 42%,#8995a3 58%,#303b49 76%,#111827 100%);
+  background-clip:text;-webkit-background-clip:text;
+  -webkit-text-stroke:.5px #111923;
+  filter:drop-shadow(0 2px 2px #000b)!important;
+  text-shadow:none!important;
+}
+.app-shell.piece-style-marble .board .square .white-piece,
+.app-shell.piece-style-marble .piece-sample.sample-marble{
+  color:#f7f6f2!important;-webkit-text-fill-color:transparent;
+  background-image:repeating-linear-gradient(132deg,#fff 0 8px,#d8d6d1 9px 10px,#f2f0eb 12px 21px,#b9b8b5 22px 23px,#fff 25px 34px);
+  background-clip:text;-webkit-background-clip:text;
+  -webkit-text-stroke:.55px #777a80;
+  filter:drop-shadow(0 2px 2px #11182788)!important;
+  text-shadow:none!important;
+}
+.app-shell.piece-style-marble .board .square .black-piece{
+  color:#34343b!important;-webkit-text-fill-color:transparent;
+  background-image:repeating-linear-gradient(132deg,#777983 0 8px,#292b33 9px 10px,#4a4c55 12px 21px,#171920 22px 23px,#666873 25px 34px);
+  background-clip:text;-webkit-background-clip:text;
+  -webkit-text-stroke:.5px #171820;
+  filter:drop-shadow(0 2px 2px #000b)!important;
+  text-shadow:none!important;
+}
+.app-shell.piece-style-glass .board .square .white-piece,
+.app-shell.piece-style-glass .piece-sample.sample-glass{
+  color:#dff8ff!important;-webkit-text-fill-color:transparent;
+  background-image:linear-gradient(135deg,#fff 0%,#bceeff 22%,#f5ffff 39%,#76bad5 54%,#e6fbff 72%,#9ed8ed 88%,#fff 100%);
+  background-clip:text;-webkit-background-clip:text;
+  -webkit-text-stroke:.5px #4c9bb8;
+  filter:drop-shadow(0 2px 3px #15384b99) drop-shadow(0 0 3px #a8edff88)!important;
+  text-shadow:none!important;
+}
+.app-shell.piece-style-glass .board .square .black-piece{
+  color:#183d58!important;-webkit-text-fill-color:transparent;
+  background-image:linear-gradient(135deg,#a9eaff 0%,#285d7b 22%,#102d48 43%,#5e9fbd 59%,#15334f 78%,#081d32 100%);
+  background-clip:text;-webkit-background-clip:text;
+  -webkit-text-stroke:.5px #09283f;
+  filter:drop-shadow(0 2px 3px #000b)!important;
+  text-shadow:none!important;
+}
+.app-shell.piece-style-wood .piece-sample.sample-wood,
+.app-shell.piece-style-metal .piece-sample.sample-metal,
+.app-shell.piece-style-marble .piece-sample.sample-marble,
+.app-shell.piece-style-glass .piece-sample.sample-glass{
+  font-size:clamp(22px,2.4vw,30px);
+}
