@@ -616,3 +616,7 @@
 .opening-exercise-board{max-width:430px;width:100%}
 @media(max-width:850px){.endgame-layout,.middlegame-study,.opening-exercise-results{grid-template-columns:1fr}.endgame-layout>div:first-child,.middlegame-position,.opening-exercise-board{max-width:520px;width:100%;margin-inline:auto}.principle-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.plan-library{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.plan-library{grid-template-columns:1fr 1fr}.principle-grid{grid-template-columns:1fr 1fr}.endgame-controls>*{width:100%}.opening-exercise-actions>*{width:100%;justify-content:center}}
+
+
+/* MiracleWizard Chess brand identity */
+.brand{gap:12px}.brand-mark{background:linear-gradient(145deg,#8b35d8,#d62958);color:#fff;box-shadow:0 0 22px #b33cff55;border:1px solid #d88cff66}.brand b{font-size:13px;letter-spacing:1.15px;color:#f7edff;white-space:nowrap}.brand b span{color:#e35aff}.brand small{font-size:7px;letter-spacing:1.25px;color:#d4b8e8}.hero h2{max-width:620px}.hero h2 i{color:#e45aff}.page-heading h1 em{color:#d64cff}
