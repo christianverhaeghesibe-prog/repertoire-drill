@@ -1,35 +1,35 @@
-# GM Lines v2 — iPad-first chess training platform
+# GM Lines
 
-Vite + React front-end prototype for an advanced personalised chess opening coach.
+A responsive, iPad-friendly chess training workspace built with React, Vite and chess.js.
+
+## Current features
+
+- Personal opening repertoire stored in this browser.
+- Add opening lines and notes, delete entries, and import PGN files.
+- Lichess daily puzzle with a playable board and move validation against the published solution.
+- Lichess opening explorer using master-game statistics for the current board position.
+- Import up to 50 recent public games from a Lichess username.
+- Local progress counters for puzzle solves, repertoire lines and imported games.
+- Responsive layout for desktop, tablet and mobile.
 
 ## Run locally
+
 ```bash
 npm install
 npm run dev
-npm run build
 ```
 
-## Prototype included
-- Responsive iPad-first dashboard, sidebar and mobile navigation
-- Repertoire, game-analysis, puzzle, drill and progress workspaces
-- Chessboard display and answer-selection interaction
-- Account-connection UX for Chess.com and Lichess
-- Clearly labelled sample metrics and sample repertoire content
+Create a production build with `npm run build`.
 
-## Required before production
-This is a front-end prototype. Account buttons, analytics, puzzle content and recommendation cards are not live integrations.
+## Data and privacy
 
-1. Lichess: implement OAuth Authorization Code + PKCE on a backend; store tokens encrypted server-side; request minimum read scopes; import games through the official API.
-2. Chess.com: use its public Published-Data API for public profile/game archives by username. This is not equivalent to private-account OAuth. Confirm current access policy and rate limits.
-3. Ingestion: store PGN, player colour, time control, result, opening metadata and source IDs; deduplicate imports.
-4. Analysis: run Stockfish in a worker/service with configurable depth, multi-PV and time limits; persist evaluations and best lines.
-5. Personalisation: classify recurring opening positions and errors; schedule spaced repetition; base recommendations on imported games.
-6. Puzzles: integrate a licensed curated source and validate every FEN/solution.
-7. Security: add authentication, consent, disconnect/revoke, data export/deletion, rate limits and per-user access controls.
+The app uses Lichess public endpoints for daily puzzles, the opening explorer and public game exports. Public features do not require a Lichess API token. Personal repertoire, imported game list and puzzle count are saved in the browser's local storage.
 
-## Defaults
-- Rating: 2200+
-- Style: aggressive and positional
-- Providers: Chess.com and Lichess
+No Lichess access token should be placed in frontend source code or committed to this repository. Private account features would require a server-side API route and a secret stored in Vercel environment variables.
 
-Design: graphite/olive palette, lime accent, editorial serif display accents, compact data typography and touch-friendly responsive layouts.
+## Current limitations
+
+- Chess.com account integration is not implemented.
+- Lichess private-account authorisation is not implemented.
+- Engine analysis, cloud synchronisation, spaced-repetition scheduling and opening-tree drill mode are not implemented yet.
+- Opening explorer statistics depend on Lichess service availability and its dataset.
