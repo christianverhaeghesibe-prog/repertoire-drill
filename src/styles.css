@@ -6,3 +6,30 @@
 
 .practice-btn{display:inline-flex;align-items:center;gap:5px;border:1px solid #cbdcbd;background:#f0f7eb;color:#4f733c;border-radius:6px;padding:7px 9px;font-size:9px;font-weight:700;white-space:nowrap}.drill-board{width:min(100%,390px);margin:0 auto}.drill-board .board{width:100%}.drill-feedback{font-size:11px;color:#49683a;background:#eff6e9;border-radius:7px;padding:10px;margin:12px 0 7px}.modal .micro{display:block;text-align:center}
 @media(max-width:480px){.practice-btn{padding:7px 6px;font-size:8px}.rep-row{gap:6px}.rep-row>div:nth-child(2){min-width:0}.rep-row small{max-width:180px}}
+
+/* Refined chessboard: clear coordinates, tactile frame and high-contrast Staunton glyphs. */
+.board{width:min(100%,600px);border:9px solid #26352f;border-radius:10px;box-shadow:0 12px 30px #18251f30,0 2px 4px #17251e55;background:#26352f;gap:0}
+.square.light{background:#eee9dc}
+.square.dark{background:#78977f}
+.square.selected{background:#e8cf58}
+.square.target:after{width:26%;height:26%;background:#263d32b8}
+.square span{font-family:"DejaVu Sans","Segoe UI Symbol",serif;font-size:clamp(25px,5vw,58px);line-height:1;transform:translateY(-1px);transition:transform .12s ease;filter:drop-shadow(0 2px 1px #17251e38)}
+.square:hover span{transform:translateY(-3px)}
+.square .white-piece{color:#fffdf6;text-shadow:0 1px 0 #344039,1px 0 0 #344039,-1px 0 0 #344039,0 -1px 0 #344039,0 3px 2px #17251e66!important}
+.square .black-piece{color:#26312d;text-shadow:0 1px 0 #e7e1d3,1px 0 0 #e7e1d3,-1px 0 0 #e7e1d3,0 -1px 0 #e7e1d3,0 3px 2px #17251e55}
+.square i,.square em{font-size:clamp(7px,.9vw,10px);font-weight:700;color:#35443a}
+.square.dark i,.square.dark em{color:#f6f2e8}
+.hero-board{max-width:330px}
+.hero-board .board{border-width:7px}
+.explorer-grid .board,.puzzle-grid .board{width:min(100%,600px)}
+.drill-board .board{width:100%}
+.chesscom-connect{display:block;margin-bottom:14px}
+.chesscom-brand{margin-bottom:12px}
+.chesscom-brand>b,.chesscom-brand>small{display:block}
+.chesscom-brand>b{font-size:13px;color:#2d3e49}
+.chesscom-brand>small{font-size:10px;color:#75848f;margin-top:4px}
+.chesscom-brand>a{display:inline-flex;align-items:center;gap:5px;color:#527c3c;text-decoration:none;font-size:10px;margin-top:8px}
+.chesscom-connect .import-controls{width:100%;max-width:620px}
+.chesscom-connect>.micro{margin:9px 0 0}
+@media(max-width:760px){.board{border-width:6px;border-radius:7px}.square span{font-size:clamp(24px,10.5vw,54px)}.hero-board{max-width:320px}}
+@media(max-width:420px){.board{border-width:4px}.square span{font-size:clamp(22px,10vw,43px)}}
