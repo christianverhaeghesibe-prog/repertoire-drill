@@ -1079,3 +1079,19 @@
  .app-shell .anime-board-feature{grid-template-columns:1fr;}
  .app-shell .anime-board-frame{max-width:min(100%,560px);}
 }
+
+/* Private owner sign-in gate */
+.mw-auth-screen{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 18% 12%,#6b315c66,transparent 42%),radial-gradient(ellipse at 85% 88%,#8d354b55,transparent 40%),#100e1c;color:#f8edf7}
+.mw-auth-card{width:min(100%,420px);padding:38px;border:1px solid #d5a15b66;border-radius:22px;background:linear-gradient(155deg,#21192fef,#171421f5);box-shadow:0 24px 80px #05040a99;display:flex;flex-direction:column;gap:12px}
+.mw-auth-mark{width:54px;height:54px;display:grid;place-items:center;border-radius:16px;background:linear-gradient(145deg,#e7bd72,#9a493f);color:#241525;font-weight:900;letter-spacing:1px}
+.mw-auth-card>small:first-of-type{margin-top:8px;color:#e5b96d;letter-spacing:2px;font-size:10px}
+.mw-auth-card h1{margin:2px 0;font-size:30px;color:#fff4df}
+.mw-auth-card p{margin:0 0 12px;color:#c7b9cd;line-height:1.6;font-size:14px}
+.mw-auth-card label{font-size:12px;color:#e9d8e8;font-weight:700;margin-top:4px}
+.mw-auth-card input{width:100%;box-sizing:border-box;border:1px solid #746078;background:#110f1b;color:#fff;padding:13px 14px;border-radius:10px;font:inherit;outline:none}
+.mw-auth-card input:focus{border-color:#e4b66d;box-shadow:0 0 0 3px #e4b66d22}
+.mw-auth-submit{border:0;border-radius:10px;padding:14px;background:linear-gradient(100deg,#e6bd74,#c66b55);color:#211526;font-weight:800;font-size:14px;margin-top:8px;cursor:pointer}
+.mw-auth-submit:disabled{opacity:.6;cursor:wait}
+.mw-auth-message{padding:10px 12px;border:1px solid #c86d7966;border-radius:9px;background:#a332451f;color:#ffd2d6;font-size:12px;line-height:1.5}
+.mw-auth-foot{margin-top:8px;color:#a99bae;font-size:11px;text-align:center;line-height:1.5}
+.mw-signout{width:100%;margin:12px 0;padding:9px;border:1px solid #806c8b;border-radius:8px;background:#20192c;color:#d9c7dc;cursor:pointer;font:inherit;font-size:12px}
