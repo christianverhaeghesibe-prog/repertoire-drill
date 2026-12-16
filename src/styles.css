@@ -872,3 +872,11 @@
 
 /* User-selected workspace background colour. */
 .app-shell .main-area{background-color:var(--custom-page-bg,#edf1f4)}
+
+
+/* Appearance Studio: an explicitly chosen custom colour replaces the themed page backdrop across the workspace. */
+.app-shell.custom-background-active{background:var(--custom-page-bg,#edf1f4)!important;}
+.app-shell.custom-background-active .main-area{background:var(--custom-page-bg,#edf1f4)!important;background-image:none!important;}
+.app-shell.custom-background-active .page-content{background:transparent!important;}
+.drill-queue-next{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px;padding:14px 16px;border:1px solid #bd83ff55;border-radius:12px;background:linear-gradient(110deg,#8f43bd20,#ef416c14);color:var(--anime-ink,#f7efff);}
+.drill-queue-next span{font-size:13px;font-weight:600;}
