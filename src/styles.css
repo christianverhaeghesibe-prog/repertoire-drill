@@ -633,3 +633,51 @@
 .opening-variation strong{font-size:13px}
 .opening-variation small{color:var(--muted);line-height:1.45}
 .opening-variation span{font-size:11px;color:#a56bff;overflow-wrap:anywhere}
+
+
+.modal-backdrop-wide{padding:10px;align-items:stretch}
+.modal-game-analysis{width:min(1580px,100%);height:calc(100vh - 20px);max-height:none;overflow:auto;padding:22px 24px;background:#111522;color:#edf0fb;border:1px solid #34304f;border-radius:16px;box-shadow:0 24px 90px #0009}
+.modal-game-analysis .modal-head{border-bottom:1px solid #302d45;padding-bottom:14px;margin-bottom:16px}
+.modal-game-analysis .modal-head h3{color:#f4f0ff;font-size:18px}
+.modal-game-analysis .modal-head button{color:#c6bddf}
+.game-review-room{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,.8fr);gap:18px;align-items:start}
+.game-review-main{min-width:0}
+.game-review-topline{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.game-review-topline b{display:block;font-size:16px;color:#f4f0ff}
+.game-review-topline b span{color:#9e91bb;font-weight:400}
+.game-review-topline small{display:block;color:#a49bb9;font-size:11px;margin-top:5px}
+.review-board-large{width:min(100%,760px);margin:0 auto 12px}
+.review-board-large .board-wrap{width:100%;max-width:760px}
+.review-board-large .board{width:100%;border:5px solid #24223a}
+.game-review-main .review-controls{justify-content:center;align-items:center;margin:10px 0 16px}
+.modal-game-analysis .review-controls .chip{background:#242238;color:#e9e3fa;border-color:#494263}
+.modal-game-analysis .review-controls .primary{background:#8c55e8;color:white;border:1px solid #a477f1}
+.review-position-label{font-size:11px;color:#c5badc;min-width:100px;text-align:center}
+.game-review-sidebar{display:grid;gap:12px;min-width:0}
+.review-side-card,.review-analysis-card{background:#191a2b;border:1px solid #35314e;border-radius:12px;padding:14px}
+.review-side-card>small,.review-analysis-heading small{display:block;font:10px "DM Mono",monospace;letter-spacing:1.2px;color:#a99acb;margin-bottom:10px}
+.review-moves-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;max-height:350px;overflow:auto}
+.modal-game-analysis .review-move{min-width:0;padding:7px 5px;background:#232238;border-color:#3b3655;color:#e8e4f2;font-size:11px}
+.modal-game-analysis .review-move.active{background:#57378b;border-color:#a477f1;color:white}
+.review-side-card p{color:#c4bfd3;font-size:12px;line-height:1.55;margin:7px 0}
+.review-side-card>b{color:#f1e9ff}
+.review-side-card>small:last-child{color:#b8add2}
+.review-analysis-card{margin-top:16px}
+.review-analysis-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.review-analysis-heading b{display:block;color:#f2ecff;font-size:14px}
+.review-progress{height:8px;border-radius:10px;background:#302b45;overflow:hidden;margin:15px 0 7px}
+.review-progress>div{height:100%;background:#a16af1;transition:width .15s}
+.review-analysis-card .micro{color:#a9a2bb;line-height:1.5}
+.review-grade-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+.review-grade-summary>div{background:#242238;border-radius:9px;padding:10px}
+.review-grade-summary b{display:block;color:#f4efff;font-size:20px}
+.review-grade-summary small{color:#b8aecb;font-size:10px}
+.review-findings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:230px;overflow:auto}
+.review-finding{display:flex;align-items:center;gap:7px;min-width:0;padding:8px;border-radius:8px;border:1px solid #3a3552;background:#222136;color:#e7e1f4;text-align:left;font-size:11px}
+.review-finding span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.review-finding b{font-size:10px}
+.review-finding small{color:#bcb2d1;white-space:nowrap}
+.review-finding.blunder b{color:#ff737f}.review-finding.mistake b{color:#ffae73}.review-finding.inaccuracy b{color:#f4d36e}.review-finding.best-move b{color:#80dca2}.review-finding.good-move b{color:#9cc8ff}.review-finding.unrated b{color:#a49bb9}
+.modal-game-analysis .micro{color:#a9a2bb}
+@media(max-width:900px){.game-review-room{grid-template-columns:1fr}.game-review-sidebar{grid-template-columns:1fr 1fr}.review-board-large{max-width:620px}}
+@media(max-width:600px){.modal-backdrop-wide{padding:0}.modal-game-analysis{height:100dvh;border-radius:0;padding:14px}.game-review-topline{align-items:flex-start}.review-board-large{width:100%}.game-review-sidebar{grid-template-columns:1fr}.review-grade-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.review-findings{grid-template-columns:1fr}.review-position-label{min-width:65px;font-size:9px}}
