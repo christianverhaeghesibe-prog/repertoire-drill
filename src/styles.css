@@ -158,3 +158,192 @@
 .anime-settings-card{margin-bottom:16px}.anime-settings-heading{display:flex;align-items:center;gap:12px;margin-bottom:16px}.anime-settings-heading>span{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--anime-accent-soft);color:var(--anime-accent);font-size:23px}.anime-settings-heading b,.anime-settings-heading small{display:block}.anime-settings-heading b{font-size:15px}.anime-settings-heading small{font-size:11px;color:#7c8792;margin-top:4px}
 .anime-theme-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.anime-theme-option,.piece-style-option{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left;border:1px solid var(--line);border-radius:11px;background:var(--surface,#fff);padding:13px;cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s}.anime-theme-option:hover,.piece-style-option:hover{transform:translateY(-2px);box-shadow:0 8px 20px #00000012}.anime-theme-option.selected,.piece-style-option.selected{border:2px solid var(--anime-accent);padding:12px;box-shadow:0 0 0 3px color-mix(in srgb,var(--anime-accent) 15%,transparent)}.anime-theme-option>span{font-size:24px}.anime-theme-option>b,.piece-style-option>b{font-size:12px;color:var(--text,#334)}.anime-theme-option>small,.piece-style-option>small{font-size:10px;color:#84909a}.anime-theme-option>i{position:absolute;right:9px;top:9px;font-size:8px;font-style:normal;color:var(--anime-accent);font-weight:800}.anime-random-button{margin-top:13px}.piece-style-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.piece-style-option{align-items:center;text-align:center;padding:11px 6px}.piece-sample{font-family:"DejaVu Sans",serif;font-size:25px;letter-spacing:1px;white-space:nowrap;color:#28332f}.sample-sakura{filter:drop-shadow(0 0 4px #f18dbd)}.sample-neon{color:#28a9a5;text-shadow:0 0 5px #61fff1,0 0 10px #61fff1}.sample-shadow{color:#111;text-shadow:0 2px 2px #888}.anime-settings-note{margin:0 0 16px;line-height:1.6}
 @media(max-width:600px){.anime-theme-options{grid-template-columns:1fr}.piece-style-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* GM Lines hybrid shonen identity: premium chess first, anime atmosphere second. */
+.app-shell{
+ --anime-accent:#e65a43;
+ --anime-accent-soft:#3a2025;
+ --anime-board-light:#e9dfc9;
+ --anime-board-dark:#b66a50;
+ --anime-ink:#f4eee5;
+ --anime-glow:#ff9b52;
+}
+.app-shell.anime-theme-shonen{
+ --anime-accent:#f06b45;
+ --anime-accent-soft:#38232a;
+ --anime-board-light:#f1e4c9;
+ --anime-board-dark:#bd7253;
+ --anime-ink:#f5eee4;
+ --anime-glow:#ffb45e;
+}
+.app-shell.anime-theme-midnight{
+ --anime-accent:#9b8cff;
+ --anime-accent-soft:#292741;
+ --anime-board-light:#dedcf0;
+ --anime-board-dark:#77749f;
+ --anime-ink:#f0efff;
+ --anime-glow:#aaa3ff;
+}
+.app-shell.anime-theme-sakura{
+ --anime-accent:#4ca7cf;
+ --anime-accent-soft:#1d3442;
+ --anime-board-light:#e1edf0;
+ --anime-board-dark:#6d9eae;
+ --anime-ink:#eaf7fb;
+ --anime-glow:#7ed7ee;
+}
+.app-shell.anime-theme-cyber{
+ --anime-accent:#53d9ce;
+ --anime-accent-soft:#12323a;
+ --anime-board-light:#d4f1e9;
+ --anime-board-dark:#388d8e;
+ --anime-ink:#e6fffb;
+ --anime-glow:#62fff0;
+}
+.app-shell.anime-theme-shonen,
+.app-shell.anime-theme-midnight,
+.app-shell.anime-theme-cyber{
+ background:
+   radial-gradient(ellipse at 82% 0%,color-mix(in srgb,var(--anime-accent) 11%,transparent),transparent 38%),
+   #10131b;
+}
+.app-shell .sidebar{
+ background:linear-gradient(180deg,#171b27 0%,#11151e 100%);
+ border-right:1px solid #ffffff12;
+ box-shadow:8px 0 34px #05070c22;
+}
+.app-shell .brand{border-bottom-color:#ffffff12}
+.app-shell .brand-mark{
+ background:linear-gradient(145deg,#f27b48,#a93636);
+ color:#fff8e9;
+ box-shadow:0 0 22px #ef704044;
+}
+.app-shell .brand b{color:#f7f0e7}
+.app-shell .brand small,.app-shell .nav-caption,.app-shell .privacy{color:#8f98a8}
+.app-shell .player-card,.app-shell .source-card{
+ background:#ffffff08;
+ border:1px solid #ffffff12;
+ border-radius:12px;
+}
+.app-shell .player-card b,.app-shell .source-card p{color:#e8eaf0}
+.app-shell .sidebar nav button{color:#aeb6c5;border-radius:8px}
+.app-shell .sidebar nav button:hover{background:#ffffff0b;color:#fff}
+.app-shell .sidebar nav button.nav-active{
+ background:linear-gradient(90deg,color-mix(in srgb,var(--anime-accent) 23%,transparent),#ffffff08);
+ color:#fff;
+ box-shadow:inset 3px 0 var(--anime-accent);
+}
+.app-shell .main-area{background:transparent}
+.app-shell .topbar{
+ background:#11151ee8;
+ border-bottom:1px solid #ffffff12;
+ backdrop-filter:blur(16px);
+}
+.app-shell .breadcrumbs{color:#929bad}
+.app-shell .breadcrumbs b{color:#f0eee9}
+.app-shell .page-heading h1{color:#f4f0e9;letter-spacing:-.035em}
+.app-shell .page-heading p,.app-shell .muted,.app-shell .micro{color:#a5adba}
+.app-shell .page-heading em{color:var(--anime-accent);font-style:normal}
+.app-shell .card,.app-shell .stat,.app-shell .puzzle-section-card{
+ background:#1a202c;
+ border-color:#ffffff14;
+ color:#f0eee9;
+ box-shadow:0 12px 32px #05070c25;
+}
+.app-shell .card-title h3,.app-shell .card h3,.app-shell .stat strong{color:#f5f0e8}
+.app-shell .stat>div,.app-shell .stat small{color:#a5adba}
+.app-shell .hero{
+ position:relative;
+ overflow:hidden;
+ background:
+  radial-gradient(circle at 82% 35%,#e86b4430,transparent 34%),
+  linear-gradient(118deg,#211c27 0%,#171d2a 56%,#25202b 100%);
+ border:1px solid #f08a5838;
+ box-shadow:0 18px 44px #05070c55,inset 0 1px #ffffff12;
+}
+.app-shell .hero:after{
+ content:"";
+ position:absolute;
+ width:42%;
+ height:180%;
+ right:-10%;
+ top:-40%;
+ background:linear-gradient(110deg,transparent,#f28a5010,transparent);
+ transform:rotate(18deg);
+ pointer-events:none;
+}
+.app-shell .hero h2{color:#fff4e5}
+.app-shell .hero h2 i{color:#ff9a59}
+.app-shell .hero p,.app-shell .hero small{color:#c3bdc0}
+.app-shell .hero .btn-light{
+ background:linear-gradient(135deg,#f28a52,#c94b3f);
+ color:#fff;
+ border:0;
+ box-shadow:0 7px 22px #e75e3b35;
+}
+.app-shell .hero-board .board{box-shadow:0 0 0 1px #f4a16a66,0 0 32px #ed74442b,0 14px 32px #05070c66}
+.app-shell .primary{
+ background:linear-gradient(135deg,var(--anime-accent),#a93d39);
+ border-color:transparent;
+ color:white;
+ box-shadow:0 5px 16px color-mix(in srgb,var(--anime-accent) 24%,transparent);
+}
+.app-shell .chip,.app-shell .practice-btn{
+ background:#252c39;
+ border-color:#ffffff1a;
+ color:#e4e8ef;
+}
+.app-shell input,.app-shell select,.app-shell textarea{
+ background:#141a25;
+ border-color:#ffffff24;
+ color:#f2f0eb;
+}
+.app-shell .anime-theme-option,.app-shell .piece-style-option{
+ background:#171d29;
+ border-color:#ffffff1c;
+}
+.app-shell .anime-theme-option>b,.app-shell .piece-style-option>b{color:#f4f0e9}
+.app-shell .anime-theme-option>small,.app-shell .piece-style-option>small{color:#a5adba}
+.app-shell .anime-theme-option.selected,.app-shell .piece-style-option.selected{
+ border-color:var(--anime-accent);
+ box-shadow:0 0 0 3px color-mix(in srgb,var(--anime-accent) 20%,transparent),0 0 24px color-mix(in srgb,var(--anime-glow) 12%,transparent);
+}
+.app-shell .anime-settings-heading small{color:#a5adba}
+.app-shell .anime-settings-heading>span{
+ background:var(--anime-accent-soft);
+ color:var(--anime-accent);
+}
+.app-shell .puzzle-section-card>div:first-child>b{color:#f3eee6}
+.app-shell .puzzle-section-card>div:first-child>small{color:#a5adba}
+.app-shell .puzzle-theme{
+ background:#252c39;
+ border-color:#ffffff1a;
+ color:#d5dbe5;
+}
+.app-shell .puzzle-theme:hover,.app-shell .puzzle-theme.active{
+ background:color-mix(in srgb,var(--anime-accent) 20%,#202633);
+ border-color:var(--anime-accent);
+ color:#fff;
+}
+.app-shell .board{
+ box-shadow:0 0 0 1px color-mix(in srgb,var(--anime-glow) 60%,transparent),0 0 26px color-mix(in srgb,var(--anime-glow) 20%,transparent),0 12px 28px #05070c55;
+}
+.app-shell .square span{
+ animation:anime-piece-arrive .28s cubic-bezier(.16,.84,.28,1) both;
+}
+.app-shell .square.target:after{background:var(--anime-accent);opacity:.78}
+.app-shell .square.selected{background:#ffd46b}
+.app-shell .opening-card,.app-shell .opening-line,.app-shell .side-preview,.app-shell .review-meta{
+ background:#1a202c;
+ border-color:#ffffff18;
+ color:#e9edf4;
+}
+.app-shell .opening-card-copy>b,.app-shell .opening-detail-meta,.app-shell .opening-line b{color:#f3eee6}
+.app-shell .opening-card-copy p,.app-shell .opening-card-copy>small,.app-shell .opening-detail-meta p{color:#aab2bf}
+.app-shell .opening-card-board{background:#202735}
+.app-shell .twitch-private-head h3{color:#f2eee8}
+.app-shell .twitch-private-label{background:#252c39;border-color:#ffffff18;color:#ddd5ea}
+@media(prefers-reduced-motion:reduce){
+ .app-shell *, .app-shell *:before, .app-shell *:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
