@@ -40,3 +40,18 @@
 .board .square span{display:grid;width:100%;height:100%;place-items:center;font-size:11cqw;line-height:1;transform:none;white-space:nowrap;}
 .board .square:hover span{transform:translateY(-1px);}
 @media(max-width:760px){.board .square span{font-size:11cqw;}}
+
+/* In-app game review */
+.game-review{display:grid;grid-template-columns:minmax(240px,1fr) minmax(220px,1fr);gap:18px;align-items:start}
+.review-board{width:100%;max-width:480px;margin:0 auto;grid-row:span 3}
+.review-meta{display:flex;flex-direction:column;gap:7px;padding:12px;background:var(--surface-2,#f4f5f7);border-radius:12px}
+.review-meta span,.review-meta small{color:var(--muted,#707783);font-size:13px}
+.review-controls{display:flex;gap:7px;flex-wrap:wrap}
+.review-controls button{display:inline-flex;align-items:center;gap:5px}
+.review-moves{min-width:0}
+.review-moves>div{display:flex;flex-wrap:wrap;gap:5px;max-height:190px;overflow:auto;padding:10px 0}
+.review-move{border:1px solid var(--border,#e3e5e8);background:var(--surface,#fff);border-radius:7px;padding:6px 9px;cursor:pointer}
+.review-move small{color:var(--muted,#7b8290);margin-right:5px}
+.review-move.active{background:var(--accent-soft,#e9efff);border-color:var(--accent,#5678c8);font-weight:700}
+@media(max-width:680px){.game-review{grid-template-columns:1fr}.review-board{grid-row:auto;max-width:100%}.review-controls button{font-size:12px}}
+.game-row .practice-btn{white-space:nowrap}
