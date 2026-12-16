@@ -85,11 +85,58 @@ function getUserGameOutcome(game,lichessUsername,chessComUsername){
 function getGameTimeClass(game){const raw=String(game?.timeClass||"").toLowerCase().trim();const aliases={bullet:"bullet",ultrabullet:"bullet",blitz:"blitz",rapid:"rapid",classical:"classical",correspondence:"other",daily:"other",standard:"other"};if(aliases[raw])return aliases[raw];const pgn=String(game?.pgn||"");const header=pgn.match(/\[TimeControl\s+"([^"]+)"/i);const control=String(game?.timeControl||header?.[1]||"").trim();const match=control.match(/^(\d+)(?:\+(\d+))?/);if(match){const base=Number(match[1]),inc=Number(match[2]||0);const estimated=base+40*inc;if(estimated<=180)return"bullet";if(estimated<=600)return"blitz";if(estimated<=1800)return"rapid";return"classical"}return"other"}
 function App(){
 const[authSession,setAuthSession]=useState(null),[authReady,setAuthReady]=useState(false),[authorized,setAuthorized]=useState(false),[authEmail,setAuthEmail]=useState(""),[authPassword,setAuthPassword]=useState(""),[authBusy,setAuthBusy]=useState(false),[authMessage,setAuthMessage]=useState("");
+const[cloudReady,setCloudReady]=useState(false),[cloudSyncStatus,setCloudSyncStatus]=useState("Waiting for sign-in");
 useEffect(()=>{let active=true;supabase.auth.getSession().then(({data,error})=>{if(!active)return;if(error)setAuthMessage(error.message);setAuthSession(data?.session||null);setAuthReady(true)});const{data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{setAuthSession(session);if(!session)setAuthorized(false)});return()=>{active=false;subscription.unsubscribe()}},[]);
 useEffect(()=>{let active=true;if(!authSession?.user){setAuthorized(false);return()=>{active=false}}setAuthorized(false);supabase.from("workspace_access").select("email").eq("email",String(authSession.user.email||"").toLowerCase()).maybeSingle().then(({data,error})=>{if(!active)return;if(error||!data){setAuthMessage(error?.message||"This account has not been approved for MiracleWizard Chess.");setAuthorized(false);supabase.auth.signOut()}else{setAuthorized(true);setAuthMessage("")}});return()=>{active=false}},[authSession?.user?.id]);
 const signIn=async e=>{e.preventDefault();setAuthBusy(true);setAuthMessage("");const{error}=await supabase.auth.signInWithPassword({email:authEmail.trim(),password:authPassword});if(error)setAuthMessage(error.message);setAuthBusy(false)};
 const signOut=async()=>{await supabase.auth.signOut();setAuthorized(false)};const[page,setPage]=useState("home"),[mobile,setMobile]=useState(false),[notice,setNotice]=useState(""),[busy,setBusy]=useState(false),[repertoire,setRep]=useState(saved.repertoire||[]),[games,setGames]=useState(saved.games||[]),[solved,setSolved]=useState(saved.solved||0),[username,setUsername]=useState(saved.username||""),[puzzle,setPuzzle]=useState(null),[puzzleFen,setPuzzleFen]=useState(START),[puzzleIndex,setPuzzleIndex]=useState(0),[puzzleDone,setPuzzleDone]=useState(false),[puzzleMessage,setPuzzleMessage]=useState(""),[puzzleTheme,setPuzzleTheme]=useState("daily"),[puzzleDifficulty,setPuzzleDifficulty]=useState("normal"),[focusOpeningId,setFocusOpeningId]=useState(saved.focusOpeningId||""),[endgameTheme,setEndgameTheme]=useState("rookEndgame"),[endgamePuzzle,setEndgamePuzzle]=useState(null),[endgameFen,setEndgameFen]=useState(START),[endgameIndex,setEndgameIndex]=useState(0),[endgameDone,setEndgameDone]=useState(false),[endgameMessage,setEndgameMessage]=useState("Choose an endgame theme and load a Lichess exercise."),[endgameBusy,setEndgameBusy]=useState(false),[middlePlanId,setMiddlePlanId]=useState(saved.focusOpeningId?"rep:"+saved.focusOpeningId:"lib:italian"),[middlePlanData,setMiddlePlanData]=useState(null),[middlePlanBusy,setMiddlePlanBusy]=useState(false),[middlePlanAnswer,setMiddlePlanAnswer]=useState(""),[middlePlanFeedback,setMiddlePlanFeedback]=useState(""),[openingStudyId,setOpeningStudyId]=useState(saved.focusOpeningId||""),[openingStudyData,setOpeningStudyData]=useState(null),[openingStudyFen,setOpeningStudyFen]=useState(START),[openingStudyBusy,setOpeningStudyBusy]=useState(false),[dailyTasks,setDailyTasks]=useState(()=>{const d=new Date(),today=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");try{const v=JSON.parse(localStorage.getItem("gm-lines-daily-tasks")||"{}");return v.date===today?v:{date:today,puzzles:0,drills:0}}catch{return{date:today,puzzles:0,drills:0}}}),[addOpen,setAddOpen]=useState(false),[opening,setOpening]=useState(""),[colour,setColour]=useState("White"),[line,setLine]=useState(""),[fen,setFen]=useState(START),[explorer,setExplorer]=useState(null),[filter,setFilter]=useState("All"),[query,setQuery]=useState(""),[drill,setDrill]=useState(null),[drillFen,setDrillFen]=useState(START),[drillIndex,setDrillIndex]=useState(0),[drillMessage,setDrillMessage]=useState(""),[drillHint,setDrillHint]=useState(false),[chessComUsername,setChessComUsername]=useState(saved.chessComUsername||""),[chessComProfile,setChessComProfile]=useState(saved.chessComProfile||null),[selectedGame,setSelectedGame]=useState(null),[reviewPly,setReviewPly]=useState(0),[reviewAnalysis,setReviewAnalysis]=useState(null),[reviewBusy,setReviewBusy]=useState(false),[reviewProgress,setReviewProgress]=useState(0),[timeFilter,setTimeFilter]=useState("All"),[selectedOpening,setSelectedOpening]=useState(null),[openingStats,setOpeningStats]=useState(null),[openingStatsBusy,setOpeningStatsBusy]=useState(false),[openingVariations,setOpeningVariations]=useState([]),[activeOpeningVariation,setActiveOpeningVariation]=useState(null),[openingCategory,setOpeningCategory]=useState("All"),[openingSearch,setOpeningSearch]=useState(""),[visualTheme,setVisualTheme]=useState(()=>{const saved=localStorage.getItem("gm-lines-visual-theme");return !saved||saved==="shonen"||saved==="arena"?"eclipse":saved}),[pieceStyle,setPieceStyle]=useState(localStorage.getItem("gm-lines-piece-style")||"classic"),[boardPreset,setBoardPreset]=useState(localStorage.getItem("mw-board-preset")||"walnut"),[customLight,setCustomLight]=useState(localStorage.getItem("mw-board-light")||"#eeeed2"),[customDark,setCustomDark]=useState(localStorage.getItem("mw-board-dark")||"#769656"),[customFrame,setCustomFrame]=useState(localStorage.getItem("mw-board-frame")||"#4d6540"),[customBackground,setCustomBackground]=useState(localStorage.getItem("mw-background")||"#edf1f4"),[customBackgroundActive,setCustomBackgroundActive]=useState(localStorage.getItem("mw-background-active")==="true"),[drillQueue,setDrillQueue]=useState([]),[drillQueueIndex,setDrillQueueIndex]=useState(0);
 useEffect(()=>localStorage.setItem(KEY,JSON.stringify({repertoire,games,solved,username,chessComUsername,chessComProfile,focusOpeningId})),[repertoire,games,solved,username,chessComUsername,chessComProfile,focusOpeningId]);
+
+const makeCloudWorkspace=()=>({repertoire,games,solved,username,chessComUsername,chessComProfile,focusOpeningId,dailyTasks,visualTheme,pieceStyle,boardPreset,customLight,customDark,customFrame,customBackground,customBackgroundActive});
+useEffect(()=>{
+ let active=true;
+ if(!authorized||!authSession?.user?.id){setCloudReady(false);setCloudSyncStatus("Waiting for sign-in");return()=>{active=false}};
+ setCloudReady(false);setCloudSyncStatus("Loading your cloud workspace…");
+ (async()=>{
+  const{data,error}=await supabase.from("user_workspaces").select("workspace").eq("user_id",authSession.user.id).maybeSingle();
+  if(error)throw error;
+  const cloud=data?.workspace;
+  if(cloud&&Object.keys(cloud).length){
+   setRep(Array.isArray(cloud.repertoire)?cloud.repertoire:[]);
+   setGames(Array.isArray(cloud.games)?cloud.games:[]);
+   setSolved(Number(cloud.solved)||0);
+   setUsername(cloud.username||"");
+   setChessComUsername(cloud.chessComUsername||"");
+   setChessComProfile(cloud.chessComProfile||null);
+   setFocusOpeningId(cloud.focusOpeningId||"");
+   if(cloud.dailyTasks)setDailyTasks(cloud.dailyTasks);
+   if(cloud.visualTheme)setVisualTheme(cloud.visualTheme);
+   if(cloud.pieceStyle)setPieceStyle(cloud.pieceStyle);
+   if(cloud.boardPreset)setBoardPreset(cloud.boardPreset);
+   if(cloud.customLight)setCustomLight(cloud.customLight);
+   if(cloud.customDark)setCustomDark(cloud.customDark);
+   if(cloud.customFrame)setCustomFrame(cloud.customFrame);
+   if(cloud.customBackground)setCustomBackground(cloud.customBackground);
+   if(typeof cloud.customBackgroundActive==="boolean")setCustomBackgroundActive(cloud.customBackgroundActive);
+  }else{
+   const{error:saveError}=await supabase.from("user_workspaces").upsert({user_id:authSession.user.id,workspace:makeCloudWorkspace(),updated_at:new Date().toISOString()},{onConflict:"user_id"});
+   if(saveError)throw saveError;
+  }
+  if(active){setCloudReady(true);setCloudSyncStatus("Synced to cloud");}
+ })().catch(error=>{if(active){setCloudSyncStatus("Cloud sync unavailable");console.error("MiracleWizard cloud load failed:",error);}});
+ return()=>{active=false};
+},[authorized,authSession?.user?.id]);
+useEffect(()=>{
+ if(!cloudReady||!authorized||!authSession?.user?.id)return;
+ setCloudSyncStatus("Saving…");
+ const timer=setTimeout(async()=>{
+  const{error}=await supabase.from("user_workspaces").upsert({user_id:authSession.user.id,workspace:makeCloudWorkspace(),updated_at:new Date().toISOString()},{onConflict:"user_id"});
+  if(error){setCloudSyncStatus("Cloud sync unavailable");console.error("MiracleWizard cloud save failed:",error);}
+  else setCloudSyncStatus("Synced to cloud");
+ },900);
+ return()=>clearTimeout(timer);
+},[cloudReady,authorized,authSession?.user?.id,repertoire,games,solved,username,chessComUsername,chessComProfile,focusOpeningId,dailyTasks,visualTheme,pieceStyle,boardPreset,customLight,customDark,customFrame,customBackground,customBackgroundActive]);
+
 useEffect(()=>localStorage.setItem("gm-lines-daily-tasks",JSON.stringify(dailyTasks)),[dailyTasks]);
 useEffect(()=>{localStorage.setItem("gm-lines-visual-theme",visualTheme);localStorage.setItem("gm-lines-piece-style",pieceStyle);localStorage.setItem("mw-board-preset",boardPreset);localStorage.setItem("mw-board-light",customLight);localStorage.setItem("mw-board-dark",customDark);localStorage.setItem("mw-board-frame",customFrame);localStorage.setItem("mw-background",customBackground);localStorage.setItem("mw-background-active",String(customBackgroundActive))},[visualTheme,pieceStyle,boardPreset,customLight,customDark,customFrame,customBackground,customBackgroundActive]);
 const flash=m=>{setNotice(m);window.setTimeout(()=>setNotice(""),5000)};
