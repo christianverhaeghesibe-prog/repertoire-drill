@@ -492,3 +492,56 @@
 @media(prefers-reduced-motion:reduce){
   .app-shell.anime-theme-arena .page-content:before{animation:none}
 }
+
+
+/* Anime Eclipse is the new default: a more graphic violet-and-crimson anime backdrop. */
+.app-shell.anime-theme-eclipse{
+ --anime-accent:#ff477b;
+ --anime-accent-soft:#3c1b42;
+ --anime-board-light:#eee3f4;
+ --anime-board-dark:#755a91;
+ --anime-ink:#fff2ff;
+ --anime-glow:#bd5cff;
+ background:
+  radial-gradient(ellipse at 78% 8%,#b83cff66 0%,transparent 34%),
+  radial-gradient(ellipse at 14% 40%,#ff315b30 0%,transparent 38%),
+  radial-gradient(ellipse at 88% 82%,#5d32c544 0%,transparent 36%),
+  linear-gradient(135deg,#100817 0%,#171025 48%,#0b101d 100%);
+ color:#fff2ff;
+}
+.app-shell.anime-theme-eclipse .sidebar{background:linear-gradient(180deg,#1c1028 0%,#100b1b 100%);border-right-color:#d15cff35}
+.app-shell.anime-theme-eclipse .brand-mark{background:linear-gradient(145deg,#b84cff,#fa386d);box-shadow:0 0 28px #d343ff88}
+.app-shell.anime-theme-eclipse .sidebar nav button.nav-active{background:linear-gradient(100deg,#a93cff55,#ff426b2b);border-color:#d15cff70;box-shadow:inset 3px 0 #ff4d78,0 0 24px #a13cff35}
+.app-shell.anime-theme-eclipse .topbar{background:#100b1bed;border-bottom-color:#d15cff30}
+.app-shell.anime-theme-eclipse .main-area{background:radial-gradient(ellipse at 80% 8%,#9d35ed30,transparent 36%),radial-gradient(ellipse at 12% 48%,#ed285d1c,transparent 40%),linear-gradient(135deg,#100b1b 0%,#151020 48%,#0d101c 100%)}
+.app-shell.anime-theme-eclipse .page-content{position:relative;isolation:isolate}
+.app-shell.anime-theme-eclipse .page-content:before{
+ content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;opacity:.9;
+ background:
+  radial-gradient(ellipse at 74% 7%,#b83cff35,transparent 28%),
+  radial-gradient(ellipse at 6% 40%,#ff315b22,transparent 32%),
+  repeating-linear-gradient(124deg,transparent 0 92px,#e05cff12 93px,#e05cff12 95px,transparent 96px 190px),
+  linear-gradient(145deg,#160e24 0%,#111522 56%,#1b1020 100%);
+ background-size:auto,auto,240% 240%,auto;
+ animation:eclipse-energy-drift 20s ease-in-out infinite alternate;
+}
+.app-shell.anime-theme-eclipse .page-heading h1{color:#fff5ff;text-shadow:0 2px 28px #b33cff45}
+.app-shell.anime-theme-eclipse .page-heading>div>small,.app-shell.anime-theme-eclipse .eyebrow{color:#df9aff}
+.app-shell.anime-theme-eclipse .card,.app-shell.anime-theme-eclipse .stat,.app-shell.anime-theme-eclipse .puzzle-section-card{
+ background:linear-gradient(145deg,#241a34f7,#171d2bf7);border-color:#c15aff45;color:#fff2ff;
+ box-shadow:0 14px 34px #05030b77,0 0 26px #8f36cf16;
+}
+.app-shell.anime-theme-eclipse .card-title h3,.app-shell.anime-theme-eclipse .card h3,.app-shell.anime-theme-eclipse .stat strong{color:#fff5ff}
+.app-shell.anime-theme-eclipse .muted,.app-shell.anime-theme-eclipse .micro,.app-shell.anime-theme-eclipse .page-heading p{color:#c0b3d0}
+.app-shell.anime-theme-eclipse .hero{
+ background:radial-gradient(circle at 82% 32%,#b14bff55,transparent 34%),radial-gradient(circle at 18% 110%,#ff3e6b35,transparent 42%),linear-gradient(118deg,#281333 0%,#171326 56%,#2b1227 100%);
+ border-color:#d15cff70;box-shadow:0 18px 48px #06030c99,0 0 38px #b33cff35,inset 0 1px #ffffff20;
+}
+.app-shell.anime-theme-eclipse .hero h2{color:#fff5ff}
+.app-shell.anime-theme-eclipse .hero h2 i{color:#ff7399}
+.app-shell.anime-theme-eclipse .hero .btn-light,.app-shell.anime-theme-eclipse .primary{background:linear-gradient(120deg,#a84bff,#f04470);color:#fff;border:0;box-shadow:0 7px 24px #b53cff55}
+.app-shell.anime-theme-eclipse .board{box-shadow:0 0 0 1px #d15cffaa,0 0 38px #a13cff66,0 12px 30px #05030b99}
+.app-shell.anime-theme-eclipse .anime-theme-option,.app-shell.anime-theme-eclipse .piece-style-option{background:#171321;border-color:#ffffff24}
+.app-shell.anime-theme-eclipse .anime-theme-option>b,.app-shell.anime-theme-eclipse .piece-style-option>b{color:#fff2ff}
+.app-shell.anime-theme-eclipse .anime-theme-option>small,.app-shell.anime-theme-eclipse .piece-style-option>small{color:#c0b3d0}
+@media(prefers-reduced-motion:reduce){.app-shell.anime-theme-eclipse .page-content:before{animation:none}}
