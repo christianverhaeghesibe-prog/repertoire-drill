@@ -55,3 +55,6 @@
 .review-move.active{background:var(--accent-soft,#e9efff);border-color:var(--accent,#5678c8);font-weight:700}
 @media(max-width:680px){.game-review{grid-template-columns:1fr}.review-board{grid-row:auto;max-width:100%}.review-controls button{font-size:12px}}
 .game-row .practice-btn{white-space:nowrap}
+
+.game-filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 10px}.game-filters>span{font:9px 'DM Mono',monospace;letter-spacing:1px;color:#72818d;margin-right:5px}.game-filters .chip{text-transform:capitalize}.game-row>div small{text-transform:none}
+@media(max-width:480px){.game-filters{gap:6px}.game-filters>span{width:100%;margin-bottom:2px}}
