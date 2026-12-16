@@ -812,3 +812,54 @@
  .overview-game-row .practice-btn{grid-column:2/4;justify-self:start}
  .game-outcome{min-height:34px;font-size:10px}
 }
+
+/* Classic Chess.com-style board: crisp squares and sharp, readable pieces. */
+.board{
+  background:#4d6540!important;
+  border:6px solid #4d6540!important;
+  border-radius:3px!important;
+  box-shadow:0 2px 5px #10170f35!important;
+  filter:none!important;
+  backdrop-filter:none!important;
+}
+.board .square.light{background:#eeeed2!important}
+.board .square.dark{background:#769656!important}
+.board .square.selected{background:#f6e65b!important}
+.board .square.target:after{
+  background:#24351dcc!important;
+  box-shadow:none!important;
+}
+.board .square{
+  filter:none!important;
+  backdrop-filter:none!important;
+  transition:none!important;
+}
+.board .square:hover{filter:none!important;box-shadow:none!important}
+.board .square span{
+  font-family:"DejaVu Sans","Segoe UI Symbol","Noto Sans Symbols 2",serif!important;
+  font-size:11.8cqw!important;
+  line-height:1!important;
+  font-weight:400!important;
+  filter:none!important;
+  transform:none!important;
+  transition:none!important;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:geometricPrecision;
+}
+.board .square .white-piece{
+  color:#fff!important;
+  -webkit-text-stroke:.45px #30352b;
+  text-shadow:0 1px 0 #30352b,1px 0 0 #30352b,-1px 0 0 #30352b,0 -1px 0 #30352b!important;
+}
+.board .square .black-piece{
+  color:#202820!important;
+  -webkit-text-stroke:.25px #f0ecd9;
+  text-shadow:0 1px 0 #f0ecd9,1px 0 0 #f0ecd9,-1px 0 0 #f0ecd9,0 -1px 0 #f0ecd9!important;
+}
+.board .square i,.board .square em{
+  font-weight:700!important;
+  text-shadow:none!important;
+}
+.board .square.dark i,.board .square.dark em{color:#f7f5e9!important}
+.board .square.light i,.board .square.light em{color:#526b3e!important}
+.board.flipped .square span,.board.flipped .square i,.board.flipped .square em{transform:rotate(180deg)!important}
