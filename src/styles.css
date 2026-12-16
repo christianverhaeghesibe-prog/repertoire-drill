@@ -681,3 +681,47 @@
 .modal-game-analysis .micro{color:#a9a2bb}
 @media(max-width:900px){.game-review-room{grid-template-columns:1fr}.game-review-sidebar{grid-template-columns:1fr 1fr}.review-board-large{max-width:620px}}
 @media(max-width:600px){.modal-backdrop-wide{padding:0}.modal-game-analysis{height:100dvh;border-radius:0;padding:14px}.game-review-topline{align-items:flex-start}.review-board-large{width:100%}.game-review-sidebar{grid-template-columns:1fr}.review-grade-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.review-findings{grid-template-columns:1fr}.review-position-label{min-width:65px;font-size:9px}}
+
+
+/* Opening variation picker: spacious, readable tablet-first layout */
+.modal-backdrop-wide:has(.modal-opening-picker){padding:clamp(10px,2vw,24px);align-items:center}
+.modal.modal-opening-picker{width:min(1120px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;padding:clamp(16px,2.4vw,28px);background:#111522;color:#edf0fb;border:1px solid #393251;border-radius:18px;box-shadow:0 24px 90px #000b}
+.modal-opening-picker .modal-head{position:sticky;top:-1px;z-index:3;display:flex;align-items:center;background:#111522;border-bottom:1px solid #34304b;padding:2px 0 14px;margin-bottom:18px}
+.modal-opening-picker .modal-head h3{color:#f5efff;font-size:clamp(19px,2.2vw,26px);letter-spacing:-.4px}
+.modal-opening-picker .modal-head button{color:#d8c9f3}
+.modal-opening-picker .opening-detail{grid-template-columns:minmax(240px, min(36%,390px)) minmax(0,1fr);gap:18px 24px;align-items:start}
+.modal-opening-picker .opening-detail-board{grid-row:1 / span 2;position:sticky;top:66px;max-width:390px}
+.modal-opening-picker .opening-detail-board .board{width:100%;border-radius:8px;overflow:hidden}
+.modal-opening-picker .opening-detail-meta{padding:16px;border:1px solid #34304b;border-radius:14px;background:linear-gradient(145deg,#1b1b2c,#151827);color:#c7c3d6;font-size:14px;gap:10px}
+.modal-opening-picker .opening-detail-meta>span{font-size:11px;color:#c39bff;letter-spacing:.7px;text-transform:uppercase}
+.modal-opening-picker .opening-detail-meta p{font-size:14px;line-height:1.55;color:#d4cee4}
+.modal-opening-picker .opening-detail-meta b{color:#f0d7ff;font-size:13px}
+.modal-opening-picker .opening-detail-meta small{font-size:12px;line-height:1.5;color:#aaa5bd}
+.modal-opening-picker .opening-line{grid-column:2;min-width:0;background:#171a2a;border:1px solid #34304b;border-radius:14px;padding:17px}
+.modal-opening-picker .opening-line>b{display:block;color:#f5efff;font-size:15px}
+.modal-opening-picker .opening-line>p{font:13px/1.6 inherit;color:#aaa5bd;margin:7px 0 13px}
+.modal-opening-picker .opening-variation-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 18px}
+.modal-opening-picker .opening-variation{min-width:0;min-height:120px;padding:14px;border:1px solid #3b3655;border-radius:12px;background:#1d2032;color:#f3efff;gap:8px}
+.modal-opening-picker .opening-variation:hover{border-color:#b17cff;background:#24223b;transform:translateY(-2px)}
+.modal-opening-picker .opening-variation.selected{border-color:#bd83ff;background:linear-gradient(135deg,#35244f,#222039);box-shadow:inset 3px 0 #c18bff,0 0 0 1px #a56bff35}
+.modal-opening-picker .opening-variation strong{font-size:14px;line-height:1.35;color:#fff}
+.modal-opening-picker .opening-variation small{font-size:12px;line-height:1.5;color:#c1bad3}
+.modal-opening-picker .opening-variation span{font-size:11px;line-height:1.6;color:#d5a7ff;white-space:normal;overflow-wrap:anywhere}
+.modal-opening-picker .opening-line>p:last-child{padding:12px;background:#101321;border:1px solid #34304b;border-radius:9px;color:#e3c9ff;font-size:12px}
+.modal-opening-picker .opening-detail-actions{grid-column:1/-1;justify-content:flex-end;gap:12px;padding-top:4px}
+.modal-opening-picker .opening-detail-actions button{min-height:46px;padding:0 18px;border-radius:10px;font-size:13px}
+.modal-opening-picker .opening-detail .micro{grid-column:1/-1;color:#89849d;font-size:11px}
+@media(max-width:820px){
+ .modal.modal-opening-picker{max-height:calc(100dvh - 20px);padding:16px}
+ .modal-opening-picker .opening-detail{grid-template-columns:minmax(0,1fr);gap:13px}
+ .modal-opening-picker .opening-detail-board{grid-row:auto;position:static;width:min(100%,340px);margin:0 auto}
+ .modal-opening-picker .opening-detail-meta,.modal-opening-picker .opening-line{grid-column:1}
+ .modal-opening-picker .opening-detail-meta{padding:13px}
+ .modal-opening-picker .opening-variation-list{grid-template-columns:1fr}
+ .modal-opening-picker .opening-variation{min-height:0}
+ .modal-opening-picker .opening-detail-actions,.modal-opening-picker .opening-detail .micro{grid-column:1}
+}
+@media(min-width:821px) and (max-width:1050px){
+ .modal-opening-picker .opening-detail{grid-template-columns:minmax(220px,34%) minmax(0,1fr);gap:14px}
+ .modal-opening-picker .opening-variation-list{grid-template-columns:1fr}
+}
