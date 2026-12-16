@@ -1118,3 +1118,15 @@
 .review-due{color:#f0a0a0}
 .review-later{color:#c6b8df}
 @media(max-width:600px){.opening-review-card{padding:16px}.review-row{flex-wrap:wrap;gap:9px}.review-row>div{flex-basis:100%}.review-row .chip{margin-left:auto}}
+
+/* Engine-led coaching additions */
+.review-eval-strip{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 12px;margin:0 auto 9px;width:100%;max-width:760px;color:#cfc5e4;font:10px "DM Mono",monospace;letter-spacing:1px}
+.review-eval-strip b{font-size:13px;color:#f5d58b}
+.review-eval-track{grid-column:1/-1;position:relative;height:7px;border-radius:20px;background:linear-gradient(90deg,#29283a 0 50%,#e8dfcb 50% 100%);overflow:hidden}
+.review-eval-track i{position:absolute;top:0;bottom:0;width:3px;background:#d9a441;box-shadow:0 0 8px #f4c76d;transform:translateX(-50%)}
+.review-coach-card{border-color:#65518b;background:linear-gradient(145deg,#211b35,#191a2b)}
+.review-coach-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.review-coach-card b{display:block;color:#f4eaff;font-size:14px;margin:5px 0 8px}
+.review-coach-card p{color:#d1c9df;font-size:12px;line-height:1.65;margin:0 0 8px}
+.review-coach-card>small{color:#e8c879;font-size:11px}
+.review-coach-heading>small{margin:0!important}
