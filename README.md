@@ -5,9 +5,9 @@ A responsive, iPad-friendly chess training workspace built with React, Vite and 
 ## Current features
 
 - Personal opening repertoire stored in this browser.
-- Add opening lines and notes, delete entries, and import PGN files.
+- Add opening lines and notes, delete entries, import PGN files, and practise saved lines interactively.
 - Lichess daily puzzle with a playable board and move validation against the published solution.
-- Lichess opening explorer using master-game statistics for the current board position.
+- Lichess opening explorer using high-rated game statistics for the current board position.
 - Import up to 50 recent public games from a Lichess username.
 - Local progress counters for puzzle solves, repertoire lines and imported games.
 - Responsive layout for desktop, tablet and mobile.
