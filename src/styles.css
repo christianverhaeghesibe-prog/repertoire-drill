@@ -636,7 +636,7 @@
 
 
 .modal-backdrop-wide{padding:10px;align-items:stretch}
-.modal-game-analysis{width:min(1580px,100%);height:calc(100vh - 20px);max-height:none;overflow:auto;padding:22px 24px;background:#111522;color:#edf0fb;border:1px solid #34304f;border-radius:16px;box-shadow:0 24px 90px #0009}
+.modal.modal-wide.modal-game-analysis{width:min(1580px,100%);height:calc(100vh - 20px);max-height:none;overflow:auto;padding:22px 24px;background:#111522;color:#edf0fb;border:1px solid #34304f;border-radius:16px;box-shadow:0 24px 90px #0009}
 .modal-game-analysis .modal-head{border-bottom:1px solid #302d45;padding-bottom:14px;margin-bottom:16px}
 .modal-game-analysis .modal-head h3{color:#f4f0ff;font-size:18px}
 .modal-game-analysis .modal-head button{color:#c6bddf}
