@@ -404,3 +404,91 @@
  border-color:#ff456c;
  box-shadow:0 0 0 3px #ff456c25,0 0 26px #a94cff24;
 }
+
+
+/* Stronger workspace selection and a visible Anime Eclipse atmosphere. */
+.app-shell .sidebar nav button{
+  position:relative;
+  min-height:44px;
+  border:1px solid transparent;
+  transition:background .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease,color .18s ease;
+}
+.app-shell .sidebar nav button:hover{
+  transform:translateX(3px);
+}
+.app-shell .sidebar nav button.nav-active{
+  color:#fff;
+  background:linear-gradient(105deg,#a93cff42 0%,#ff426b26 68%,#ffffff08 100%);
+  border-color:#c45cff66;
+  box-shadow:inset 3px 0 #ff4d78,0 0 0 1px #a94cff18,0 5px 18px #a13cff20;
+  text-shadow:0 0 12px #f4c8ff55;
+}
+.app-shell .sidebar nav button.nav-active svg{
+  color:#ff7294;
+  filter:drop-shadow(0 0 7px #d64dff);
+  stroke-width:2.5;
+}
+.app-shell .sidebar nav button.nav-active .nav-tag{
+  color:#fff;
+  background:linear-gradient(100deg,#a64aff,#f04470);
+  border-radius:20px;
+  padding:4px 7px;
+  box-shadow:0 0 13px #c34aff66;
+}
+.app-shell.anime-theme-arena .main-area{
+  background:
+    radial-gradient(ellipse at 78% 12%,#9d35ed35 0%,transparent 34%),
+    radial-gradient(ellipse at 14% 48%,#ed285d20 0%,transparent 38%),
+    radial-gradient(ellipse at 90% 82%,#5d32c522 0%,transparent 35%),
+    linear-gradient(135deg,#100b1b 0%,#151020 48%,#0d101c 100%);
+}
+.app-shell.anime-theme-arena .page-content{
+  position:relative;
+  isolation:isolate;
+}
+.app-shell.anime-theme-arena .page-content:before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  pointer-events:none;
+  opacity:.72;
+  background:
+    radial-gradient(ellipse at 74% 7%,#b83cff28,transparent 28%),
+    radial-gradient(ellipse at 6% 40%,#ff315b18,transparent 32%),
+    repeating-linear-gradient(124deg,transparent 0 112px,#d94cff08 113px,#d94cff08 115px,transparent 116px 220px),
+    linear-gradient(145deg,#160e24 0%,#111522 56%,#1b1020 100%);
+  background-size: auto,auto,240% 240%,auto;
+  animation:eclipse-energy-drift 24s ease-in-out infinite alternate;
+}
+@keyframes eclipse-energy-drift{
+  from{background-position:center,center,0% 0%,center}
+  to{background-position:center,center,100% 100%,center}
+}
+.app-shell.anime-theme-arena .page-heading>div>small,
+.app-shell.anime-theme-arena .eyebrow{
+  color:#d18aff;
+}
+.app-shell.anime-theme-arena .page-heading h1{
+  text-shadow:0 2px 24px #a63dff24;
+}
+.app-shell.anime-theme-arena .card,
+.app-shell.anime-theme-arena .stat,
+.app-shell.anime-theme-arena .puzzle-section-card{
+  background:linear-gradient(145deg,#211a30f5,#171d2bf5);
+  border-color:#c15aff30;
+  box-shadow:0 14px 34px #05030b66,0 0 24px #8f36cf0b;
+}
+.app-shell.anime-theme-arena .card-title h3,
+.app-shell.anime-theme-arena .card h3{
+  color:#fff4ff;
+}
+.app-shell.anime-theme-arena .hero{
+  box-shadow:0 18px 48px #06030c88,0 0 34px #b33cff20,inset 0 1px #ffffff18;
+}
+.app-shell.anime-theme-arena .board{
+  box-shadow:0 0 0 1px #c15aff88,0 0 34px #a13cff4a,0 12px 30px #05030b88;
+}
+@media(prefers-reduced-motion:reduce){
+  .app-shell.anime-theme-arena .page-content:before{animation:none}
+}
