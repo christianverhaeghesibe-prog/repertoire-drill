@@ -103,7 +103,7 @@ return <div className="app-shell"><aside className={"sidebar "+(mobile?"sidebar-
       <p className="micro">Review is displayed inside GM Lines. Move through the game or select any move above.</p>
     </> : <Empty icon={Activity} title="This game has no readable move data" text="Re-import the game to retrieve its PGN move history."/>}
   </div>
-</Modal>}
+</Modal>}</div></main></div>}
 function Heading({eyebrow,title,description,action,onAction}){return <header className="page-heading"><div><small>{eyebrow}</small><h1>{title}</h1><p>{description}</p></div>{action&&<button className="primary" onClick={onAction}>{action}<ArrowRight size={15}/></button>}</header>}
 function SectionTitle({title,note}){return <div className="section-title"><h2>{title}</h2><small>{note}</small></div>}
 function CardTitle({eyebrow,title}){return <div className="card-title"><small>{eyebrow}</small><h3>{title}</h3></div>}
