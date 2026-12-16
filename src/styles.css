@@ -1095,3 +1095,9 @@
 .mw-auth-message{padding:10px 12px;border:1px solid #c86d7966;border-radius:9px;background:#a332451f;color:#ffd2d6;font-size:12px;line-height:1.5}
 .mw-auth-foot{margin-top:8px;color:#a99bae;font-size:11px;text-align:center;line-height:1.5}
 .mw-signout{width:100%;margin:12px 0;padding:9px;border:1px solid #806c8b;border-radius:8px;background:#20192c;color:#d9c7dc;cursor:pointer;font:inherit;font-size:12px}
+
+
+/* Private cloud workspace sync indicator */
+.mw-cloud-status{display:inline-flex;align-items:center;gap:6px;color:#c9b8e9;font-size:11px;letter-spacing:.02em;white-space:nowrap}
+.mw-cloud-status::before{content:"";width:6px;height:6px;border-radius:50%;background:#a78bfa;box-shadow:0 0 8px #a78bfa66}
+@media(max-width:720px){.mw-cloud-status{display:none}}
