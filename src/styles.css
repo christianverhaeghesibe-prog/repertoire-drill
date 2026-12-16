@@ -89,3 +89,23 @@
 .opening-detail .micro{grid-column:1/-1;color:#859098;font-size:9px}
 @media(max-width:900px){.opening-catalog{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.opening-library-tools{grid-template-columns:1fr}.opening-catalog{grid-template-columns:1fr}.opening-detail{grid-template-columns:1fr}.opening-detail-board{grid-row:auto;max-width:300px;margin:auto}.opening-line{grid-column:1}.opening-detail-actions,.opening-detail .micro{grid-column:1}}
+
+/* Training board orientation, move arrows and teaching notes */
+.board-wrap{position:relative;width:min(100%,620px);margin:0 auto}
+.board-wrap .board{width:100%;max-width:none}
+.board.flipped{transform:rotate(180deg)}
+.board.flipped .square span,.board.flipped .square i,.board.flipped .square em{transform:rotate(180deg)!important}
+.board.flipped .square:hover span{transform:rotate(180deg)!important}
+.board-arrows{position:absolute;inset:1.7%;width:96.6%;height:96.6%;pointer-events:none;overflow:visible}
+.board-arrows.flipped{transform:rotate(180deg)}
+.modal.modal-wide{width:min(760px,100%);max-height:calc(100vh - 36px);overflow-y:auto}
+.drill-board{width:min(100%,620px);margin:0 auto}
+.drill-board .board{width:100%}
+.drill-explanation{background:#f3f6f0;border:1px solid #e0e9d8;border-radius:9px;padding:13px 15px;margin-top:12px}
+.drill-explanation b{font-size:12px;color:#344b32}
+.drill-explanation p{font-size:12px;line-height:1.65;color:#526451;margin:6px 0}
+.drill-explanation small{font:9px "DM Mono",monospace;color:#71816c}
+.side-preview{padding:10px;background:#f4f6f2;border-radius:8px;margin:12px 0}
+.side-preview>small{display:block;text-align:center;font:8px "DM Mono",monospace;letter-spacing:.7px;color:#70806c;margin-bottom:8px}
+.side-preview .board-wrap{max-width:210px}
+.side-preview .board{border-width:4px}
