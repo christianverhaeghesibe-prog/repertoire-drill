@@ -259,4 +259,10 @@ function Quick({icon:Icon,title,desc,go}){return <button className="quick-row" o
 function Empty({icon:Icon,title,text}){return <div className="empty"><Icon size={28}/><b>{title}</b><p>{text}</p></div>}
 function Modal({title,close,children,wide=false,openingPicker=false}){return <div className={"modal-backdrop"+((wide||openingPicker)?" modal-backdrop-wide":"")} onClick={close}><section className={"modal"+((wide||openingPicker||String(title).startsWith("Practise:"))?" modal-wide":"")+(wide?" modal-game-analysis":"")+(openingPicker?" modal-opening-picker":"")} onClick={e=>e.stopPropagation()}><div className="modal-head"><h3>{title}</h3><button onClick={close}><X/></button></div>{children}</section></div>}
 function SparklesIcon(){return <span>✦</span>}
-createRoot(document.getElementById("root")).render(<App/>);
+class AppErrorBoundary extends React.Component{
+constructor(props){super(props);this.state={error:null}}
+static getDerivedStateFromError(error){return{error}}
+componentDidCatch(error,info){console.error('MiracleWizard render error:',error,info)}
+render(){if(this.state.error)return <div className='mw-auth-screen'><div className='mw-auth-card'><h1>MiracleWizard Chess error</h1><p>Your account data has not been deleted. Please share this error text so I can fix the cause:</p><pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{String(this.state.error.message||this.state.error)}</pre><button onClick={()=>window.location.reload()}>Reload app</button></div></div>;return this.props.children}
+}
+createRoot(document.getElementById('root')).render(<AppErrorBoundary><App/></AppErrorBoundary>);
