@@ -1931,3 +1931,37 @@ body:has(.mw-opening-drill-page) .top-actions{color:#d7c9b5}
 }
 .app-shell .board .square > svg.white-piece{color:#f7f5ef!important}
 .app-shell .board .square > svg.black-piece{color:#343b46!important}
+
+/* Guaranteed-visible chessmen: use the platform's chess Unicode glyphs, not SVG gradients. */
+.board .square > span.chess-piece-glyph{
+  position:relative!important;
+  z-index:3!important;
+  display:grid!important;
+  place-items:center!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  padding:0!important;
+  margin:0!important;
+  overflow:visible!important;
+  font-family:"DejaVu Sans","Noto Sans Symbols 2","Segoe UI Symbol",serif!important;
+  font-size:clamp(25px,10.5cqw,58px)!important;
+  font-weight:400!important;
+  line-height:1!important;
+  opacity:1!important;
+  visibility:visible!important;
+  transform:none;
+  text-shadow:0 1px 2px #0009!important;
+  pointer-events:none!important;
+}
+.board .square > span.chess-piece-glyph.white-piece{
+  color:#fff!important;
+  -webkit-text-stroke:1px #343a40;
+  text-shadow:0 1px 2px #000,0 0 1px #20252b!important;
+}
+.board .square > span.chess-piece-glyph.black-piece{
+  color:#20252b!important;
+  -webkit-text-stroke:.35px #fff8;
+  text-shadow:0 1px 1px #fff8!important;
+}
