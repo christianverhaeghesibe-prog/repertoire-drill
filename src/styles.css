@@ -847,15 +847,22 @@
   text-rendering:geometricPrecision;
 }
 .board .square .white-piece{
-  color:#fff!important;
-  -webkit-text-stroke:.45px #30352b;
-  text-shadow:0 1px 0 #30352b,1px 0 0 #30352b,-1px 0 0 #30352b,0 -1px 0 #30352b!important;
+  color:#f0f1f2!important;
+  --piece-top:#ffffff;
+  --piece-outline:#6e747c;
+  --piece-detail:#aeb5bc;
+  --piece-highlight:#ffffff;
+  text-shadow:none!important;
 }
 .board .square .black-piece{
-  color:#202820!important;
-  -webkit-text-stroke:.25px #f0ecd9;
-  text-shadow:0 1px 0 #f0ecd9,1px 0 0 #f0ecd9,-1px 0 0 #f0ecd9,0 -1px 0 #f0ecd9!important;
+  color:#42474e!important;
+  --piece-top:#777e87;
+  --piece-outline:#171b20;
+  --piece-detail:#252a31;
+  --piece-highlight:#aeb5bd;
+  text-shadow:none!important;
 }
+.board .square .chess-piece-neo{filter:drop-shadow(0 2px 1.8px #0008);}
 .board .square i,.board .square em{
   font-weight:700!important;
   text-shadow:none!important;
