@@ -1,6 +1,114 @@
 import { Chess } from "chess.js";
-const UCI=/^[a-h][1-8][a-h][1-8][qrbn]?$/;
-function playUci(g,u){if(typeof u!=="string"||!UCI.test(u))throw Error("Puzzle contains an invalid UCI move.");let m;try{m=g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||"q"});}catch{throw Error("Puzzle contains an illegal move.");}if(!m||m.from+m.to+(m.promotion||"")!==u)throw Error("Puzzle contains an illegal move.");return m;}
-// Lichess puzzle FEN is before the opponent blunder; lastMove creates the solve position.
-export function validateLichessPuzzle(data){const p=data?.puzzle;if(!Array.isArray(p?.solution)||!p.solution.length)throw Error("Puzzle has no solution.");let history=null;if(data?.game?.pgn){const g=new Chess();g.loadPgn(data.game.pgn);history=g.history({verbose:true});}let before;if(p.fen)before=new Chess(p.fen);else{if(!history||!Number.isInteger(p.initialPly)||p.initialPly<0)throw Error("Puzzle is missing its starting position.");before=new Chess();for(let i=0;i<p.initialPly;i++){const m=history[i];if(!m)throw Error("Puzzle start position is incomplete.");before.move({from:m.from,to:m.to,promotion:m.promotion||"q"});}}const sm=history?.[p.initialPly];const last=p.lastMove||(sm?sm.from+sm.to+(sm.promotion||""):null);if(!last)throw Error("Puzzle is missing the opponent last move.");playUci(before,last);const line=new Chess(before.fen());for(const move of p.solution)playUci(line,move);return before.fen();}
-export function playLichessPuzzleMove(fen,solution,index,from,to){const expected=solution?.[index];if(!expected)return{status:"invalid-line",fen,nextIndex:index};const g=new Chess(fen);let m;try{const promotion=expected.slice(0,2)===from&&expected.slice(2,4)===to?expected[4]||"q":"q";m=g.move({from,to,promotion});}catch{return{status:"illegal",fen,nextIndex:index};}if(!m)return{status:"illegal",fen,nextIndex:index};if(m.from+m.to+(m.promotion||"")!==expected)return{status:"incorrect",fen,nextIndex:index};let nextIndex=index+1;if(nextIndex<solution.length){try{playUci(g,solution[nextIndex]);nextIndex++;}catch{return{status:"invalid-line",fen,nextIndex:index};}}return{status:nextIndex>=solution.length?"complete":"correct",fen:g.fen(),nextIndex};}
+
+const UCI = /^[a-h][1-8][a-h][1-8][qrbn]?$/;
+
+function playUci(chess, uci) {
+  if (typeof uci !== "string" || !UCI.test(uci)) {
+    throw new Error("Puzzle contains an invalid UCI move.");
+  }
+  let move;
+  try {
+    move = chess.move({
+      from: uci.slice(0, 2),
+      to: uci.slice(2, 4),
+      ...(uci[4] ? { promotion: uci[4] } : {}),
+    });
+  } catch {
+    throw new Error("Puzzle contains an illegal move.");
+  }
+  if (!move || move.from + move.to + (move.promotion || "") !== uci) {
+    throw new Error("Puzzle contains an illegal move.");
+  }
+  return move;
+}
+
+/**
+ * Lichess API puzzle.fen is already the position shown to the solver:
+ * the opponent's lastMove has been applied. This differs from the raw
+ * Lichess puzzle CSV, whose FEN is the position before that move.
+ */
+export function validateLichessPuzzle(data) {
+  const puzzle = data?.puzzle;
+  if (!Array.isArray(puzzle?.solution) || !puzzle.solution.length) {
+    throw new Error("Puzzle has no solution.");
+  }
+
+  let start;
+  if (typeof puzzle.fen === "string" && puzzle.fen.trim()) {
+    // Do not replay lastMove here: it is already reflected in API FEN.
+    try {
+      start = new Chess(puzzle.fen);
+    } catch {
+      throw new Error("Lichess returned an invalid puzzle position.");
+    }
+  } else {
+    if (!data?.game?.pgn || !Number.isInteger(puzzle.initialPly) || puzzle.initialPly < 0) {
+      throw new Error("Puzzle is missing its starting position.");
+    }
+    const game = new Chess();
+    try {
+      game.loadPgn(data.game.pgn);
+    } catch {
+      throw new Error("Puzzle game history could not be read.");
+    }
+    const history = game.history({ verbose: true });
+    start = new Chess();
+    // initialPly is the zero-based index of the opponent's last move.
+    // Replay through it, inclusive, to reach the solver's position.
+    for (let i = 0; i <= puzzle.initialPly; i += 1) {
+      const move = history[i];
+      if (!move) throw new Error("Puzzle start position is incomplete.");
+      try {
+        start.move({
+          from: move.from,
+          to: move.to,
+          ...(move.promotion ? { promotion: move.promotion } : {}),
+        });
+      } catch {
+        throw new Error("Puzzle game history contains an illegal move.");
+      }
+    }
+  }
+
+  // Verify the complete solution from the exact position the player sees.
+  const line = new Chess(start.fen());
+  for (const move of puzzle.solution) playUci(line, move);
+  return start.fen();
+}
+
+export function playLichessPuzzleMove(fen, solution, index, from, to) {
+  const expected = solution?.[index];
+  if (!expected) return { status: "invalid-line", fen, nextIndex: index };
+
+  const chess = new Chess(fen);
+  let move;
+  try {
+    const promotion = expected.slice(0, 2) === from && expected.slice(2, 4) === to
+      ? expected[4]
+      : undefined;
+    move = chess.move({ from, to, ...(promotion ? { promotion } : {}) });
+  } catch {
+    return { status: "illegal", fen, nextIndex: index };
+  }
+  if (!move) return { status: "illegal", fen, nextIndex: index };
+
+  if (move.from + move.to + (move.promotion || "") !== expected) {
+    return { status: "incorrect", fen, nextIndex: index };
+  }
+
+  let nextIndex = index + 1;
+  if (nextIndex < solution.length) {
+    try {
+      playUci(chess, solution[nextIndex]);
+      nextIndex += 1;
+    } catch {
+      return { status: "invalid-line", fen, nextIndex: index };
+    }
+  }
+
+  return {
+    status: nextIndex >= solution.length ? "complete" : "correct",
+    fen: chess.fen(),
+    nextIndex,
+  };
+}
