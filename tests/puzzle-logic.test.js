@@ -1,0 +1,9 @@
+import test from "node:test";import assert from "node:assert/strict";import {Chess} from "chess.js";import {validateLichessPuzzle,playLichessPuzzleMove} from "../src/puzzle-logic.js";
+const fen0="rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1";
+test("applies lastMove before presenting puzzle",()=>{const f=validateLichessPuzzle({puzzle:{fen:fen0,lastMove:"e7e5",solution:["g1f3","b8c6"]}});assert.equal(f.split(" ")[1],"w");assert.equal(new Chess(f).move({from:"g1",to:"f3"}).san,"Nf3");});
+test("reconstructs from PGN when FEN is absent",()=>{const f=validateLichessPuzzle({game:{pgn:"1. e4 e5 2. Nf3 Nc6"},puzzle:{initialPly:1,solution:["g1f3","b8c6"]}});assert.equal(f.split(" ")[1],"w");});
+test("rejects illegal solution moves",()=>assert.throws(()=>validateLichessPuzzle({puzzle:{fen:fen0,lastMove:"e7e5",solution:["a1a8"]}}),/illegal/i));
+test("rejects missing last move",()=>assert.throws(()=>validateLichessPuzzle({puzzle:{fen:fen0,solution:["g1f3"]}}),/last move/i));
+test("auto-plays opponent reply",()=>{const f=validateLichessPuzzle({puzzle:{fen:fen0,lastMove:"e7e5",solution:["g1f3","b8c6","f1b5"]}});const r=playLichessPuzzleMove(f,["g1f3","b8c6","f1b5"],0,"g1","f3");assert.equal(r.status,"correct");assert.equal(r.nextIndex,2);assert.equal(new Chess(r.fen).get("c6").type,"n");});
+test("wrong and illegal moves do not alter board",()=>{const f=validateLichessPuzzle({puzzle:{fen:fen0,lastMove:"e7e5",solution:["g1f3","b8c6"]}});assert.equal(playLichessPuzzleMove(f,["g1f3"],0,"b1","c3").fen,f);assert.equal(playLichessPuzzleMove(f,["g1f3"],0,"a1","a8").status,"illegal");});
+test("supports promotion",()=>{const f=validateLichessPuzzle({puzzle:{fen:"1k6/P7/8/8/8/8/8/7K b - - 0 1",lastMove:"b8c8",solution:["a7a8q"]}});const r=playLichessPuzzleMove(f,["a7a8q"],0,"a7","a8");assert.equal(r.status,"complete");assert.equal(new Chess(r.fen).get("a8").type,"q");});
