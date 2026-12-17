@@ -1878,3 +1878,34 @@ body:has(.mw-opening-drill-page) .top-actions{color:#d7c9b5}
 .mw-daily-plan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .mw-daily-plan>div{display:flex;flex-direction:column;gap:7px;padding:13px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2)}
 @media(max-width:700px){.mw-mastery-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.mw-mastery-sides,.mw-daily-plan{grid-template-columns:1fr}}
+
+
+/* Visibility fix: keep the SVG chessmen sized inside each board square. */
+.board .square > span.white-piece,
+.board .square > span.black-piece{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  overflow:visible!important;
+  line-height:normal!important;
+  font-size:initial!important;
+  opacity:1!important;
+  visibility:visible!important;
+}
+.board .square > span > svg.chess-piece-svg{
+  display:block!important;
+  flex:0 0 86%!important;
+  width:86%!important;
+  height:86%!important;
+  max-width:100%!important;
+  max-height:100%!important;
+  opacity:1!important;
+  visibility:visible!important;
+  overflow:visible!important;
+}
+.board .square > span.white-piece{color:#f4f1e8!important}
+.board .square > span.black-piece{color:#303943!important}
