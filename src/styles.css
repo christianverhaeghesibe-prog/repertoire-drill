@@ -1245,3 +1245,13 @@
 .app-shell .page-content-puzzles .puzzle-category-card .puzzle-theme{border-radius:20px;padding:7px 10px}
 .app-shell .page-content-puzzles .puzzle-category-card .puzzle-theme:disabled{opacity:.7}
 @media(max-width:780px){.app-shell .page-content-puzzles .puzzle-category-grid{grid-template-columns:1fr}.puzzle-theme-search{flex-wrap:wrap}.puzzle-theme-search input{flex-basis:70%}}
+
+/* Puzzle category accordion controls */
+.app-shell .puzzle-category-top.puzzle-category-toggle{width:100%;padding:0;border:0;background:transparent;color:var(--anime-ink,#f3eee6);text-align:left;cursor:pointer}
+.puzzle-category-toggle>b{flex:1;color:var(--anime-ink,#f3eee6);font:700 13px "DM Sans",sans-serif}
+.puzzle-category-toggle>small{color:#9992a0;font:8px "DM Mono",monospace;letter-spacing:.3px;white-space:nowrap}
+.puzzle-category-toggle>svg:last-child{color:#d0a15e;transition:transform .18s ease}
+.puzzle-category-toggle>svg:last-child.expanded{transform:rotate(90deg)}
+.puzzle-category-card>p{min-height:30px;margin:10px 0 11px;color:#9993a2;font-size:9px;line-height:1.5}
+.puzzle-category-chips{display:flex;flex-wrap:wrap;gap:6px}
+.puzzle-category-card .puzzle-theme:disabled{opacity:.55;cursor:wait}
