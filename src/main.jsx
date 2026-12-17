@@ -250,7 +250,8 @@ useEffect(()=>{
    setFocusOpeningId(cloud.focusOpeningId||"");
    setReviewSchedule(cloud.reviewSchedule||{});
     setMistakeMemory(cloud.mistakeMemory||{});
-   setGameReviewDays(cloud.gameReviewDays||{});\n   setCoachLearning(cloud.coachLearning||{events:[]});
+   setGameReviewDays(cloud.gameReviewDays||{});
+   setCoachLearning(cloud.coachLearning||{events:[]});
    if(cloud.dailyTasks)setDailyTasks(cloud.dailyTasks);
    if(cloud.visualTheme)setVisualTheme(cloud.visualTheme);
    if(cloud.pieceStyle)setPieceStyle(cloud.pieceStyle==="neo"?"neo":"classic");
