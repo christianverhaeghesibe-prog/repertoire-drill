@@ -265,7 +265,7 @@ useEffect(()=>{
    setChessComUsername(cloud.chessComUsername||"");
    setChessComProfile(cloud.chessComProfile||null);
    setFocusOpeningId(cloud.focusOpeningId||"");
-   setReviewSchedule(cloud.reviewSchedule||{});
+   setReviewSchedule(cloud.reviewSchedule||{});\n   setMistakeMemory(cloud.mistakeMemory||{});
    if(cloud.dailyTasks)setDailyTasks(cloud.dailyTasks);
    if(cloud.visualTheme)setVisualTheme(cloud.visualTheme);
    if(cloud.pieceStyle)setPieceStyle(cloud.pieceStyle==="neo"?"neo":"classic");
@@ -750,7 +750,7 @@ return <div className={"app-shell anime-theme-"+visualTheme+" piece-style-"+piec
       <p>{drillIndex>=drill.moves.length?"You completed this repertoire line. The opponent’s replies were played automatically.":drill.lastCorrectMove?explainMove(drill.lastCorrectMove):"Recall your saved line and play the next move. The answer stays hidden until you choose to reveal a hint."}</p>
       {<button className="mw-opening-drill-hint" onClick={()=>setBlindfoldMode(v=>!v)}>{blindfoldMode?"Turn off blindfold":"Blindfold mode"}</button>}{drill.moves[drillIndex]&&!drillHint&&!blindfoldMode&&<button className="mw-opening-drill-hint" onClick={()=>setDrillHint(true)}>Show move hint</button>}
       {drill.moves[drillIndex]&&drillHint&&<div className="mw-opening-drill-hint-note">Hint displayed on the board. Try to remember it before moving.</div>}
-      <div className="mw-opening-drill-meta"><span>Opening</span><b>{drill.name}</b><span>Side</span><b>{drill.colour}</b><span>Queue</span><b>{drillQueueIndex+1} of {Math.max(1,drillQueue.length)} lines</b></div>
+      <div className="mw-opening-drill-meta"><span>Opening</span><b>{blindfoldMode?"Hidden":drill.name}</b><span>Side</span><b>{drill.colour}</b><span>Queue</span><b>{drillQueueIndex+1} of {Math.max(1,drillQueue.length)} lines</b></div>
       {drillIndex>=drill.moves.length&&(drillQueue.length>1?<button className="mw-opening-drill-next" onClick={nextQueuedDrill}>{drillQueueIndex+1<drillQueue.length?"Next repertoire line →":"Finish session"}</button>:<button className="mw-opening-drill-next" onClick={()=>{setDrill(null);setDrillQueue([]);setDrillQueueIndex(0);setPage("opening-study");flash("Repertoire drill completed — excellent work.")}}>Finish session</button>)}
     </aside>
   </div></>:<div className="mw-opening-drill-empty"><h2>Preparing your repertoire drill…</h2><p>If this stays here, return to Opening Exercises and start again.</p></div>}
