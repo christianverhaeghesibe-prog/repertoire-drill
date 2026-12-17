@@ -1992,3 +1992,14 @@ body:has(.mw-opening-drill-page) .top-actions{color:#d7c9b5}
 @media(max-width:650px){.mw-skill-grid{grid-template-columns:1fr}.mw-coach-events>div{grid-template-columns:22px 1fr auto}.mw-coach-events small{grid-column:2}.mw-coach-events time{grid-column:3;grid-row:1}}
 
 .mw-sidebar-coach{margin:0 0 12px;padding:12px;border:1px solid var(--border);border-radius:11px;background:var(--surface-2);display:flex;flex-direction:column;gap:8px}.mw-sidebar-coach>small{display:flex;align-items:center;gap:6px;color:var(--accent);font:800 9px "DM Mono",monospace;letter-spacing:1px}.mw-sidebar-coach>b{font-size:12px;line-height:1.35}.mw-sidebar-coach>button{display:flex;align-items:center;justify-content:space-between;border:0;background:transparent;color:var(--accent);font-size:11px;font-weight:800;padding:3px 0;cursor:pointer}
+
+
+/* Workspace layout: make the full navigation and long pages scrollable. */
+html,body,#root{min-height:100%;height:auto;overflow-y:auto;overflow-x:hidden}
+.app-shell{min-height:100vh;height:auto;overflow:visible}
+.sidebar{height:100vh;height:100dvh;max-height:100vh;max-height:100dvh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#657486 transparent}
+.sidebar nav{flex-shrink:0}
+.sidebar-bottom{flex-shrink:0;margin-top:22px}
+.main-area{min-height:100vh;height:auto;overflow:visible;min-width:0}
+.page-content{height:auto;min-height:calc(100vh - 66px);overflow:visible}
+@media(max-width:760px){.sidebar{height:100vh;height:100dvh;max-height:100vh;max-height:100dvh}.page-content{min-height:calc(100vh - 58px);padding-bottom:calc(45px + env(safe-area-inset-bottom))}}
