@@ -1402,3 +1402,17 @@
  .app-shell .miracle-quick-nav button{min-height:76px}
  .app-shell .miracle-quick-nav button b{font-size:13px}
 }
+
+
+/* Chessigma-inspired weekly consistency tracker, styled for the fantasy dashboard */
+.mw-weekly-activity{display:flex;align-items:center;justify-content:space-between;gap:22px;margin:16px 0;padding:19px 22px;border:1px solid #d6b36f;border-radius:14px;background:linear-gradient(112deg,#211b39 0%,#3d3155 48%,#75433f 100%);box-shadow:0 10px 28px #15112722;color:#fff4df}
+.mw-weekly-copy{min-width:0}
+.mw-weekly-copy>small{font:700 8px "DM Mono",monospace;letter-spacing:1.6px;color:#f5c77e}
+.mw-weekly-copy h3{margin:5px 0 4px;font:700 clamp(20px,2.4vw,28px) Georgia,serif;color:#fff4df}
+.mw-weekly-copy h3 em{font-style:normal;color:#ffd16e}
+.mw-weekly-copy p{margin:0;max-width:520px;color:#e8d8cf;font-size:10px;line-height:1.55}
+.mw-week-days{display:grid;grid-template-columns:repeat(7,42px);gap:8px;flex-shrink:0}
+.mw-week-day{display:grid;justify-items:center;gap:6px;color:#d9c9d4;font:9px "DM Mono",monospace}
+.mw-week-day b{width:34px;height:34px;display:grid;place-items:center;border:1px solid #a68d9c;border-radius:50%;background:#ffffff12;color:#e5d7e0;font-size:14px}
+.mw-week-day.is-active b{border-color:#ffdc83;background:linear-gradient(145deg,#ffe39a,#e7a94d);color:#39223b;box-shadow:0 0 14px #ffd36a66}
+@media(max-width:700px){.mw-weekly-activity{align-items:flex-start;flex-direction:column;gap:15px;padding:16px}.mw-week-days{width:100%;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.mw-week-day b{width:30px;height:30px}}
