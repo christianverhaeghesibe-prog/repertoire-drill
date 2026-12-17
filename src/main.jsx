@@ -581,7 +581,8 @@ const coachMetrics=useMemo(()=>{
  const weak=[...playable].sort((a,b)=>(mistakeMemory[String(b.id)]?.count||0)-(mistakeMemory[String(a.id)]?.count||0))[0]||null;
  const errors=Object.values(mistakeMemory).reduce((n,x)=>n+(Number(x.count)||0),0);
  const totalDrills=Object.values(reviewSchedule).reduce((n,x)=>n+(Number(x.repetitions)||0),0);
- const weekStart=new Date();weekStart.setHours(0,0,0,0);weekStart.setDate(weekStart.getDate()-((weekStart.getDay()+6)%7));const weekReviewCount=Object.entries(gameReviewDays).reduce((n,[key,count])=>n+(new Date(key+"T00:00:00")>=weekStart?Number(count)||0:0),0);\n const xp=solved*10+totalDrills*25+games.length*5+activeDays.length*5+Object.values(gameReviewDays).reduce((n,x)=>n+(Number(x)||0),0)*20;
+ const weekStart=new Date();weekStart.setHours(0,0,0,0);weekStart.setDate(weekStart.getDate()-((weekStart.getDay()+6)%7));const weekReviewCount=Object.entries(gameReviewDays).reduce((n,[key,count])=>n+(new Date(key+"T00:00:00")>=weekStart?Number(count)||0:0),0);
+ const xp=solved*10+totalDrills*25+games.length*5+activeDays.length*5+Object.values(gameReviewDays).reduce((n,x)=>n+(Number(x)||0),0)*20;
  const level=Math.floor(xp/500)+1,levelProgress=xp%500;
  const achievements=[
   {name:"First tactics",detail:"Solve your first puzzle",earned:solved>=1,progress:Math.min(solved,1)+"/1"},
