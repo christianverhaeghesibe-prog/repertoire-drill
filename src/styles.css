@@ -2259,3 +2259,25 @@ html,body,#root{min-height:100%;height:auto;overflow-y:auto;overflow-x:hidden}
  .modal.modal-line-showcase,.modal:has(.mw-line-showcase){width:100%!important;max-height:calc(100dvh - 12px)!important;padding:10px!important}
  .modal-line-showcase .mw-line-showcase-board{max-width:min(100%,560px)!important}
 }
+
+/* Blunder Replay: keep the complete game score beside the interactive board. */
+.mw-blunder-workspace{grid-template-columns:minmax(260px,.78fr) minmax(0,1.42fr)}
+.mw-blunder-board-and-moves{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(210px,.88fr);gap:14px;align-items:start}
+.mw-blunder-board-stage{min-width:0}
+.mw-blunder-board-card .board-wrap{width:100%;max-width:none;margin:0 auto}
+.mw-blunder-move-panel{min-width:0;border:1px solid var(--border);border-radius:12px;background:var(--surface-2,var(--surface));overflow:hidden}
+.mw-blunder-move-panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px 14px;border-bottom:1px solid var(--border)}
+.mw-blunder-move-panel-head>div{display:grid;gap:4px}
+.mw-blunder-move-panel-head small{font-size:9px;letter-spacing:1.1px;color:var(--muted);font-weight:800}
+.mw-blunder-move-panel-head b{font-size:13px}
+.mw-blunder-move-panel-head>span{font-size:10px;color:var(--muted)}
+.mw-blunder-move-scroll{max-height:clamp(300px,38vw,560px);overflow:auto;padding:8px 10px;scrollbar-width:thin}
+.mw-blunder-move-row{display:grid;grid-template-columns:30px minmax(0,1fr) minmax(0,1fr);align-items:center;gap:4px;min-height:31px;border-bottom:1px solid var(--border);font-size:12px}
+.mw-blunder-move-number{color:var(--muted);font-size:10px}
+.mw-blunder-move-row>span:not(:first-child){padding:5px 6px;border-radius:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mw-blunder-move-row>span.current{background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--text);font-weight:800;outline:1px solid color-mix(in srgb,var(--accent) 55%,transparent)}
+.mw-blunder-move-legend{display:flex;align-items:center;gap:7px;padding:10px 12px;border-top:1px solid var(--border);font-size:9px;color:var(--muted);line-height:1.4}
+.mw-blunder-move-legend i{width:8px;height:8px;flex:0 0 8px;border-radius:2px;background:var(--accent)}
+.mw-blunder-move-empty{padding:10px;color:var(--muted);font-size:12px}
+@media(max-width:1100px){.mw-blunder-workspace{grid-template-columns:1fr}.mw-blunder-list{max-height:380px}}
+@media(max-width:720px){.mw-blunder-board-and-moves{grid-template-columns:1fr}.mw-blunder-move-scroll{max-height:260px}}
