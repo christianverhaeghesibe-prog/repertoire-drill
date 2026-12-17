@@ -1612,3 +1612,24 @@
 @media(max-width:1100px){.mw-advanced-stat-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){.mw-advanced-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mw-advanced-columns{grid-template-columns:1fr}.mw-opening-stats{grid-template-columns:1fr}}
 @media(max-width:420px){.mw-advanced-stat-grid{gap:8px}.mw-advanced-stat{padding:13px}.mw-advanced-stat strong{font-size:25px}}
+
+
+/* Original MiracleWizard personal insight cards */
+.mw-personal-insights{margin:22px 0}
+.mw-insights-title{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin:0 0 14px}
+.mw-insights-title small{color:#a27a4d;font:700 9px "DM Mono",monospace;letter-spacing:1.4px}
+.mw-insights-title h2{margin:5px 0;color:#382944;font:700 25px Georgia,serif}
+.mw-insights-title p{margin:0;color:#817482;font-size:11px}
+.mw-insights-title>span{padding:7px 10px;border:1px solid #e6d5bd;border-radius:20px;color:#946d42;font:700 9px "DM Mono",monospace;white-space:nowrap}
+.mw-insight-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.mw-insight-card{padding:17px;border:1px solid #e6d9c8;border-radius:14px;background:linear-gradient(145deg,#fffaf2,#f2e8dd);box-shadow:0 8px 22px #24152b0d}
+.mw-insight-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.mw-insight-top>span{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#eadcc9;font-size:18px}
+.mw-insight-top small{color:#a08368;font:700 8px "DM Mono",monospace;letter-spacing:1px}
+.mw-insight-card h3{margin:0 0 6px;color:#403047;font:700 17px Georgia,serif}
+.mw-insight-card>strong{display:block;color:#9b7044;font:700 20px Georgia,serif;margin:0 0 7px}
+.mw-insight-card>p{margin:0 0 13px;color:#756977;font-size:11px;line-height:1.6;min-height:34px}
+.mw-insight-action{display:grid;gap:4px;padding:10px 11px;border-left:3px solid #c99b60;border-radius:0 8px 8px 0;background:#eadfce80}
+.mw-insight-action b{color:#795936;font:700 8px "DM Mono",monospace;letter-spacing:.8px;text-transform:uppercase}
+.mw-insight-action span{color:#625665;font-size:10px;line-height:1.55}
+@media(max-width:680px){.mw-insight-grid{grid-template-columns:1fr}.mw-insights-title{align-items:flex-start;flex-direction:column}.mw-insights-title>span{white-space:normal}}
