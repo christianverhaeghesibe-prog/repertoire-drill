@@ -265,7 +265,7 @@ useEffect(()=>{
    setChessComUsername(cloud.chessComUsername||"");
    setChessComProfile(cloud.chessComProfile||null);
    setFocusOpeningId(cloud.focusOpeningId||"");
-   setReviewSchedule(cloud.reviewSchedule||{});\n   setMistakeMemory(cloud.mistakeMemory||{});
+   setReviewSchedule(cloud.reviewSchedule||{});\n    setMistakeMemory(cloud.mistakeMemory||{});
    if(cloud.dailyTasks)setDailyTasks(cloud.dailyTasks);
    if(cloud.visualTheme)setVisualTheme(cloud.visualTheme);
    if(cloud.pieceStyle)setPieceStyle(cloud.pieceStyle==="neo"?"neo":"classic");
