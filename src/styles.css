@@ -1274,3 +1274,12 @@
 .app-shell .piece-style-option{min-height:132px}
 .app-shell .piece-style-option .piece-sample{font-size:30px;letter-spacing:2px}
 .app-shell .piece-style-option>small{line-height:1.45}
+
+/* Robust piece rendering: use SVG text for Classic so board span typography cannot hide it. */
+.board .square .chess-piece-classic-svg{display:none;width:86%;height:86%;overflow:visible;pointer-events:none}
+.app-shell.piece-style-classic .board .square .chess-piece-neo{display:none!important}
+.app-shell.piece-style-classic .board .square .chess-piece-classic-svg{display:block!important}
+.app-shell.piece-style-neo .board .square .chess-piece-neo{display:block!important}
+.app-shell.piece-style-neo .board .square .chess-piece-classic-svg{display:none!important}
+.app-shell .board .square .white-piece{--piece-outline:#454b50}
+.app-shell .board .square .black-piece{--piece-outline:#e7e2d8}
