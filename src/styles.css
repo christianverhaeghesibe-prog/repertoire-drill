@@ -1490,3 +1490,18 @@
   .app-shell .drill-board{width:100%;max-width:100%}
   .app-shell .modal:has(.drill-board){width:calc(100vw - 20px);max-height:calc(100vh - 20px)}
 }
+
+
+/* Original MiracleWizard Staunton-inspired piece set and Chessigma-inspired slate board palette. */
+.app-shell .board .square.light{background:var(--board-light,#e0e1e6)!important}
+.app-shell .board .square.dark{background:var(--board-dark,#3e475d)!important}
+.app-shell .board{background:var(--board-frame,#222a3a)!important;border-color:var(--board-frame,#222a3a)!important}
+.app-shell .board .square .white-piece{color:#f7f5ef!important;--piece-outline:#343b49;--piece-detail:#aeb4bf;--piece-highlight:#ffffff}
+.app-shell .board .square .black-piece{color:#343b46!important;--piece-outline:#111722;--piece-detail:#727b89;--piece-highlight:#c4cbd5}
+.app-shell .board .square .chess-piece-svg{width:88%;height:88%;filter:drop-shadow(0 1.5px 1.5px #0005)}
+.app-shell.piece-style-wood .board .square .white-piece{color:#f3d9aa!important;--piece-outline:#74431f;--piece-detail:#d6a86a}
+.app-shell.piece-style-wood .board .square .black-piece{color:#754323!important;--piece-outline:#321b12;--piece-detail:#b17a4d}
+.app-shell.piece-style-neon .board .square .white-piece{color:#d5fff9!important;--piece-outline:#177d79;--piece-detail:#75eee2}
+.app-shell.piece-style-neon .board .square .black-piece{color:#176f75!important;--piece-outline:#092f38;--piece-detail:#4ab8bd}
+.app-shell.piece-style-sakura .board .square .white-piece{color:#ffe0ef!important;--piece-outline:#a94c7a;--piece-detail:#f3a5c7}
+.app-shell.piece-style-sakura .board .square .black-piece{color:#9e4776!important;--piece-outline:#4e1f3a;--piece-detail:#d783aa}
