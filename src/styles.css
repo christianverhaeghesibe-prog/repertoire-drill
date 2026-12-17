@@ -1432,3 +1432,62 @@
 .mw-supercoach-grid .text-button{margin-top:8px;color:#ffd16e}
 .mw-supercoach-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid #ffffff22;color:#e7d2bd;font:9px "DM Mono",monospace}
 @media(max-width:760px){.mw-supercoach-grid{grid-template-columns:1fr}.mw-supercoach-engine{font-size:7px}}
+
+
+/* Large training boards: Chessigma-inspired, board-first study workspace */
+@media(min-width:1101px){
+  .app-shell .puzzle-session-grid{
+    grid-template-columns:minmax(0,1.42fr) minmax(270px,.78fr);
+    gap:18px;
+  }
+}
+.app-shell .puzzle-session-grid .puzzle-board-card{
+  min-width:0;
+  align-items:stretch;
+  padding:clamp(14px,1.5vw,24px);
+}
+.app-shell .puzzle-session-grid .puzzle-board-card>.board{
+  width:min(100%,760px);
+  max-width:760px;
+  align-self:center;
+}
+.app-shell .puzzle-session-grid .puzzle-board-card>.board-caption,
+.app-shell .puzzle-session-grid .puzzle-solution-progress{
+  width:100%;
+  max-width:760px;
+  align-self:center;
+}
+.app-shell .puzzle-session-grid .puzzle-tags{max-width:760px;align-self:center}
+.app-shell .puzzle-session-grid .puzzle-info{min-width:0}
+.app-shell .opening-exercise-results{
+  grid-template-columns:minmax(0,1.25fr) minmax(260px,.75fr);
+  gap:24px;
+  align-items:start;
+}
+.app-shell .opening-exercise-board{
+  max-width:700px;
+  width:100%;
+}
+.app-shell .opening-exercise-board .board{width:100%;max-width:700px}
+.app-shell .drill-board{
+  width:min(100%,780px);
+  max-width:780px;
+}
+.app-shell .drill-board .board{width:100%;max-width:780px}
+.app-shell .modal:has(.drill-board){
+  width:min(1120px,calc(100vw - 32px));
+  max-height:calc(100vh - 32px);
+  overflow-y:auto;
+}
+@media(max-width:1100px){
+  .app-shell .puzzle-session-grid{grid-template-columns:minmax(0,1fr)}
+  .app-shell .puzzle-session-grid .puzzle-board-card>.board{width:min(100%,760px)}
+  .app-shell .opening-exercise-results{grid-template-columns:minmax(0,1fr)}
+  .app-shell .opening-exercise-board{max-width:680px;margin-inline:auto}
+}
+@media(max-width:760px){
+  .app-shell .puzzle-session-grid .puzzle-board-card{padding:12px}
+  .app-shell .puzzle-session-grid .puzzle-board-card>.board{width:100%}
+  .app-shell .drill-board{width:100%;max-width:100%}
+  .app-shell .modal:has(.drill-board){width:calc(100vw - 20px);max-height:calc(100vh - 20px)}
+}
