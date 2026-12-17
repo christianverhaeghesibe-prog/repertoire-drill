@@ -138,7 +138,7 @@ useEffect(()=>{
    setReviewSchedule(cloud.reviewSchedule||{});
    if(cloud.dailyTasks)setDailyTasks(cloud.dailyTasks);
    if(cloud.visualTheme)setVisualTheme(cloud.visualTheme);
-   if(cloud.pieceStyle)setPieceStyle(cloud.pieceStyle);
+   if(cloud.pieceStyle)setPieceStyle(cloud.pieceStyle==="neo"?"neo":"classic");
    if(cloud.boardPreset)setBoardPreset(cloud.boardPreset);
    if(cloud.customLight)setCustomLight(cloud.customLight);
    if(cloud.customDark)setCustomDark(cloud.customDark);
