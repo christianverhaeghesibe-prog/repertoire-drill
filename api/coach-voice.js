@@ -4,6 +4,32 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed." });
   }
 
+  const authorization = req.headers.authorization || "";
+  if (!authorization.startsWith("Bearer ")) {
+    return res.status(401).json({ error: "Please sign in to use Coach voice." });
+  }
+
+  const supabaseUrl = "https://yfhzcuwzxzwntvvixfaz.supabase.co";
+  const supabaseKey = "sb_publishable_CLKVYlelV2WSgIl583qieQ_kpsRntxO";
+  let coachUser;
+  try {
+    const identity = await fetch(supabaseUrl + "/auth/v1/user", {
+      headers: { apikey: supabaseKey, Authorization: authorization }
+    });
+    if (!identity.ok) return res.status(401).json({ error: "Your session expired. Please sign in again." });
+    coachUser = await identity.json();
+    const access = await fetch(supabaseUrl + "/rest/v1/workspace_access?email=eq." + encodeURIComponent(String(coachUser.email || "").toLowerCase()) + "&select=email", {
+      headers: { apikey: supabaseKey, Authorization: authorization }
+    });
+    const accessRows = access.ok ? await access.json() : [];
+    if (!Array.isArray(accessRows) || accessRows.length === 0) {
+      return res.status(403).json({ error: "This account is not approved to use MiracleWizard Coach." });
+    }
+  } catch (error) {
+    console.error("Coach authentication failed:", error);
+    return res.status(503).json({ error: "Could not verify your Coach session." });
+  }
+
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) {
     return res.status(503).json({
