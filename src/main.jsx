@@ -561,7 +561,7 @@ if(!authSession||!authorized)return <div className="mw-auth-screen"><form classN
 async function runBlunderReplay(){
  const linkedSources=[...(chessComProfile?["Chess.com"]:[]),...(username.trim()?["Lichess"]:[])];
  if(!linkedSources.length){flash("Link your Chess.com or Lichess account in My games first.");return}
- const latest=games.filter(g=>linkedSources.includes(g.source)&&g.pgn).slice().sort((a,b)=>(b.timestamp||0)-(a.timestamp||0)).slice(0,10);
+ const latest=games.filter(g=>{if(!linkedSources.includes(g.source)||!g.pgn)return false;const account=String(g.source==="Chess.com"?(chessComProfile?.username||chessComUsername):(username)||"").trim().toLowerCase();return !!account&&([g.white,g.black].some(player=>String(player||"").trim().toLowerCase()===account))}).slice().sort((a,b)=>(b.timestamp||0)-(a.timestamp||0)).slice(0,10);
  if(!latest.length){flash("No games are available from your linked account yet. Open My games and sync your public game history.");return}
  const parsed=[];
  for(const game of latest){try{const replay=new Chess();replay.loadPgn(game.pgn);const history=replay.history({verbose:true});if(!history.length)continue;const positions=[START],cursor=new Chess();for(const move of history){cursor.move({from:move.from,to:move.to,promotion:move.promotion||"q"});positions.push(cursor.fen())}parsed.push({game,history,positions})}catch{}}
