@@ -154,8 +154,8 @@ async function runStockfish19Review(reviewData,onProgress){
     const onMessage=event=>{
      const line=String(event.data||"");
      if(line.startsWith("info depth ")){
-      const depth=Number(line.match(/\bdepth (\\d+)/)?.[1]||0);
-      const cp=line.match(/\bscore cp (-?\\d+)/),mate=line.match(/\bscore mate (-?\\d+)/);
+      const depth=Number(line.match(/\bdepth (\d+)/)?.[1]||0);
+      const cp=line.match(/\bscore cp (-?\d+)/),mate=line.match(/\bscore mate (-?\d+)/);
       if(cp||mate){
        const side=positions[i].split(" ")[1]==="b"?-1:1;
        const score=cp?Number(cp[1])/100*side:Number(mate[1])>0?10*side:-10*side;
