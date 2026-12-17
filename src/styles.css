@@ -1641,3 +1641,30 @@
 .mw-coach-explain p,.mw-coach-lesson p{margin:0 0 5px;color:#ded7e9;font-size:12px;line-height:1.65}
 .mw-coach-explain p:last-child,.mw-coach-lesson p:last-child{margin-bottom:0}
 .mw-coach-lesson{margin-top:11px;padding:12px;border-left:3px solid #d6a85e;border-radius:0 9px 9px 0;background:#352a27}
+
+
+/* Personal opening repertoire generated from linked-account game history */
+.mw-personal-repertoire{margin:18px 0 22px;padding:22px;border:1px solid #66516b;border-radius:15px;background:linear-gradient(125deg,#282237,#33283d 62%,#49323d);color:#f7ecdf;box-shadow:0 12px 30px #1a10251c}
+.mw-personal-repertoire-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:16px}
+.mw-personal-repertoire-head small{color:#dfb77d;font:700 8px "DM Mono",monospace;letter-spacing:1.35px}
+.mw-personal-repertoire-head h2{margin:6px 0;color:#fff0dd;font:700 23px Georgia,serif}
+.mw-personal-repertoire-head p{max-width:680px;margin:0;color:#c9bdcb;font-size:10px;line-height:1.65}
+.mw-personal-repertoire-head>span{padding:7px 10px;border:1px solid #c5a16d66;border-radius:20px;color:#edcf9f;font:9px "DM Mono",monospace;white-space:nowrap}
+.mw-personal-repertoire-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.mw-personal-opening-card{min-width:0;padding:15px;border:1px solid #ffffff20;border-radius:11px;background:#ffffff09}
+.mw-personal-opening-top{display:flex;justify-content:space-between;align-items:center}
+.mw-personal-opening-top span{color:#eac48b;font:700 8px "DM Mono",monospace;letter-spacing:1px}
+.mw-personal-opening-top small{color:#bca9bf;font:9px "DM Mono",monospace}
+.mw-personal-opening-card h3{margin:8px 0;color:#fff0df;font:700 17px Georgia,serif}
+.mw-personal-opening-stats{display:flex;align-items:baseline;gap:13px;flex-wrap:wrap;color:#f1d29e;font-size:12px}
+.mw-personal-opening-stats b{font:700 14px "DM Mono",monospace}
+.mw-personal-opening-stats small{color:#c6b7c8;font:9px "DM Mono",monospace}
+.mw-personal-opening-stats span{color:#c6b7c8;font-size:9px}
+.mw-personal-opening-line{min-height:34px;margin:10px 0;color:#d4c6d3;font:10px/1.6 "DM Mono",monospace;overflow-wrap:anywhere}
+.mw-personal-opening-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mw-personal-opening-actions .chip{font-size:9px}
+.mw-personal-opening-actions .chip:disabled{opacity:.55;cursor:default}
+.mw-personal-repertoire-empty{padding:18px;border:1px dashed #a58a9d66;border-radius:10px;background:#ffffff08}
+.mw-personal-repertoire-empty b{color:#ffe1ad;font:700 15px Georgia,serif}
+.mw-personal-repertoire-empty p{margin:6px 0 0;color:#cbbdcb;font-size:10px;line-height:1.6}
+@media(max-width:720px){.mw-personal-repertoire{padding:16px}.mw-personal-repertoire-head{flex-direction:column}.mw-personal-repertoire-head>span{white-space:normal}.mw-personal-repertoire-grid{grid-template-columns:1fr}}
