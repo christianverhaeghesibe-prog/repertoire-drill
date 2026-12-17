@@ -2036,3 +2036,76 @@ html,body,#root{min-height:100%;height:auto;overflow-y:auto;overflow-x:hidden}
 .board .square.target:after{width:22%;height:22%;background:#17251c88}
 .board-arrows{z-index:5}
 @media(max-width:760px){.board-wrap,.board{width:100%;max-width:100%}.board{border:0!important}}
+
+
+/* Final reference-board correction: edge-to-edge squares, no white card/frame, black at the bottom. */
+.board-wrap{
+  width:min(100%,760px)!important;
+  max-width:760px!important;
+  margin:0 auto!important;
+  padding:0!important;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+.board{
+  display:grid!important;
+  width:100%!important;
+  max-width:760px!important;
+  aspect-ratio:1/1!important;
+  padding:0!important;
+  margin:0!important;
+  gap:0!important;
+  border:0!important;
+  outline:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+  overflow:hidden!important;
+}
+.board .square{
+  width:auto!important;
+  min-width:0!important;
+  min-height:0!important;
+  aspect-ratio:1/1!important;
+  border:0!important;
+  border-radius:0!important;
+  margin:0!important;
+  padding:0!important;
+}
+.board .square > svg.chess-piece-svg{
+  width:96%!important;
+  height:96%!important;
+  max-width:96%!important;
+  max-height:96%!important;
+  flex:0 0 96%!important;
+  transform:none!important;
+}
+.board.flipped .square > svg.chess-piece-svg{
+  transform:rotate(180deg)!important;
+}
+.board.flipped .square i,
+.board.flipped .square em{
+  transform:rotate(180deg)!important;
+}
+.board-wrap:has(.board),
+.board-card:has(.board),
+.puzzle-board-card:has(.board),
+.review-board:has(.board),
+.drill-board:has(.board),
+.opening-detail-board:has(.board),
+.opening-card-board:has(.board),
+.review-board-large:has(.board){
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  padding:0!important;
+}
+.board-card,.puzzle-board-card{gap:0!important}
+.board-caption{margin-top:8px!important}
+@media(max-width:760px){
+  .board-wrap{width:100%!important;max-width:100%!important}
+  .board{width:100%!important;max-width:100%!important}
+}
