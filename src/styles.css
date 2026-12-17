@@ -1313,3 +1313,92 @@
 .app-shell .miracle-home-layout .hero-stamp{right:20px;top:15px}
 @media(max-width:1100px){.app-shell .miracle-home-layout{grid-template-columns:minmax(160px,.72fr) minmax(230px,1fr) minmax(280px,1.15fr);}.app-shell .miracle-quick-nav{grid-column:1/-1;grid-template-columns:repeat(5,minmax(0,1fr));}.app-shell .miracle-quick-nav button{min-height:66px;grid-template-columns:1fr;grid-template-rows:auto auto auto;justify-items:center;text-align:center;gap:4px}.app-shell .miracle-quick-nav button span{grid-row:auto;width:27px;height:27px;font-size:17px}.app-shell .miracle-quick-nav button b{font-size:11px}.app-shell .miracle-quick-nav button small{font-size:6px}}
 @media(max-width:760px){.app-shell .page-content-home{padding:14px 12px 40px}.app-shell .miracle-home-layout{grid-template-columns:1fr;gap:12px;min-height:0;padding:14px;align-items:stretch}.app-shell .miracle-home-layout .miracle-character{height:310px;min-height:0;grid-row:1}.app-shell .miracle-character img{height:340px;max-height:340px;object-position:center 25%}.app-shell .miracle-home-layout .hero-copy{grid-row:2;max-width:none;padding:0 4px}.app-shell .miracle-home-layout .hero-overline{margin-top:12px}.app-shell .miracle-home-layout h2{font-size:clamp(42px,12vw,62px)}.app-shell .miracle-board-panel{grid-row:3}.app-shell .miracle-quick-nav{grid-row:4;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.app-shell .miracle-quick-nav button{min-height:70px}.app-shell .miracle-home-layout .hero-stamp,.app-shell .miracle-home-layout .hero-scroll-mark{display:none}}
+
+
+/* Home screen: recreate the uploaded MiracleWizard reference composition */
+.app-shell:has(.page-content-home) .sidebar{display:none}
+.app-shell:has(.page-content-home) .main-area{margin-left:0;min-height:100vh}
+.app-shell:has(.page-content-home) .topbar{height:74px;position:absolute;inset:0 0 auto;background:linear-gradient(180deg,#100d25cc,transparent);border:0;padding:10px clamp(16px,2.4vw,38px);z-index:8;color:#fff}
+.app-shell:has(.page-content-home) .breadcrumbs{color:#f7d99c;font-weight:800;letter-spacing:1.6px}
+.app-shell:has(.page-content-home) .breadcrumbs svg,.app-shell:has(.page-content-home) .breadcrumbs b{display:none}
+.app-shell:has(.page-content-home) .top-actions{gap:0}
+.app-shell:has(.page-content-home) .top-actions .live-dot,.app-shell:has(.page-content-home) .top-actions .mw-cloud-status{display:none}
+.app-shell:has(.page-content-home) .top-actions .mini-avatar{background:#242b52;border:1px solid #d5b66e;color:#ffe4a8}
+.app-shell .page-content-home{max-width:none;min-height:100vh;padding:0;overflow:hidden;background:#17172d}
+.app-shell .miracle-home-layout{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(270px, .92fr) minmax(520px,1.42fr) minmax(270px,.82fr);grid-template-areas:"character center nav";gap:clamp(12px,1.4vw,24px);align-items:center;width:100%;min-height:100vh;padding:92px clamp(16px,2vw,34px) 24px;border:0;border-radius:0;box-shadow:none;overflow:hidden;background:radial-gradient(ellipse at 50% 34%,#f6a15b55,transparent 38%),radial-gradient(ellipse at 86% 20%,#6576c866,transparent 32%),linear-gradient(180deg,#272044 0%,#514064 38%,#a65d50 68%,#211b36 100%)}
+.app-shell .miracle-home-layout:before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(ellipse at 12% 18%,#ffb16b88,transparent 24%),radial-gradient(ellipse at 75% 65%,#ed976166,transparent 30%),linear-gradient(180deg,transparent 48%,#17162b 100%)}
+.app-shell .miracle-home-layout:after{content:"";position:absolute;inset:38% -5% -5%;z-index:-1;pointer-events:none;background:linear-gradient(155deg,transparent 0 17%,#28233d 17.2% 28%,transparent 28.2%),linear-gradient(25deg,transparent 0 22%,#392d49 22.2% 36%,transparent 36.2%),linear-gradient(180deg,transparent,#17162bd9)}
+.app-shell .miracle-character{grid-area:character;position:relative;z-index:2;align-self:stretch;min-height:650px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.app-shell .miracle-character img{width:125%;height:min(88vh,900px);max-height:none;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 18px 26px #09071199);mask-image:linear-gradient(180deg,#000 0%,#000 92%,transparent 100%)}
+.app-shell .miracle-character-caption{position:absolute;left:2%;bottom:8%;font-family:Georgia,serif;font-style:italic;font-size:clamp(22px,2.2vw,36px);line-height:1.05;color:#fff4e5;text-shadow:0 3px 12px #160d25;transform:rotate(-5deg);pointer-events:none}
+.app-shell .miracle-character-caption b{color:#ffd05c;font-size:1.16em}
+.app-shell .miracle-center-stage{grid-area:center;position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-width:0}
+.app-shell .miracle-brand-lockup{display:flex;flex-direction:column;align-items:center;justify-content:center;color:#ffdc83;text-align:center;text-shadow:0 3px 15px #f4a42c88,0 3px 4px #120e27;margin:0 0 4px}
+.app-shell .miracle-brand-lockup>div{display:flex;align-items:center;justify-content:center;gap:10px;font:700 clamp(26px,3vw,46px) Georgia,serif}
+.app-shell .miracle-brand-lockup>div svg{color:#ffdc83;fill:#d69b34;stroke:#ffdf8a}
+.app-shell .miracle-brand-lockup>strong{font:italic 700 clamp(30px,3.8vw,52px) Georgia,serif;line-height:.95;color:#ffb84f}
+.app-shell .miracle-brand-lockup>small{font:700 10px "DM Mono",monospace;letter-spacing:2px;color:#fff0d6;margin-top:8px}
+.app-shell .miracle-center-stage .hero-copy{width:100%;max-width:660px;text-align:center;padding:0 10px}
+.app-shell .miracle-center-stage .hero-copy>small{justify-content:center;color:#ffe0a6;font-size:8px}
+.app-shell .miracle-center-stage .hero-overline{margin:4px 0 3px;color:#f8c58d;font-size:8px}
+.app-shell .miracle-center-stage h2{margin:2px 0 5px;font:800 clamp(21px,2.2vw,32px) Georgia,serif;letter-spacing:1px;color:#fff4df;text-shadow:0 3px 12px #171027}
+.app-shell .miracle-center-stage h2 i{color:#ffd16e}
+.app-shell .miracle-center-stage .hero-description{max-width:540px;margin:0 auto 9px;color:#f8e6d4;font-size:10px;line-height:1.5}
+.app-shell .miracle-center-stage .hero-actions{justify-content:center;margin:0}
+.app-shell .miracle-center-stage .hero-actions button{padding:8px 12px;font-size:9px}
+.app-shell .miracle-center-stage .hero-motto{display:none}
+.app-shell .miracle-board-panel{width:100%;max-width:690px;padding:12px 14px 10px;border:5px solid #70401f;border-radius:10px;background:linear-gradient(145deg,#8a522b,#3e241c);box-shadow:0 0 0 2px #e6b56c,0 18px 40px #090711aa,inset 0 0 0 2px #f3d09b66}
+.app-shell .miracle-board-heading{margin:0 3px 6px;color:#ffe2b4}
+.app-shell .miracle-board-heading small{font-size:8px}
+.app-shell .miracle-board-heading b{font-size:9px}
+.app-shell .miracle-board-panel .anime-board-frame{padding:0}
+.app-shell .miracle-board-panel .board-wrap{max-width:650px}
+.app-shell .miracle-board-panel .board{border:4px solid #482515!important;border-radius:2px;box-shadow:0 7px 18px #130b08aa!important}
+.app-shell .miracle-board-panel .anime-board-frame>small{display:block;text-align:center;margin-top:6px;color:#ffe1b5!important;font-size:7px}
+.app-shell .miracle-quick-nav{grid-area:nav;display:grid;gap:12px;align-content:center;position:relative;z-index:4}
+.app-shell .miracle-quick-nav button{min-height:88px;grid-template-columns:48px 1fr;column-gap:12px;padding:13px 15px;border:1px solid #f4c778aa;border-radius:15px;background:linear-gradient(110deg,#16152dcc,#29233bbd);color:#fff4e6;box-shadow:0 8px 24px #08071888;backdrop-filter:blur(8px)}
+.app-shell .miracle-quick-nav button:nth-child(1){background:linear-gradient(100deg,#4b281d,#a14b25aa);border-color:#ffca53;box-shadow:0 0 14px #ffbd42aa,0 8px 24px #08071888}
+.app-shell .miracle-quick-nav button:nth-child(2){background:linear-gradient(100deg,#33265c,#563c88bb);border-color:#aa8dff}
+.app-shell .miracle-quick-nav button:nth-child(3){background:linear-gradient(100deg,#16465a,#347f8cbb);border-color:#76d8e6}
+.app-shell .miracle-quick-nav button:nth-child(4){background:linear-gradient(100deg,#252c3b,#62677bbb);border-color:#c3d2e8}
+.app-shell .miracle-quick-nav button:nth-child(5){background:linear-gradient(100deg,#39204d,#8c3f91bb);border-color:#e3a1ff}
+.app-shell .miracle-quick-nav button:hover{transform:translateX(-5px) scale(1.015);border-color:#ffe7a4}
+.app-shell .miracle-quick-nav button span{width:43px;height:43px;border-radius:12px;background:#ffffff20;color:#fff3dc;font-size:25px}
+.app-shell .miracle-quick-nav button b{font:700 18px Georgia,serif;letter-spacing:.2px}
+.app-shell .miracle-quick-nav button small{font:8px "DM Mono",monospace;letter-spacing:.8px;color:#f2d8ca}
+.app-shell .miracle-home-layout .hero-stamp,.app-shell .miracle-home-layout .hero-scroll-mark{display:none}
+.app-shell .miracle-top-links{display:flex;gap:10px;align-items:center;margin-left:auto;margin-right:18px}
+.app-shell .miracle-top-links button{min-width:72px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 10px;border:1px solid #d8b77a99;border-radius:12px;background:#17162cbb;color:#fff2d5;font:600 9px "DM Sans",sans-serif;box-shadow:0 5px 15px #08071866}
+.app-shell .miracle-top-links button svg,.app-shell .miracle-top-links .profile-glyph{width:18px;height:18px;color:#ffdc83;font-size:18px}
+.app-shell .miracle-top-links button:hover{background:#49365c;border-color:#ffe4a2}
+@media(max-width:1100px){
+ .app-shell .miracle-home-layout{grid-template-columns:minmax(210px,.7fr) minmax(420px,1.3fr);grid-template-areas:"character center" "nav nav";padding-top:90px}
+ .app-shell .miracle-character{min-height:520px}
+ .app-shell .miracle-character img{width:130%;height:72vh}
+ .app-shell .miracle-quick-nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+ .app-shell .miracle-quick-nav button{min-height:78px;grid-template-columns:1fr;grid-template-rows:auto auto auto;justify-items:center;text-align:center;gap:5px;padding:8px}
+ .app-shell .miracle-quick-nav button span{width:32px;height:32px;font-size:18px}
+ .app-shell .miracle-quick-nav button b{font-size:12px}
+ .app-shell .miracle-quick-nav button small{font-size:6px}
+}
+@media(max-width:760px){
+ .app-shell:has(.page-content-home) .topbar{height:58px;padding:6px 12px}
+ .app-shell:has(.page-content-home) .breadcrumbs{font-size:8px}
+ .app-shell .miracle-top-links{gap:4px;margin-right:4px}
+ .app-shell .miracle-top-links button{min-width:0;padding:5px 6px;font-size:7px}
+ .app-shell .miracle-top-links button svg,.app-shell .miracle-top-links .profile-glyph{width:14px;height:14px}
+ .app-shell .page-content-home{padding-top:0}
+ .app-shell .miracle-home-layout{grid-template-columns:1fr;grid-template-areas:"center" "character" "nav";gap:12px;min-height:100vh;padding:74px 12px 18px}
+ .app-shell .miracle-center-stage{grid-row:1}
+ .app-shell .miracle-brand-lockup>div{font-size:25px}
+ .app-shell .miracle-brand-lockup>strong{font-size:30px}
+ .app-shell .miracle-brand-lockup>small{font-size:8px}
+ .app-shell .miracle-center-stage .hero-copy{display:none}
+ .app-shell .miracle-board-panel{max-width:540px}
+ .app-shell .miracle-character{grid-row:2;min-height:280px;height:300px;max-height:300px}
+ .app-shell .miracle-character img{height:340px;width:100%;max-height:340px;object-position:center 25%}
+ .app-shell .miracle-character-caption{font-size:20px;bottom:7%}
+ .app-shell .miracle-quick-nav{grid-row:3;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .app-shell .miracle-quick-nav button{min-height:76px}
+ .app-shell .miracle-quick-nav button b{font-size:13px}
+}
