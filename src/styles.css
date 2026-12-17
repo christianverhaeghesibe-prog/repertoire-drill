@@ -2145,3 +2145,117 @@ html,body,#root{min-height:100%;height:auto;overflow-y:auto;overflow-x:hidden}
 
 /* Saved conversations */
 .mw-saved-chat-list{display:grid;gap:18px;max-width:980px}.mw-saved-chat{padding:22px 24px}.mw-saved-chat-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding-bottom:18px;border-bottom:1px solid var(--line,#ffffff18)}.mw-saved-chat-head small{color:var(--muted,#929baa);font-size:10px;font-weight:800;letter-spacing:1.2px}.mw-saved-chat-head h2{margin:8px 0 0;font-size:19px;color:var(--text,#f3f4f6)}.mw-saved-chat-delete{display:flex;align-items:center;gap:7px;flex-shrink:0}.mw-saved-chat-messages{display:grid;gap:13px;padding:20px 0}.mw-saved-chat-message{padding:14px 16px;border-radius:11px;background:var(--surface-2,#ffffff08);border:1px solid var(--line,#ffffff12)}.mw-saved-chat-message.from-user{border-left:3px solid #c9a96e}.mw-saved-chat-message.from-assistant{border-left:3px solid #688b9d}.mw-saved-chat-message b{font-size:11px;letter-spacing:.5px;color:var(--text,#f3f4f6)}.mw-saved-chat-message p{margin:7px 0 0;color:var(--muted,#aeb6c4);font-size:13px;line-height:1.7;white-space:pre-wrap}.mw-saved-chat-foot{display:flex;align-items:center;gap:7px;padding-top:13px;border-top:1px solid var(--line,#ffffff18);color:var(--muted,#929baa);font-size:11px}@media(max-width:600px){.mw-saved-chat{padding:17px}.mw-saved-chat-head{flex-direction:column}.mw-saved-chat-delete{align-self:flex-end}}
+
+
+/* Reference board system: consistent lavender board and dark, edge-free study surfaces. */
+.board-wrap,
+.board-wrap .board,
+.board-card:has(.board),
+.puzzle-board-card:has(.board),
+.drill-board:has(.board),
+.review-board:has(.board),
+.opening-detail-board:has(.board),
+.opening-card-board:has(.board),
+.review-board-large:has(.board),
+.side-preview:has(.board),
+.modal:has(.board),
+.card:has(.board){
+  background:transparent!important;
+  border:0!important;
+  outline:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+.board-wrap{padding:0!important;margin:0 auto!important;max-width:760px!important}
+.board{
+  width:100%!important;
+  max-width:760px!important;
+  aspect-ratio:1/1!important;
+  border:0!important;
+  outline:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  padding:0!important;
+  gap:0!important;
+  overflow:hidden!important;
+  background:transparent!important;
+}
+.board .square.light{
+  background:#e7dcf4!important;
+  background-image:none!important;
+}
+.board .square.dark{
+  background:#8e78ad!important;
+  background-image:none!important;
+}
+.board .square.selected{background:#d9c26e!important}
+.board .square.target:after{background:#3427479c!important}
+.board .square i,.board .square em{color:#655779!important;text-shadow:none!important}
+.board .square>svg.chess-piece-svg{width:96%!important;height:96%!important;max-width:96%!important;max-height:96%!important;filter:drop-shadow(0 1px 2px #0005)!important}
+.board.flipped .square>svg.chess-piece-svg{transform:rotate(180deg)!important}
+.board-wrap:has(.board){overflow:visible!important}
+
+/* Repertoire line viewer: stack board and explanation; never place it in a white panel. */
+.modal-backdrop-wide:has(.modal-line-showcase){background:rgba(7,9,16,.9)!important;padding:clamp(8px,2vw,22px)!important}
+.modal.modal-line-showcase,
+.modal:has(.mw-line-showcase){
+  display:block!important;
+  width:min(940px,100%)!important;
+  max-height:calc(100dvh - 28px)!important;
+  overflow:auto!important;
+  padding:clamp(12px,2vw,24px)!important;
+  color:#eeeaf3!important;
+  background:#171521!important;
+  border:1px solid #ffffff20!important;
+  border-radius:16px!important;
+  box-shadow:0 24px 80px #000b!important;
+}
+.modal-line-showcase .modal-head{margin:0 0 16px!important;padding:0 0 13px!important;border-bottom:1px solid #ffffff20!important}
+.modal-line-showcase .modal-head h3{color:#f3edf9!important;font-size:16px!important;letter-spacing:.01em}
+.modal-line-showcase .modal-head button{color:#d8cde7!important}
+.modal-line-showcase .mw-line-showcase{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  gap:16px!important;
+  width:100%!important;
+  padding:0!important;
+}
+.modal-line-showcase .mw-line-showcase-board{width:100%!important;max-width:680px!important;margin:0 auto!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.modal-line-showcase .mw-line-showcase-info{
+  width:100%!important;
+  max-width:680px!important;
+  display:flex!important;
+  flex-direction:column!important;
+  gap:9px!important;
+  padding:14px 0 2px!important;
+  color:#e8e1ef!important;
+  background:transparent!important;
+  border:0!important;
+  border-top:1px solid #ffffff1b!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+.modal-line-showcase .mw-line-showcase-info>small{color:#c6a9e8!important;font-size:10px!important;letter-spacing:.14em!important}
+.modal-line-showcase .mw-line-showcase-info h3{color:#f4eef9!important;font-size:17px!important}
+.modal-line-showcase .mw-line-showcase-info>b{color:#d9c0f1!important;font-size:14px!important}
+.modal-line-showcase .mw-line-showcase-info p{color:#bdb4ca!important;font-size:12px!important;line-height:1.65!important}
+.modal-line-showcase .mw-line-showcase-controls{justify-content:flex-start!important}
+.modal-line-showcase .mw-line-showcase-controls button{background:#292337!important;color:#f0e9f8!important;border:1px solid #ffffff24!important}
+.modal-line-showcase .drill-explanation,
+.drill-explanation{
+  background:#211d2b!important;
+  border:1px solid #ffffff1b!important;
+  border-radius:10px!important;
+  color:#e8e1ef!important;
+}
+.drill-explanation b{color:#eadcf8!important}
+.drill-explanation p{color:#c5bdcf!important}
+.drill-explanation small{color:#ad9ac3!important}
+.side-preview{background:#211d2b!important;border:1px solid #ffffff18!important;color:#e8e1ef!important}
+.side-preview>small{color:#c7b5dc!important}
+@media(max-width:760px){
+ .modal-backdrop-wide:has(.modal-line-showcase){padding:6px!important}
+ .modal.modal-line-showcase,.modal:has(.mw-line-showcase){width:100%!important;max-height:calc(100dvh - 12px)!important;padding:10px!important}
+ .modal-line-showcase .mw-line-showcase-board{max-width:min(100%,560px)!important}
+}
