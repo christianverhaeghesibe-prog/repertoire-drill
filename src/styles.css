@@ -1549,3 +1549,36 @@
 .mw-puzzle-overview-links button>svg:last-child{width:14px;color:#b9a8bd}
 @media(max-width:900px){.puzzle-mode-grid{grid-template-columns:1fr 1fr}.puzzle-mode-card:last-child{grid-column:1/-1}.puzzle-hub-hero{padding:27px}.puzzle-hub-art{min-width:170px}.mw-puzzle-overview{grid-template-columns:1fr}}
 @media(max-width:620px){.app-shell .page-content-puzzles{padding:20px 12px 38px}.puzzle-hub-hero{align-items:flex-start;flex-direction:column;padding:23px 19px;min-height:0}.puzzle-hub-copy h1{font-size:31px}.puzzle-hub-art{align-self:stretch;min-height:120px}.puzzle-hub-art span{font-size:65px}.puzzle-mode-grid{grid-template-columns:1fr;gap:9px}.puzzle-mode-card,.puzzle-mode-card:last-child{grid-column:auto;min-height:160px}.mw-puzzle-overview{padding:16px}.puzzle-stats-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Puzzle Elo, community leaderboard and personal blunder-replay queue */
+.mw-puzzle-elo-panel{display:grid;grid-template-columns:minmax(220px,.8fr) minmax(120px,.5fr) minmax(260px,1fr);align-items:center;gap:22px;margin:18px 0;padding:20px 23px;border:1px solid #70586e;border-radius:14px;background:linear-gradient(115deg,#211b34,#38283f 55%,#563a43);color:#fff1df}
+.mw-puzzle-elo-panel>div:first-child>small,.mw-leaderboard>div:first-child small,.mw-blunder-queue>div:first-child small{display:block;color:#e4b979;font:700 8px "DM Mono",monospace;letter-spacing:1.3px}
+.mw-puzzle-elo-panel>div:first-child>strong{display:block;margin:6px 0;color:#ffdc91;font:700 30px Georgia,serif}
+.mw-puzzle-elo-panel>div:first-child>strong span{font:700 10px "DM Mono",monospace;color:#d9bd9a}
+.mw-puzzle-elo-panel p{margin:0;color:#cbbdcb;font-size:10px;line-height:1.55}
+.mw-elo-meter{height:8px;border-radius:20px;background:#ffffff1a;overflow:hidden}
+.mw-elo-meter span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#bd865e,#f1d08a);transition:width .25s}
+.mw-leaderboard{display:grid;gap:6px;min-width:0}
+.mw-leaderboard>div:first-child{display:flex;align-items:center;justify-content:space-between;margin-bottom:3px}
+.mw-leaderboard>div:first-child b{color:#fff0dc;font:700 16px Georgia,serif}
+.mw-leader-row{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px 8px;border:1px solid #ffffff16;border-radius:7px;background:#ffffff09;font-size:10px}
+.mw-leader-row>span{color:#e7bd87;font:700 10px "DM Mono",monospace}
+.mw-leader-row>b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f5e8dc}
+.mw-leader-row>strong{color:#ffdc91;font:700 10px "DM Mono",monospace}
+.mw-leader-row>strong small{color:#cdb9a5;font-size:8px}
+.mw-leaderboard>p{margin:4px 0;color:#cbbdcb;font-size:10px;line-height:1.5}
+.mw-blunder-intro{margin:14px 0;padding:20px;background:linear-gradient(120deg,#292236,#211d2c);color:#f5eadf}
+.mw-blunder-intro>b{font:700 19px Georgia,serif;color:#ffdfa9}
+.mw-blunder-intro p{max-width:760px;color:#c8bac8;font-size:11px;line-height:1.6}
+.mw-blunder-queue{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-bottom:16px;padding:13px;border:1px solid #70586e;border-radius:12px;background:#282135}
+.mw-blunder-queue>div:first-child{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.mw-blunder-queue>div:first-child b{color:#fff0dc;font:700 16px Georgia,serif}
+.mw-blunder-queue>button{display:grid;grid-template-columns:1fr auto;gap:3px 8px;padding:9px;border:1px solid #ffffff20;border-radius:8px;background:#ffffff09;color:#f6eadf;text-align:left}
+.mw-blunder-queue>button.active{border-color:#e8bd80;background:#e8bd8018}
+.mw-blunder-queue>button span{color:#e7bd87;font:700 8px "DM Mono",monospace;text-transform:uppercase}
+.mw-blunder-queue>button>b{grid-column:1;color:#fff4df;font-size:14px}
+.mw-blunder-queue>button small{grid-column:1;color:#c6b8c6;font-size:8px}
+.mw-blunder-queue>button svg{grid-column:2;grid-row:1/4;align-self:center;color:#e7bd87}
+.mw-blunder-queue>p{color:#cbbdcb;font-size:10px}
+@media(max-width:850px){.mw-puzzle-elo-panel{grid-template-columns:1fr}.mw-elo-meter{max-width:100%;height:6px}}
