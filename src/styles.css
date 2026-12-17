@@ -1633,3 +1633,11 @@
 .mw-insight-action b{color:#795936;font:700 8px "DM Mono",monospace;letter-spacing:.8px;text-transform:uppercase}
 .mw-insight-action span{color:#625665;font-size:10px;line-height:1.55}
 @media(max-width:680px){.mw-insight-grid{grid-template-columns:1fr}.mw-insights-title{align-items:flex-start;flex-direction:column}.mw-insights-title>span{white-space:normal}}
+
+/* AI Supercoach: detailed, readable move-by-move coaching */
+.mw-coach-judgement{display:inline-flex;align-self:flex-start;margin:0 0 10px;padding:5px 9px;border:1px solid #806caa;border-radius:999px;background:#302542;color:#f0d99c;font-size:10px;font-weight:800;letter-spacing:.04em}
+.mw-coach-explain{margin:10px 0;padding:10px 11px;border:1px solid #514363;border-radius:10px;background:#171625}
+.mw-coach-explain>small,.mw-coach-lesson>small{display:block;margin:0 0 5px;color:#e4bd7d;font-size:9px;font-weight:800;letter-spacing:1.1px}
+.mw-coach-explain p,.mw-coach-lesson p{margin:0 0 5px;color:#ded7e9;font-size:12px;line-height:1.65}
+.mw-coach-explain p:last-child,.mw-coach-lesson p:last-child{margin-bottom:0}
+.mw-coach-lesson{margin-top:11px;padding:12px;border-left:3px solid #d6a85e;border-radius:0 9px 9px 0;background:#352a27}
