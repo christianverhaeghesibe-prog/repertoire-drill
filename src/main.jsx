@@ -293,7 +293,7 @@ useEffect(()=>{
   else setCloudSyncStatus("Synced to cloud");
  },900);
  return()=>clearTimeout(timer);
-},[cloudReady,authorized,authSession?.user?.id,repertoire,games,solved,puzzleRating,username,chessComUsername,chessComProfile,focusOpeningId,reviewSchedule,dailyTasks,visualTheme,pieceStyle,boardPreset,customLight,customDark,customFrame,customBackground,customBackgroundActive]);
+},[cloudReady,authorized,authSession?.user?.id,repertoire,games,solved,puzzleRating,username,chessComUsername,chessComProfile,focusOpeningId,reviewSchedule,mistakeMemory,dailyTasks,visualTheme,pieceStyle,boardPreset,customLight,customDark,customFrame,customBackground,customBackgroundActive]);
 
 useEffect(()=>storageSet("gm-lines-daily-tasks",JSON.stringify(dailyTasks)),[dailyTasks]);
 useEffect(()=>storageSet("mw-active-days",JSON.stringify(activeDays)),[activeDays]);
