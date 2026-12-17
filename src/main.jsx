@@ -175,19 +175,18 @@ function buildSupercoachReport(reviewData,reviewAnalysis){
  return {counts,evaluated:reviewAnalysis.evaluated,total:reviewAnalysis.total,phase,keyMoment,focus,coverage:reviewAnalysis.evaluated/Math.max(1,reviewAnalysis.total)};
 }
 
-async function runStockfish19Review(reviewData,onProgress,maxPositions=121){
- const worker=new Worker("/engine/stockfish-19-single.js");
- const waitForLine=(predicate,timeout=180000)=>new Promise((resolve,reject)=>{
+async function runStockfish19Review(reviewData,onProgress,maxPositions=121,analysisDepth=16){
+ const worker=new Worker("/engine/stockfish-19-lite-single.js");
+ const waitForLine=(predicate,timeout=60000)=>new Promise((resolve,reject)=>{
   const finish=(fn,value)=>{clearTimeout(timer);worker.removeEventListener("message",onMessage);worker.removeEventListener("error",onError);fn(value)};
   const onMessage=event=>{const line=String(event.data||"");if(predicate(line))finish(resolve,line)};
-  const onError=event=>finish(reject,new Error(event.message||"Stockfish worker failed to load."));
-  const timer=setTimeout(()=>finish(reject,new Error("Stockfish took too long to respond. Please try again.")),timeout);
+  const onError=event=>finish(reject,new Error("Stockfish could not load its browser engine files. Refresh after the latest deployment, then retry."));
+  const timer=setTimeout(()=>finish(reject,new Error("Stockfish did not initialise in time. Please retry.")),timeout);
   worker.addEventListener("message",onMessage);worker.addEventListener("error",onError);
  });
  try{
   worker.postMessage("uci");
-  await waitForLine(line=>line==="uciok",180000);
-  worker.postMessage("setoption name Threads value 1");
+  await waitForLine(line=>line==="uciok",60000);
   worker.postMessage("setoption name Hash value 48");
   worker.postMessage("ucinewgame");
   worker.postMessage("isready");
@@ -201,22 +200,20 @@ async function runStockfish19Review(reviewData,onProgress,maxPositions=121){
     const onMessage=event=>{
      const line=String(event.data||"");
      if(line.startsWith("info depth ")){
-      const depth=Number(line.match(/\bdepth (\d+)/)?.[1]||0);
-      const cp=line.match(/\bscore cp (-?\d+)/),mate=line.match(/\bscore mate (-?\d+)/);
+      const depth=Number(line.match(/\\bdepth (\\d+)/)?.[1]||0);
+      const cp=line.match(/\\bscore cp (-?\\d+)/),mate=line.match(/\\bscore mate (-?\\d+)/);
       if(cp||mate){
        const side=positions[i].split(" ")[1]==="b"?-1:1;
        const score=cp?Number(cp[1])/100*side:Number(mate[1])>0?10*side:-10*side;
-       const pv=line.match(/\bpv (.+)$/)?.[1]?.trim().split(/\s+/)||[];
+       const pv=line.match(/\\bpv (.+)$/)?.[1]?.trim().split(/\\s+/)||[];
        if(!latest||depth>=latest.depth)latest={score,depth,bestMove:pv[0]||null,pv};
       }
-     }else if(line.startsWith("bestmove ")){
-      finish(resolve,latest);
-     }
+     }else if(line.startsWith("bestmove ")){finish(resolve,latest)}
     };
-    const onError=event=>finish(reject,new Error(event.message||"Stockfish worker stopped unexpectedly."));
-    const timer=setTimeout(()=>finish(reject,new Error("Stockfish analysis timed out on move "+(i+1)+".")),180000);
+    const onError=()=>finish(reject,new Error("Stockfish stopped unexpectedly during analysis."));
+    const timer=setTimeout(()=>finish(reject,new Error("Stockfish analysis timed out on position "+(i+1)+".")),90000);
     worker.addEventListener("message",onMessage);worker.addEventListener("error",onError);
-    worker.postMessage("go depth 16");
+    worker.postMessage("go depth "+analysisDepth);
    });
    evaluations[i]=result||null;
    onProgress(i+1,positions.length);
@@ -638,7 +635,7 @@ async function runBlunderReplay(){
  const offsets=[];let flatPositions=[];for(const item of parsed){offsets.push(flatPositions.length);flatPositions=flatPositions.concat(item.positions)}
  setBlunderBusy(true);setBlunderReport(null);setBlunderProgress(0);setBlunderExerciseIndex(0);setBlunderSolved(false);setBlunderFeedback("");
  try{
-  const result=await runStockfish19Review({positions:flatPositions},done=>setBlunderProgress(done),600);
+  const result=await runStockfish19Review({positions:flatPositions},done=>setBlunderProgress(done),1200,14);
   const findings=[];
   parsed.forEach((item,gameIndex)=>{const offset=offsets[gameIndex],length=item.history.length;item.history.forEach((move,i)=>{
    const before=result.evaluations[offset+i],after=result.evaluations[offset+i+1];if(!before||!after||before.score===null||after.score===null||!before.bestMove)return;
@@ -649,7 +646,7 @@ async function runBlunderReplay(){
   const counts={Blunder:findings.filter(x=>x.kind==="Blunder").length,Mistake:findings.filter(x=>x.kind==="Mistake").length,Inaccuracy:findings.filter(x=>x.kind==="Inaccuracy").length};
   const phaseCounts={Opening:0,Middlegame:0,Endgame:0};findings.forEach(x=>phaseCounts[x.phase]++);
   const focusPhase=Object.entries(phaseCounts).sort((a,b)=>b[1]-a[1])[0];
-  const report={gamesAnalyzed:parsed.length,requestedGames:latest.length,findings:findings.sort((a,b)=>(b.game.timestamp||0)-(a.game.timestamp||0)||a.ply-b.ply),counts,phaseCounts,focusPhase:focusPhase?.[1]?focusPhase[0]:"No clear phase pattern",engine:"Stockfish 19 · depth 16",limited:result.limited,evaluated:result.total};
+  const report={gamesAnalyzed:parsed.length,requestedGames:latest.length,findings:findings.sort((a,b)=>(b.game.timestamp||0)-(a.game.timestamp||0)||a.ply-b.ply),counts,phaseCounts,focusPhase:focusPhase?.[1]?focusPhase[0]:"No clear phase pattern",engine:"Stockfish 19 Lite · depth 14",limited:result.limited,evaluated:result.total};
   setBlunderReport(report);
   if(findings.length){setBlunderExerciseFen(findings[0].fen);setBlunderFeedback("Find the best move in this position. The engine's answer is hidden.");}else setBlunderFeedback("No inaccuracies, mistakes or blunders were detected in the evaluated moves.");
  }catch(error){flash("Blunder Replay analysis failed: "+(error?.message||"Unknown engine error"))}finally{setBlunderBusy(false)}
@@ -666,7 +663,7 @@ function loadBlunderExercise(index){
  const item=blunderReport?.findings?.[index];if(!item)return;
  setBlunderExerciseIndex(index);setBlunderExerciseFen(item.fen);setBlunderSolved(false);setBlunderFeedback("Find the best move in this position. The engine's answer is hidden.");
 }
-async function runGameReview(){if(!reviewData?.positions?.length)return;setReviewBusy(true);setReviewAnalysis(null);setReviewProgress(0);try{const result=await runStockfish19Review(reviewData,(done)=>setReviewProgress(done));const evaluations=result.evaluations;const findings=reviewData.history.map((move,i)=>{const before=evaluations[i],after=evaluations[i+1];if(!before||!after||before.score===null||after.score===null)return{ply:i+1,move:move.san,kind:"Not evaluated",loss:null,bestMove:before?.bestMove||null,bestLine:before?.pv||[]};const whiteMove=i%2===0;const gain=whiteMove?after.score-before.score:before.score-after.score;const loss=Math.max(0,-gain);const kind=loss>=2?"Blunder":loss>=1?"Mistake":loss>=.5?"Inaccuracy":loss<.15?"Best move":"Good move";return{ply:i+1,move:move.san,kind,loss,bestMove:before.bestMove,bestLine:before.pv||[],depth:Math.min(before.depth||0,after.depth||0)}});setReviewAnalysis({findings,evaluations,evaluated:evaluations.filter(Boolean).length,total:result.total,limited:result.limited,engine:"Stockfish 19 · Full NNUE · single-threaded · depth 16"})}catch(error){flash("Stockfish review failed: "+(error?.message||"Unknown engine error"))}finally{setReviewBusy(false)}}
+async function runGameReview(){if(!reviewData?.positions?.length)return;setReviewBusy(true);setReviewAnalysis(null);setReviewProgress(0);try{const result=await runStockfish19Review(reviewData,(done)=>setReviewProgress(done));const evaluations=result.evaluations;const findings=reviewData.history.map((move,i)=>{const before=evaluations[i],after=evaluations[i+1];if(!before||!after||before.score===null||after.score===null)return{ply:i+1,move:move.san,kind:"Not evaluated",loss:null,bestMove:before?.bestMove||null,bestLine:before?.pv||[]};const whiteMove=i%2===0;const gain=whiteMove?after.score-before.score:before.score-after.score;const loss=Math.max(0,-gain);const kind=loss>=2?"Blunder":loss>=1?"Mistake":loss>=.5?"Inaccuracy":loss<.15?"Best move":"Good move";return{ply:i+1,move:move.san,kind,loss,bestMove:before.bestMove,bestLine:before.pv||[],depth:Math.min(before.depth||0,after.depth||0)}});setReviewAnalysis({findings,evaluations,evaluated:evaluations.filter(Boolean).length,total:result.total,limited:result.limited,engine:"Stockfish 19 Lite · single-threaded · depth 16"})}catch(error){flash("Stockfish review failed: "+(error?.message||"Unknown engine error"))}finally{setReviewBusy(false)}}
 const stat=[["Imported games",games.length,Activity],["Repertoire lines",repertoire.length,BookOpen],["Puzzles solved",solved,Target],["Training target","2200+",Trophy]];
 const dateKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");const todayKey=dateKey(new Date());const weekDates=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7)+i);return{key:dateKey(d),label:["M","T","W","T","F","S","S"][i]}});const activeWeekCount=weekDates.filter(d=>activeDays.includes(d.key)).length;let streakCursor=new Date();if(!activeDays.includes(dateKey(streakCursor)))streakCursor.setDate(streakCursor.getDate()-1);let currentStreak=0;while(activeDays.includes(dateKey(streakCursor))&&currentStreak<120){currentStreak++;streakCursor.setDate(streakCursor.getDate()-1)}
 const boardColors=boardPreset==="custom"?[customLight,customDark,customFrame]:(BOARD_PRESETS[boardPreset]||BOARD_PRESETS.green);
