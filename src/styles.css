@@ -1857,3 +1857,24 @@ body:has(.mw-opening-drill-page) .top-actions{color:#d7c9b5}
 .mw-opening-drill-empty p{color:#aaa}
 @media(max-width:900px){.mw-opening-drill-layout{grid-template-columns:minmax(0,1fr);max-width:720px}.mw-opening-drill-coach{order:2}.mw-opening-drill-board-panel{order:1}}
 @media(max-width:560px){.mw-opening-drill-page{padding:14px 10px 24px}.mw-opening-drill-top{grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px}.mw-opening-drill-top>div{grid-column:1/-1;grid-row:1}.mw-opening-drill-back{grid-column:1;grid-row:2}.mw-opening-drill-top>span{grid-column:2;grid-row:2}.mw-opening-drill-title{margin-bottom:18px}.mw-opening-drill-status{flex-direction:column}.mw-opening-drill-status small{text-align:left}.mw-opening-drill-coach{padding:17px}}
+
+/* Opening mastery dashboard */
+.mw-mastery-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+.mw-mastery-stats article{padding:18px;border:1px solid var(--border);border-radius:13px;background:var(--surface)}
+.mw-mastery-stats small,.mw-mastery-heat-item small,.mw-daily-plan small{display:block;color:var(--muted);font-size:12px}
+.mw-mastery-stats b{display:block;font-size:27px;margin-top:7px}
+.mw-mastery-card{margin:16px 0;padding:20px}
+.mw-mastery-card h2{margin:0 0 14px}
+.mw-mastery-sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.mw-mastery-sides>div{display:flex;flex-direction:column;gap:7px}
+.mw-mastery-sides strong{font-size:20px}
+.mw-mastery-track{height:8px;border-radius:20px;background:var(--surface-2);overflow:hidden}
+.mw-mastery-track span{display:block;height:100%;background:var(--accent);border-radius:20px}
+.mw-mastery-heat{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:9px}
+.mw-mastery-heat-item{padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2)}
+.mw-mastery-heat-item b{display:block;font-size:13px;margin-bottom:5px}
+.mw-mastery-heat-item.low{border-color:#b4a15a}.mw-mastery-heat-item.medium{border-color:#d58b45;background:#d58b4514}.mw-mastery-heat-item.high{border-color:#d45c5c;background:#d45c5c18}.mw-mastery-heat-item.clear{border-color:#4b9d7955}
+.mw-mastery-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.mw-daily-plan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.mw-daily-plan>div{display:flex;flex-direction:column;gap:7px;padding:13px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2)}
+@media(max-width:700px){.mw-mastery-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.mw-mastery-sides,.mw-daily-plan{grid-template-columns:1fr}}
