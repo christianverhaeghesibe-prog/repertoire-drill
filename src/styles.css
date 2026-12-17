@@ -2133,7 +2133,7 @@ html,body,#root{min-height:100%;height:auto;overflow-y:auto;overflow-x:hidden}
 .mw-home-trust svg{color:#d7b777}
 .mw-home-side{padding:24px;border:1px solid #ffffff1a;border-radius:15px;background:#ffffff08;backdrop-filter:blur(8px)}
 .mw-home-side-label{margin-bottom:17px;color:#d7b777;font-size:9px;font-weight:800;letter-spacing:1.5px}
-.mw-home-feature{display:flex;align-items:center;gap:13px;padding:17px 0;border-bottom:1px solid #ffffff13}
+.mw-home-feature{width:100%;display:flex;align-items:center;gap:13px;padding:17px 0;border:0;border-bottom:1px solid #ffffff13;background:transparent;text-align:left;color:inherit;font:inherit;cursor:pointer;transition:background .18s ease,transform .18s ease}.mw-home-feature:hover{background:#ffffff08;transform:translateX(3px)}.mw-home-feature:focus-visible{outline:2px solid #d7b777;outline-offset:4px;border-radius:8px}
 .mw-home-feature>span{display:grid;place-items:center;width:40px;height:40px;flex:0 0 40px;border-radius:10px;background:#d7b77718;color:#d7b777}
 .mw-home-feature>div{display:grid;gap:5px;flex:1}
 .mw-home-feature b{color:#f2eee6;font-size:13px}

@@ -738,9 +738,9 @@ return <div className={"app-shell anime-theme-"+visualTheme+" piece-style-"+piec
 </div>
 <div className="mw-home-side">
 <div className="mw-home-side-label">YOUR TRAINING, ONE PLACE</div>
-<div className="mw-home-feature"><span><BookOpen/></span><div><b>Opening repertoire</b><small>Learn and recall your lines</small></div><ArrowRight/></div>
-<div className="mw-home-feature"><span><Target/></span><div><b>Tactical training</b><small>Build calculation and pattern recognition</small></div><ArrowRight/></div>
-<div className="mw-home-feature"><span><BarChart3/></span><div><b>Game improvement</b><small>Review mistakes and track progress</small></div><ArrowRight/></div>
+<button type="button" className="mw-home-feature" onClick={()=>setPage("repertoire")} aria-label="Open your opening repertoire"><span><BookOpen/></span><div><b>Opening repertoire</b><small>Learn and recall your lines</small></div><ArrowRight/></button>
+<button type="button" className="mw-home-feature" onClick={()=>setPage("puzzles")} aria-label="Open tactical training"><span><Target/></span><div><b>Tactical training</b><small>Build calculation and pattern recognition</small></div><ArrowRight/></button>
+<button type="button" className="mw-home-feature" onClick={()=>setPage("blunder-replay")} aria-label="Open game improvement"><span><BarChart3/></span><div><b>Game improvement</b><small>Review mistakes and track progress</small></div><ArrowRight/></button>
 <div className="mw-home-side-foot">A focused workspace for getting better at chess.</div>
 </div>
 </div>
