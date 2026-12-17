@@ -1909,3 +1909,25 @@ body:has(.mw-opening-drill-page) .top-actions{color:#d7c9b5}
 }
 .board .square > span.white-piece{color:#f4f1e8!important}
 .board .square > span.black-piece{color:#303943!important}
+
+
+/* Direct SVG chessmen: no span wrapper, no inherited text-glyph sizing. */
+.app-shell .board .square > svg.chess-piece-svg{
+  display:block!important;
+  position:relative!important;
+  z-index:2!important;
+  width:88%!important;
+  height:88%!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:100%!important;
+  max-height:100%!important;
+  flex:0 0 88%!important;
+  margin:auto!important;
+  overflow:visible!important;
+  opacity:1!important;
+  visibility:visible!important;
+  pointer-events:none!important;
+}
+.app-shell .board .square > svg.white-piece{color:#f7f5ef!important}
+.app-shell .board .square > svg.black-piece{color:#343b46!important}
