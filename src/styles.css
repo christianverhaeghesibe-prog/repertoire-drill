@@ -1416,3 +1416,19 @@
 .mw-week-day b{width:34px;height:34px;display:grid;place-items:center;border:1px solid #a68d9c;border-radius:50%;background:#ffffff12;color:#e5d7e0;font-size:14px}
 .mw-week-day.is-active b{border-color:#ffdc83;background:linear-gradient(145deg,#ffe39a,#e7a94d);color:#39223b;box-shadow:0 0 14px #ffd36a66}
 @media(max-width:700px){.mw-weekly-activity{align-items:flex-start;flex-direction:column;gap:15px;padding:16px}.mw-week-days{width:100%;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.mw-week-day b{width:30px;height:30px}}
+
+
+/* Personalised, evidence-based post-game Supercoach report */
+.mw-supercoach{margin-top:16px;padding:17px;border:1px solid #d5ad68;border-radius:14px;background:linear-gradient(135deg,#211b38,#3c2b49 58%,#613a3b);color:#fff2dc;box-shadow:0 10px 24px #17112622}
+.mw-supercoach-head{display:flex;align-items:center;gap:11px;margin-bottom:15px}
+.mw-supercoach-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:#f2bd6422;color:#ffd16e;font-size:23px}
+.mw-supercoach-head small,.mw-supercoach-grid>div>small{font:700 8px "DM Mono",monospace;letter-spacing:1.2px;color:#f2c77f}
+.mw-supercoach-head h3{margin:3px 0 0;font:700 21px Georgia,serif;color:#fff2dc}
+.mw-supercoach-engine{margin-left:auto;padding:5px 8px;border:1px solid #c8a87566;border-radius:20px;color:#e8d5b8;font:8px "DM Mono",monospace}
+.mw-supercoach-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mw-supercoach-grid>div{min-width:0;padding:12px;border:1px solid #ffffff20;border-radius:10px;background:#ffffff0b}
+.mw-supercoach-grid>div>b{display:block;margin:7px 0 5px;color:#ffe0a2;font:700 14px Georgia,serif}
+.mw-supercoach-grid p{margin:0;color:#e8d9d3;font-size:11px;line-height:1.55}
+.mw-supercoach-grid .text-button{margin-top:8px;color:#ffd16e}
+.mw-supercoach-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid #ffffff22;color:#e7d2bd;font:9px "DM Mono",monospace}
+@media(max-width:760px){.mw-supercoach-grid{grid-template-columns:1fr}.mw-supercoach-engine{font-size:7px}}
