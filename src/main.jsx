@@ -130,7 +130,7 @@ function buildSupercoachReport(reviewData,reviewAnalysis){
 
 async function runStockfish19Review(reviewData,onProgress){
  const worker=new Worker("/engine/stockfish-19-single.js");
- const waitForLine=(predicate,timeout=30000)=>new Promise((resolve,reject)=>{
+ const waitForLine=(predicate,timeout=180000)=>new Promise((resolve,reject)=>{
   const finish=(fn,value)=>{clearTimeout(timer);worker.removeEventListener("message",onMessage);worker.removeEventListener("error",onError);fn(value)};
   const onMessage=event=>{const line=String(event.data||"");if(predicate(line))finish(resolve,line)};
   const onError=event=>finish(reject,new Error(event.message||"Stockfish worker failed to load."));
@@ -139,7 +139,7 @@ async function runStockfish19Review(reviewData,onProgress){
  });
  try{
   worker.postMessage("uci");
-  await waitForLine(line=>line==="uciok",45000);
+  await waitForLine(line=>line==="uciok",180000);
   worker.postMessage("setoption name Threads value 1");
   worker.postMessage("setoption name Hash value 48");
   worker.postMessage("ucinewgame");
@@ -167,7 +167,7 @@ async function runStockfish19Review(reviewData,onProgress){
      }
     };
     const onError=event=>finish(reject,new Error(event.message||"Stockfish worker stopped unexpectedly."));
-    const timer=setTimeout(()=>finish(reject,new Error("Stockfish analysis timed out on move "+(i+1)+".")),60000);
+    const timer=setTimeout(()=>finish(reject,new Error("Stockfish analysis timed out on move "+(i+1)+".")),180000);
     worker.addEventListener("message",onMessage);worker.addEventListener("error",onError);
     worker.postMessage("go depth 16");
    });
