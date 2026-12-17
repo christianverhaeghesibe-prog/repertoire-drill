@@ -2281,3 +2281,53 @@ html,body,#root{min-height:100%;height:auto;overflow-y:auto;overflow-x:hidden}
 .mw-blunder-move-empty{padding:10px;color:var(--muted);font-size:12px}
 @media(max-width:1100px){.mw-blunder-workspace{grid-template-columns:1fr}.mw-blunder-list{max-height:380px}}
 @media(max-width:720px){.mw-blunder-board-and-moves{grid-template-columns:1fr}.mw-blunder-move-scroll{max-height:260px}}
+
+
+/* MiracleWizard puzzle trainer refresh: compact theme discovery, clearer solving workspace, responsive board/coach split. */
+.app-shell .page-content-puzzles{max-width:1540px;margin:0 auto}
+.app-shell .page-content-puzzles .puzzle-hub-hero{min-height:210px;padding:clamp(22px,3vw,38px);border-radius:18px;gap:28px}
+.app-shell .page-content-puzzles .puzzle-hub-copy{max-width:720px}
+.app-shell .page-content-puzzles .puzzle-hub-copy h1{font-size:clamp(30px,4vw,48px);line-height:1.05;letter-spacing:-1.6px}
+.app-shell .page-content-puzzles .puzzle-hub-copy p{max-width:580px;font-size:13px;line-height:1.7}
+.app-shell .page-content-puzzles .mw-puzzle-elo-panel{display:grid;grid-template-columns:minmax(180px,.7fr) minmax(140px,.7fr) minmax(220px,1fr);align-items:center;gap:22px;padding:18px 22px;margin:16px 0}
+.app-shell .page-content-puzzles .puzzle-mode-grid{gap:12px;margin:16px 0 22px}
+.app-shell .page-content-puzzles .puzzle-mode-card{min-height:150px;padding:18px;border-radius:13px}
+.app-shell .page-content-puzzles .puzzle-stats-row{gap:10px;margin:0 0 26px}
+.app-shell .page-content-puzzles .puzzle-stat{min-width:0;padding:13px 15px;border-radius:11px}
+.app-shell .page-content-puzzles .puzzle-library-block{padding:clamp(16px,2vw,24px);border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--card) 92%,transparent)}
+.app-shell .page-content-puzzles .puzzle-block-heading{align-items:flex-end;margin-bottom:16px}
+.app-shell .page-content-puzzles .puzzle-block-heading h2{font-size:clamp(20px,2.4vw,27px)}
+.app-shell .page-content-puzzles .puzzle-block-heading p{max-width:640px;font-size:12px;line-height:1.65}
+.app-shell .page-content-puzzles .puzzle-theme-search{display:flex;align-items:center;gap:10px;max-width:620px;margin:14px 0 17px;padding:0 13px;border:1px solid var(--line);border-radius:10px;background:#ffffff08}
+.app-shell .page-content-puzzles .puzzle-theme-search input{min-width:0;flex:1;background:transparent;border:0;outline:0;color:var(--text);padding:12px 0}
+.app-shell .page-content-puzzles .puzzle-category-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.app-shell .page-content-puzzles .puzzle-category-card{padding:0;border-radius:11px;overflow:hidden}
+.app-shell .page-content-puzzles .puzzle-category-card>p{padding:0 14px 12px;min-height:0;font-size:11px}
+.app-shell .page-content-puzzles .puzzle-category-top{min-height:50px;padding:11px 14px}
+.app-shell .page-content-puzzles .puzzle-category-chips{padding:0 13px 14px;display:flex;flex-wrap:wrap;gap:7px}
+.app-shell .page-content-puzzles .puzzle-category-card .puzzle-theme{font-size:11px;padding:7px 10px}
+.app-shell .page-content-puzzles .puzzle-all-themes{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:14px;padding:13px 15px;border-radius:11px}
+.app-shell .page-content-puzzles .puzzle-session-heading{margin:28px 0 12px}
+.app-shell .page-content-puzzles .puzzle-session-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:16px;align-items:start}
+.app-shell .page-content-puzzles .puzzle-session-grid .puzzle-board-card{min-width:0;padding:clamp(14px,2vw,22px);border-radius:15px}
+.app-shell .page-content-puzzles .puzzle-session-grid .puzzle-board-card>.board{width:min(100%,680px);margin:0 auto}
+.app-shell .page-content-puzzles .puzzle-session-grid .puzzle-board-card>.board-caption{max-width:680px;margin:12px auto 0}
+.app-shell .page-content-puzzles .puzzle-session-grid .puzzle-info{position:static;min-width:0;padding:clamp(16px,2vw,23px);border-radius:15px}
+.app-shell .page-content-puzzles .puzzle-info .puzzle-thinking-list{gap:8px}
+.app-shell .page-content-puzzles .puzzle-info .puzzle-thinking-list>div{padding:10px 11px;border-radius:9px}
+.app-shell .page-content-puzzles .puzzle-info .puzzle-actions{margin-top:16px}
+.app-shell .page-content-puzzles .puzzle-info .micro{display:block;line-height:1.6}
+@media(max-width:1050px){
+ .app-shell .page-content-puzzles .puzzle-session-grid{grid-template-columns:minmax(0,1fr)}
+ .app-shell .page-content-puzzles .puzzle-session-grid .puzzle-info{position:static}
+ .app-shell .page-content-puzzles .mw-puzzle-elo-panel{grid-template-columns:1fr 1fr}
+ .app-shell .page-content-puzzles .mw-leaderboard{grid-column:1/-1}
+}
+@media(max-width:700px){
+ .app-shell .page-content-puzzles .puzzle-category-grid{grid-template-columns:1fr}
+ .app-shell .page-content-puzzles .puzzle-block-heading{align-items:stretch}
+ .app-shell .page-content-puzzles .puzzle-all-themes{align-items:stretch;flex-direction:column}
+ .app-shell .page-content-puzzles .mw-puzzle-elo-panel{grid-template-columns:1fr}
+ .app-shell .page-content-puzzles .mw-leaderboard{grid-column:auto}
+ .app-shell .page-content-puzzles .puzzle-hub-art{display:none}
+}
