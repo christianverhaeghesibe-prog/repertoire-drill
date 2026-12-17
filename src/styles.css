@@ -2003,3 +2003,20 @@ html,body,#root{min-height:100%;height:auto;overflow-y:auto;overflow-x:hidden}
 .main-area{min-height:100vh;height:auto;overflow:visible;min-width:0}
 .page-content{height:auto;min-height:calc(100vh - 66px);overflow:visible}
 @media(max-width:760px){.sidebar{height:100vh;height:100dvh;max-height:100vh;max-height:100dvh}.page-content{min-height:calc(100vh - 58px);padding-bottom:calc(45px + env(safe-area-inset-bottom))}}
+
+
+/* Repertoire line viewer: replace the stark white popup with a compact dark study surface. */
+.modal-backdrop-wide:has(.modal-line-showcase){background:rgba(5,8,14,.88);padding:clamp(10px,2vw,24px)}
+.modal-line-showcase{width:min(1120px,100%);max-height:calc(100dvh - 32px);overflow:auto;padding:clamp(12px,2vw,24px);border:1px solid #ffffff1a;border-radius:16px;background:#171b26!important;color:#f1eee8!important;box-shadow:0 24px 80px #0009}
+.modal-line-showcase .modal-head{margin-bottom:10px;padding-bottom:12px;border-bottom:1px solid #ffffff16}
+.modal-line-showcase .modal-head h3{color:#f4eadb}
+.modal-line-showcase .modal-head button{color:#d8d1c5}
+.modal-line-showcase .mw-line-showcase{gap:clamp(12px,2vw,24px);padding:0}
+.modal-line-showcase .mw-line-showcase-board{max-width:660px}
+.modal-line-showcase .mw-line-showcase-board .board{border:0!important;border-radius:3px!important;box-shadow:0 12px 32px #0007!important}
+.modal-line-showcase .mw-line-showcase-info{padding:8px 4px;color:#eee8df}
+.modal-line-showcase .mw-line-showcase-info h3{color:#f4eadb}
+.modal-line-showcase .mw-line-showcase-info p{color:#aaaebd}
+.modal-line-showcase .mw-line-showcase-info>b{color:#e2bb79}
+.modal-line-showcase .mw-line-showcase-controls .chip{background:#242a38;color:#e8e2d8;border-color:#ffffff20}
+@media(max-width:760px){.modal-backdrop-wide:has(.modal-line-showcase){padding:8px}.modal-line-showcase{max-height:calc(100dvh - 16px);padding:12px}.modal-line-showcase .mw-line-showcase-board{max-width:min(100%,560px)}}
