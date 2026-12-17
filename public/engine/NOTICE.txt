@@ -1,6 +1,6 @@
 Stockfish 19 browser engine
 
-This application includes the unmodified Stockfish.js 19.0.2 lite single-threaded WebAssembly engine.
+This application includes the unmodified Stockfish.js 19.0.2 full NNUE single-threaded WebAssembly engine.
 Stockfish.js is distributed under the GNU General Public License, version 3 (GPL-3.0).
 The corresponding source code and build instructions are available at:
 https://github.com/nmrugg/stockfish.js/tree/v19.0.2
