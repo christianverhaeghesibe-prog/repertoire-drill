@@ -1738,3 +1738,21 @@
 .app-shell.anime-theme-dusk .card,.app-shell.anime-theme-aurora .card,.app-shell.anime-theme-temple .card,.app-shell.anime-theme-frost .card,.app-shell.anime-theme-volcano .card,.app-shell.anime-theme-jade .card{border-color:color-mix(in srgb,var(--anime-accent) 28%,transparent)}
 @media(max-width:900px){.board-style-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.board-style-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Complete visual preset cards and atmospheric backgrounds */
+.mw-visual-preset-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.mw-visual-preset{display:grid;gap:8px;padding:12px;border:1px solid var(--border);border-radius:12px;background:#ffffff08;color:var(--text);text-align:left;cursor:pointer;transition:transform .16s ease,border-color .16s ease}
+.mw-visual-preset:hover{transform:translateY(-2px);border-color:var(--anime-accent)}
+.mw-visual-preset b{font-size:12px}.mw-visual-preset small{font-size:10px;color:var(--muted)}
+.mw-preset-swatch{display:grid;grid-template-columns:1fr 1fr 1fr;height:43px;overflow:hidden;border-radius:8px;border:1px solid #ffffff25}
+.mw-preset-swatch i{display:block}
+.app-shell.anime-theme-dusk{background:radial-gradient(ellipse at 80% 8%,#a56ac044,transparent 38%),linear-gradient(145deg,#191323,#30203b 60%,#17121f);color:#f3eaff}
+.app-shell.anime-theme-aurora{background:radial-gradient(ellipse at 75% 15%,#4cc9b944,transparent 38%),linear-gradient(145deg,#0d252c,#173d48 60%,#102b31);color:#e5fff7}
+.app-shell.anime-theme-temple{background:radial-gradient(ellipse at 75% 12%,#e9bd6844,transparent 38%),linear-gradient(145deg,#241a14,#4a3522 60%,#20170f);color:#fff3dc}
+.app-shell.anime-theme-frost{background:radial-gradient(ellipse at 75% 12%,#9ccfff44,transparent 38%),linear-gradient(145deg,#111e30,#263b58 60%,#15243a);color:#edf6ff}
+.app-shell.anime-theme-volcano{background:radial-gradient(ellipse at 75% 12%,#ff795444,transparent 38%),linear-gradient(145deg,#251310,#512a25 60%,#1e100f);color:#fff0e8}
+.app-shell.anime-theme-jade{background:radial-gradient(ellipse at 75% 12%,#75d7a144,transparent 38%),linear-gradient(145deg,#10251d,#1e4438 60%,#10251d);color:#e7fff0}
+.app-shell.anime-theme-dusk .card,.app-shell.anime-theme-aurora .card,.app-shell.anime-theme-temple .card,.app-shell.anime-theme-frost .card,.app-shell.anime-theme-volcano .card,.app-shell.anime-theme-jade .card{background:#ffffff0b;color:inherit}
+@media(max-width:850px){.mw-visual-preset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.mw-visual-preset-grid{grid-template-columns:1fr}}
