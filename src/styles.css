@@ -1756,3 +1756,17 @@
 .app-shell.anime-theme-dusk .card,.app-shell.anime-theme-aurora .card,.app-shell.anime-theme-temple .card,.app-shell.anime-theme-frost .card,.app-shell.anime-theme-volcano .card,.app-shell.anime-theme-jade .card{background:#ffffff0b;color:inherit}
 @media(max-width:850px){.mw-visual-preset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.mw-visual-preset-grid{grid-template-columns:1fr}}
+
+
+/* Automatic opening-line viewer */
+.mw-personal-repertoire-head>div:last-child{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+.mw-line-showcase{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(240px,.85fr);gap:24px;align-items:center;padding:8px 0}
+.mw-line-showcase-board{width:100%;max-width:680px;margin:0 auto}
+.mw-line-showcase-info{display:flex;flex-direction:column;gap:12px;padding:12px}
+.mw-line-showcase-info>small{letter-spacing:.14em;color:var(--gold,#d9b36b);font-weight:800}
+.mw-line-showcase-info h3{margin:0;font-size:1.35rem}
+.mw-line-showcase-info>b{font-size:1.15rem;color:var(--gold,#d9b36b)}
+.mw-line-showcase-info p{margin:0;color:var(--muted,#a9a4b7);line-height:1.55}
+.mw-line-showcase-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.mw-line-showcase-controls button{min-height:40px}
+@media(max-width:760px){.mw-personal-repertoire-head>div:last-child{justify-content:flex-start}.mw-line-showcase{grid-template-columns:1fr;gap:14px}.mw-line-showcase-board{max-width:560px}.mw-line-showcase-info{padding:4px}}
