@@ -1710,3 +1710,31 @@
 @keyframes mw-piece-dynamic{0%{opacity:.35;transform:translateY(-12px) scale(.8)}65%{opacity:1;transform:translateY(3px) scale(1.08)}100%{transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.mw-piece-motion{animation:none!important}}
 @media(max-width:680px){.mw-effect-control{align-items:flex-start;flex-direction:column}.mw-effect-choice-row{justify-content:flex-start}.mw-effect-preview{grid-template-columns:1fr}}
+
+
+/* Expanded original chess-set themes */
+.board-style-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.piece-style-option{display:grid;gap:8px;min-height:112px}
+.piece-style-option .piece-sample{display:block;padding:9px 4px;border-radius:9px;background:linear-gradient(135deg,#eee7d9,#b6a58d);width:100%}
+.piece-style-option .sample-glass{color:#d9f6ff;text-shadow:0 1px 2px #31566b,0 0 9px #8bdcff}
+.piece-style-option .sample-marble{color:#f4f0e9;text-shadow:1px 1px 2px #7f7a73,-1px -1px 1px #fff}
+.piece-style-option .sample-wood{color:#784524;text-shadow:1px 1px 1px #e6bd83}
+.piece-style-option .sample-neon{color:#45cfc4;text-shadow:0 0 5px #61fff1,0 0 10px #61fff1}
+.piece-style-option .sample-outline{-webkit-text-stroke:1px #28313d;color:transparent;text-shadow:0 1px 1px #fff}
+.piece-style-option .sample-silver{color:#e6edf3;text-shadow:1px 2px 2px #46515d,-1px -1px 1px #fff}
+.app-shell.piece-style-glass .square span{filter:drop-shadow(0 0 3px #a5e8ff) drop-shadow(0 2px 2px #24445c88)}
+.app-shell.piece-style-marble .square span{filter:grayscale(.45) brightness(1.13) drop-shadow(1px 2px 2px #45413c99)}
+.app-shell.piece-style-wood .square span{filter:sepia(.58) saturate(1.35) drop-shadow(1px 2px 2px #47230eaa)}
+.app-shell.piece-style-neon .square span{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px var(--anime-glow))}
+.app-shell.piece-style-outline .square span{filter:contrast(1.4) drop-shadow(0 0 1px #fff)}
+.app-shell.piece-style-silver .square span{filter:grayscale(1) brightness(1.28) contrast(.9) drop-shadow(1px 2px 2px #18202b99)}
+.app-shell.piece-style-neo .square span{filter:drop-shadow(0 1px 1px #1117) saturate(.86)}
+.app-shell.anime-theme-dusk{--anime-accent:#c29be8;--anime-accent-soft:#332544;--anime-glow:#b58add}
+.app-shell.anime-theme-aurora{--anime-accent:#66e2ce;--anime-accent-soft:#163c40;--anime-glow:#60ead1}
+.app-shell.anime-theme-temple{--anime-accent:#e9bd68;--anime-accent-soft:#45331e;--anime-glow:#e9b65a}
+.app-shell.anime-theme-frost{--anime-accent:#9ccfff;--anime-accent-soft:#1d344e;--anime-glow:#8bc9ff}
+.app-shell.anime-theme-volcano{--anime-accent:#ff7954;--anime-accent-soft:#4b211c;--anime-glow:#ff6745}
+.app-shell.anime-theme-jade{--anime-accent:#75d7a1;--anime-accent-soft:#183b2d;--anime-glow:#6bce91}
+.app-shell.anime-theme-dusk .card,.app-shell.anime-theme-aurora .card,.app-shell.anime-theme-temple .card,.app-shell.anime-theme-frost .card,.app-shell.anime-theme-volcano .card,.app-shell.anime-theme-jade .card{border-color:color-mix(in srgb,var(--anime-accent) 28%,transparent)}
+@media(max-width:900px){.board-style-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.board-style-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
