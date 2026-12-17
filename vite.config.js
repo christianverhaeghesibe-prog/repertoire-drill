@@ -5,11 +5,12 @@ import { resolve } from "node:path";
 
 function copyStockfishAssets() {
   const source = resolve(process.cwd(), "node_modules/stockfish/bin");
+  const packageRoot = resolve(process.cwd(), "node_modules/stockfish");
   const destination = resolve(process.cwd(), "public/engine");
   const files = ["stockfish-19-lite-single.js", "stockfish-19-lite-single.wasm", "Copying.txt"];
   mkdirSync(destination, { recursive: true });
   for (const file of files) {
-    const from = resolve(source, file);
+    const from = file === "Copying.txt" ? resolve(packageRoot, file) : resolve(source, file);
     if (!existsSync(from)) throw new Error("Stockfish 19 asset missing: " + from);
     copyFileSync(from, resolve(destination, file));
   }
