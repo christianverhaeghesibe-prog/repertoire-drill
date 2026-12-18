@@ -30,7 +30,7 @@ const OnlinePlay=({user,onBack,lichessUsername,chessComUsername})=>{
  const refresh=useCallback(async()=>{
   if(!uid)return;
   const [p,i,s]=await Promise.all([
-   supabase.from("social_profiles").select("user_id,handle,display_name").neq("user_id",uid).order("handle").limit(200),
+   supabase.from("social_profiles").select("user_id,handle,display_name").neq("user_id",uid).order("handle").limit(500),
    supabase.from("social_challenge_invites").select("id,sender_id,recipient_id,room_id,mode,created_at,status").eq("recipient_id",uid).eq("status","pending").order("created_at",{ascending:false}).limit(30),
    supabase.from("social_challenge_invites").select("id,sender_id,recipient_id,room_id,mode,created_at,status").eq("sender_id",uid).eq("status","pending").order("created_at",{ascending:false}).limit(30)
   ]);
@@ -40,7 +40,7 @@ const OnlinePlay=({user,onBack,lichessUsername,chessComUsername})=>{
  useEffect(()=>{refresh()},[refresh]);
  useEffect(()=>{
   if(queue!=="waiting")return;
-  const poll=async()=>{const {data,error}=await supabase.rpc("online_matchmaking_status");if(error){setError(error.message);return}if(data?.status==="matched"&&data.room_id){setQueue("idle");setSelectedRoomId(data.room_id);setNotice("Opponent found — game ready!")}else if(data?.status==="idle")setQueue("idle")};
+  const poll=async()=>{const {data,error}=await supabase.rpc("online_matchmaking_status");if(error){setError(error.message);setQueue("idle");return}if(data?.status==="matched"&&data.room_id){setQueue("idle");setSelectedRoomId(data.room_id);setNotice("Opponent found — game ready!")}else if(data?.status==="idle"){setQueue("idle");setNotice("Your search expired. Start a new search to keep looking.")}};
   const timer=setInterval(poll,2500);poll();return()=>clearInterval(timer);
  },[queue]);
  useEffect(()=>{if(queue!=="waiting")return;return()=>{supabase.rpc("online_leave_matchmaking")}},[queue]);
@@ -70,7 +70,7 @@ const OnlinePlay=({user,onBack,lichessUsername,chessComUsername})=>{
   <header className="mw-online-play-header"><button className="mw-online-back-link" onClick={onBack}><ArrowLeft size={16}/> Workplace</button><div className="mw-online-play-title"><span className="mw-online-play-icon"><Swords size={23}/></span><div><small>ZEROHEROCHESS · LIVE MATCHMAKING</small><h1>Play online</h1><p>Find a fair match or challenge someone directly.</p></div></div></header>
   {(error||notice)&&<div className={"mw-online-feedback "+(error?"is-error":"")}>{error||notice}<button onClick={()=>{setError("");setNotice("")}}><X size={14}/></button></div>}
   <section className="mw-online-quick-card">
-   <div className="mw-online-card-top"><div><small>QUICK PAIRING</small><h2>Find an opponent</h2><p>We’ll look for someone playing the same time control with a similar rating.</p></div><span className="mw-online-live-pill"><i/> LIVE QUEUE</span></div>
+   <div className="mw-online-card-top"><div><small>QUICK PAIRING</small><h2>Find an opponent</h2><p>We’ll find the same time control first, then gradually widen the rating range while you wait.</p></div><span className="mw-online-live-pill"><i/> LIVE QUEUE</span></div>
    <div className="mw-online-settings-grid"><div className="mw-online-setting"><label>TIME CONTROL</label><div className="mw-online-control-grid">{CONTROLS.map(c=><button key={c.id} className={control===c.id?"selected":""} onClick={()=>{setControl(c.id);setQueue("idle")}} disabled={queue==="waiting"}><b>{c.label}</b><small>{c.group}</small></button>)}</div></div><div className="mw-online-setting mw-online-rating-setting"><label htmlFor="mw-online-rating">YOUR MATCHMAKING RATING</label><input id="mw-online-rating" type="number" min="100" max="4000" step="25" value={rating} onChange={e=>setRating(e.target.value)} disabled={queue==="waiting"}/><small>{ratingsByMode[selected.mode]?"Linked account rating loaded when available.":"Use your approximate chess rating if no linked rating is available."} Pairing starts within ±200 points.</small></div></div>
    {queue==="waiting"?<div className="mw-online-queue-status"><span className="mw-online-spinner"><Loader2 size={18}/></span><div><b>Looking for an opponent…</b><small>{selected.group} · {selected.id} · rating {rating}</small></div><button onClick={cancelQueue} disabled={busy}>Cancel search</button></div>:<button className="mw-online-find-button" onClick={quickMatch} disabled={busy||!rating||Number(rating)<100||Number(rating)>4000}><Zap size={18}/>{busy?"Starting search…":"Find a match"}<ArrowRight size={17}/></button>}
    <div className="mw-online-queue-foot"><Clock size={14}/> Matchmaking may take longer when fewer players are online.</div>
