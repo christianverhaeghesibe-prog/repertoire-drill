@@ -1,0 +1,71 @@
+import React,{useCallback,useEffect,useMemo,useState} from "react";
+import{supabase}from"./lib/supabase.js";
+import OnlineGame from "./OnlineGame.jsx";
+import{Activity,ArrowLeft,ArrowRight,Check,Clock,Loader2,Search,Swords,Users,X,Zap}from"lucide-react";
+
+const CONTROLS=[
+ {id:"1+0",label:"1 + 0",mode:"bullet",initial:60000,increment:0,group:"Bullet"},
+ {id:"2+1",label:"2 + 1",mode:"bullet",initial:120000,increment:1000,group:"Bullet"},
+ {id:"3+0",label:"3 + 0",mode:"blitz",initial:180000,increment:0,group:"Blitz"},
+ {id:"5+0",label:"5 + 0",mode:"blitz",initial:300000,increment:0,group:"Blitz"},
+ {id:"5+3",label:"5 + 3",mode:"blitz",initial:300000,increment:3000,group:"Blitz"},
+ {id:"10+0",label:"10 + 0",mode:"rapid",initial:600000,increment:0,group:"Rapid"},
+ {id:"15+10",label:"15 + 10",mode:"rapid",initial:900000,increment:10000,group:"Rapid"}
+];
+const OnlinePlay=({user,onBack})=>{
+ const uid=user?.id;
+ const [control,setControl]=useState("5+0"),[rating,setRating]=useState("1200"),[queue,setQueue]=useState("idle"),[search,setSearch]=useState(""),[profiles,setProfiles]=useState([]),[incoming,setIncoming]=useState([]),[sent,setSent]=useState([]),[selectedRoomId,setSelectedRoomId]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
+ const selected=CONTROLS.find(x=>x.id===control)||CONTROLS[3];
+ const refresh=useCallback(async()=>{
+  if(!uid)return;
+  const [p,i,s]=await Promise.all([
+   supabase.from("social_profiles").select("user_id,handle,display_name").neq("user_id",uid).order("handle").limit(200),
+   supabase.from("social_challenge_invites").select("id,sender_id,recipient_id,room_id,mode,created_at,status").eq("recipient_id",uid).eq("status","pending").order("created_at",{ascending:false}).limit(30),
+   supabase.from("social_challenge_invites").select("id,sender_id,recipient_id,room_id,mode,created_at,status").eq("sender_id",uid).eq("status","pending").order("created_at",{ascending:false}).limit(30)
+  ]);
+  if(p.error||i.error||s.error){setError((p.error||i.error||s.error).message);return}
+  setProfiles(p.data||[]);setIncoming(i.data||[]);setSent(s.data||[]);
+ },[uid]);
+ useEffect(()=>{refresh()},[refresh]);
+ useEffect(()=>{
+  if(queue!=="waiting")return;
+  const poll=async()=>{const {data,error}=await supabase.rpc("online_matchmaking_status");if(error){setError(error.message);return}if(data?.status==="matched"&&data.room_id){setQueue("idle");setSelectedRoomId(data.room_id);setNotice("Opponent found — game ready!")}else if(data?.status==="idle")setQueue("idle")};
+  const timer=setInterval(poll,2500);poll();return()=>clearInterval(timer);
+ },[queue]);
+ useEffect(()=>{if(!uid)return;const channel=supabase.channel("mw-online-play-"+uid).on("postgres_changes",{event:"*",schema:"public",table:"social_challenge_invites"},refresh).subscribe();return()=>{supabase.removeChannel(channel)}},[uid,refresh]);
+ const people=useMemo(()=>Object.fromEntries(profiles.map(p=>[p.user_id,p])),[profiles]);
+ const filtered=profiles.filter(p=>(p.handle+" "+p.display_name).toLowerCase().includes(search.trim().toLowerCase()));
+ const quickMatch=async()=>{
+  setBusy(true);setError("");setNotice("");
+  try{const {data,error}=await supabase.rpc("online_quick_match",{p_mode:selected.mode,p_initial_ms:selected.initial,p_increment_ms:selected.increment,p_rating:Number(rating)});if(error)throw error;
+   if(data?.status==="matched"&&data.room_id){setSelectedRoomId(data.room_id);setQueue("idle");setNotice("Opponent found — game ready!")}
+   else{setQueue("waiting");setNotice("Searching for a player near your rating…")}
+  }catch(e){setError(e.message||"Could not start matchmaking.")}finally{setBusy(false)}
+ };
+ const cancelQueue=async()=>{setBusy(true);const {error}=await supabase.rpc("online_leave_matchmaking");if(error)setError(error.message);else{setQueue("idle");setNotice("Matchmaking cancelled.")}setBusy(false)};
+ const challenge=async(id)=>{
+  setBusy(true);setError("");setNotice("");
+  try{const {error}=await supabase.rpc("online_send_challenge",{p_recipient_id:id,p_mode:selected.mode,p_initial_ms:selected.initial,p_increment_ms:selected.increment});if(error)throw error;setNotice("Challenge sent to @"+(people[id]?.handle||"player")+".");await refresh()}
+  catch(e){setError(e.message||"Could not send challenge.")}finally{setBusy(false)}
+ };
+ const respond=async(invite,decision)=>{
+  setBusy(true);setError("");
+  try{const {data,error}=await supabase.rpc("social_respond_challenge",{p_invite_id:invite.id,p_decision:decision});if(error)throw error;await refresh();if(decision==="accepted"&&data?.room_id)setSelectedRoomId(data.room_id);else setNotice("Challenge declined.")}
+  catch(e){setError(e.message||"Could not respond to challenge.")}finally{setBusy(false)}
+ };
+ if(selectedRoomId)return <OnlineGame roomId={selectedRoomId} user={user} onBack={()=>{setSelectedRoomId(null);refresh()}}/>;
+ return <main className="mw-online-play-page">
+  <header className="mw-online-play-header"><button className="mw-online-back-link" onClick={onBack}><ArrowLeft size={16}/> Workplace</button><div className="mw-online-play-title"><span className="mw-online-play-icon"><Swords size={23}/></span><div><small>ZEROHEROCHESS · LIVE MATCHMAKING</small><h1>Play online</h1><p>Find a fair match or challenge someone directly.</p></div></div></header>
+  {(error||notice)&&<div className={"mw-online-feedback "+(error?"is-error":"")}>{error||notice}<button onClick={()=>{setError("");setNotice("")}}><X size={14}/></button></div>}
+  <section className="mw-online-quick-card">
+   <div className="mw-online-card-top"><div><small>QUICK PAIRING</small><h2>Find an opponent</h2><p>We’ll look for someone playing the same time control with a similar rating.</p></div><span className="mw-online-live-pill"><i/> LIVE QUEUE</span></div>
+   <div className="mw-online-settings-grid"><div className="mw-online-setting"><label>TIME CONTROL</label><div className="mw-online-control-grid">{CONTROLS.map(c=><button key={c.id} className={control===c.id?"selected":""} onClick={()=>{setControl(c.id);setQueue("idle")}} disabled={queue==="waiting"}><b>{c.label}</b><small>{c.group}</small></button>)}</div></div><div className="mw-online-setting mw-online-rating-setting"><label htmlFor="mw-online-rating">YOUR MATCHMAKING RATING</label><input id="mw-online-rating" type="number" min="100" max="4000" step="25" value={rating} onChange={e=>setRating(e.target.value)} disabled={queue==="waiting"}/><small>Use your approximate chess rating. Pairing starts within ±200 points.</small></div></div>
+   {queue==="waiting"?<div className="mw-online-queue-status"><span className="mw-online-spinner"><Loader2 size={18}/></span><div><b>Looking for an opponent…</b><small>{selected.group} · {selected.id} · rating {rating}</small></div><button onClick={cancelQueue} disabled={busy}>Cancel search</button></div>:<button className="mw-online-find-button" onClick={quickMatch} disabled={busy||!rating||Number(rating)<100||Number(rating)>4000}><Zap size={18}/>{busy?"Starting search…":"Find a match"}<ArrowRight size={17}/></button>}
+   <div className="mw-online-queue-foot"><Clock size={14}/> Matchmaking may take longer when fewer players are online.</div>
+  </section>
+  <section className="mw-online-challenge-card"><div className="mw-online-section-heading"><div><small>DIRECT CHALLENGE</small><h2>Challenge a player</h2><p>Send an invitation to anyone in the ZeroHeroChess community.</p></div><Users size={20}/></div><div className="mw-online-search"><Search size={17}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search players by username…"/></div><div className="mw-online-player-list">{filtered.map(p=><article key={p.user_id}><span className="mw-online-player-avatar">{(p.display_name||p.handle||"P").slice(0,1).toUpperCase()}</span><div><b>{p.display_name}</b><small>@{p.handle}</small></div><button onClick={()=>challenge(p.user_id)} disabled={busy}><Swords size={14}/> Challenge</button></article>)}{!filtered.length&&<div className="mw-online-empty">No players found. Try another name.</div>}</div><div className="mw-online-selected-control">Selected time control: <b>{selected.group} · {selected.id}</b></div></section>
+  <section className="mw-online-invites-grid"><div className="mw-online-invite-card"><div className="mw-online-section-heading"><div><small>INCOMING</small><h2>Challenges for you</h2></div><b>{incoming.length}</b></div>{incoming.map(i=><article key={i.id}><div><b>{people[i.sender_id]?.display_name||"Chess player"}</b><small>@{people[i.sender_id]?.handle||"player"} · {i.mode}</small></div><button className="accept" onClick={()=>respond(i,"accepted")} disabled={busy}><Check size={14}/> Accept</button><button className="decline" onClick={()=>respond(i,"declined")} disabled={busy}>Decline</button></article>)}{!incoming.length&&<div className="mw-online-empty">No incoming challenges right now.</div>}</div><div className="mw-online-invite-card"><div className="mw-online-section-heading"><div><small>OUTGOING</small><h2>Sent challenges</h2></div><b>{sent.length}</b></div>{sent.map(i=><article key={i.id}><div><b>{people[i.recipient_id]?.display_name||"Chess player"}</b><small>@{people[i.recipient_id]?.handle||"player"} · Waiting</small></div><span className="mw-online-pending">Pending</span></article>)}{!sent.length&&<div className="mw-online-empty">You haven't sent any challenges.</div>}</div></section>
+  <footer className="mw-online-play-footer"><Activity size={14}/> Live games use the ZeroHeroChess chessboard and game clock. Players can join the community Discord voice chat from the game.</footer>
+ </main>;
+};
+export default OnlinePlay;
