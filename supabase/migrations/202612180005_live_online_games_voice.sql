@@ -52,3 +52,23 @@ create policy "Players can send voice signals to opponent" on public.challenge_v
 revoke all on public.challenge_voice_signals from anon,authenticated;
 grant select,insert on public.challenge_voice_signals to authenticated;
 do $$ begin alter publication supabase_realtime add table public.challenge_voice_signals; exception when duplicate_object then null; when undefined_object then null; end $$;
+
+create or replace function public.expire_challenge_clock(p_room_id uuid) returns jsonb language plpgsql security definer set search_path=public as $$
+declare v_room public.challenge_rooms%rowtype; v_elapsed bigint;
+begin
+ if auth.uid() is null then raise exception 'Sign in is required'; end if;
+ select * into v_room from public.challenge_rooms where id=p_room_id for update;
+ if not found or auth.uid() not in(v_room.white_player_id,v_room.black_player_id) then raise exception 'Game unavailable'; end if;
+ if v_room.status<>'playing' then return jsonb_build_object('status',v_room.status); end if;
+ v_elapsed:=greatest(0,(extract(epoch from(now()-coalesce(v_room.turn_started_at,now())))*1000)::bigint);
+ if v_room.side_to_move='w' and v_elapsed>=v_room.white_time_ms then
+  update public.challenge_rooms set white_time_ms=0,status='finished',result='0-1',updated_at=now() where id=p_room_id;
+  return jsonb_build_object('status','timeout','result','0-1');
+ elsif v_room.side_to_move='b' and v_elapsed>=v_room.black_time_ms then
+  update public.challenge_rooms set black_time_ms=0,status='finished',result='1-0',updated_at=now() where id=p_room_id;
+  return jsonb_build_object('status','timeout','result','1-0');
+ end if;
+ return jsonb_build_object('status','playing');
+end $$;
+revoke all on function public.expire_challenge_clock(uuid) from public,anon;
+grant execute on function public.expire_challenge_clock(uuid) to authenticated;
