@@ -2390,3 +2390,37 @@ body:has(.app-shell.opening-drill-mode){background:#10131b!important;overflow-x:
 .opening-line-group{margin:12px 0 16px;padding:12px;border:1px solid var(--line);border-radius:11px;background:color-mix(in srgb,var(--card) 86%,transparent)}
 .opening-line-group-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.opening-line-group-head b{font-size:13px}.opening-line-group-head span{font:9px "DM Mono",monospace;color:var(--muted)}
 .opening-line-group>p{margin:5px 0 10px;color:var(--muted);font-size:10px;line-height:1.5}.opening-line-group .opening-variation-list{max-height:430px}
+
+/* Refined chessboard finish: crisp squares, premium frame, and readable coordinates. */
+.app-shell .board{
+ border:6px solid var(--board-frame,#222a3a)!important;
+ border-radius:8px!important;
+ box-shadow:0 14px 32px #05091455,0 2px 5px #05091455,0 0 0 1px #ffffff24!important;
+ background:var(--board-frame,#222a3a)!important;
+}
+.app-shell .board .square.light{
+ background-color:var(--board-light,#e0e1e6)!important;
+ background-image:linear-gradient(145deg,#ffffff22,transparent 68%)!important;
+}
+.app-shell .board .square.dark{
+ background-color:var(--board-dark,#3e475d)!important;
+ background-image:linear-gradient(145deg,#ffffff0d,transparent 72%)!important;
+}
+.app-shell .board .square.selected{
+ background-color:#e8c85b!important;
+ background-image:linear-gradient(145deg,#fff4a8aa,#d5a92f55)!important;
+}
+.app-shell .board .square:hover:not(:disabled){
+ filter:brightness(1.09);
+}
+.app-shell .board .square i,.app-shell .board .square em{
+ font-size:clamp(7px,.9vw,10px)!important;
+ font-weight:700!important;
+ text-shadow:0 1px 1px #ffffff66;
+ opacity:.92;
+}
+.app-shell .board .square .chess-piece-svg{
+ width:91%!important;
+ height:91%!important;
+ filter:drop-shadow(0 2px 1.5px #0007)!important;
+}
