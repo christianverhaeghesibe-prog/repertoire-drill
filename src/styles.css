@@ -2362,3 +2362,14 @@ html,body,#root{min-height:100%;height:auto;overflow-y:auto;overflow-x:hidden}
 .opening-loading-pulse{width:9px;height:9px;border-radius:50%;background:#83b65b;box-shadow:0 0 0 5px #83b65b22;animation:openingPulse 1.2s ease-in-out infinite}
 @keyframes openingPulse{50%{opacity:.35;transform:scale(.8)}}
 @media(max-width:680px){.opening-library-controls{align-items:stretch}.opening-library-count{width:100%;margin-left:0}.opening-detail-toolbar h2{width:100%;order:3}.opening-detail-eco{margin-left:0}}
+
+
+/* Opening practice is a true full-screen workspace: no site shell or custom page wallpaper. */
+body:has(.app-shell.opening-drill-mode){background:#10131b!important;overflow-x:hidden}
+.app-shell.opening-drill-mode{min-height:100vh;background:#10131b!important}
+.app-shell.opening-drill-mode>.sidebar,.app-shell.opening-drill-mode>.main-area>.topbar{display:none!important}
+.app-shell.opening-drill-mode>.main-area{margin-left:0!important;width:100%!important;min-height:100vh;background:#10131b!important}
+.app-shell.opening-drill-mode .page-content-opening-drill{width:100%;max-width:none!important;min-height:100vh;margin:0!important;padding:0!important;background:#10131b!important}
+.app-shell.opening-drill-mode .mw-opening-drill-page{min-height:100vh;padding:clamp(18px,3vw,44px);background:radial-gradient(ellipse at 50% 0%,#252238 0%,#171923 42%,#10131b 100%)!important}
+.app-shell.opening-drill-mode .mw-opening-drill-layout{max-width:1320px;margin:0 auto}
+@media(max-width:720px){.app-shell.opening-drill-mode .mw-opening-drill-page{padding:14px}.app-shell.opening-drill-mode .mw-opening-drill-top{grid-template-columns:1fr auto;gap:10px}.app-shell.opening-drill-mode .mw-opening-drill-top>div{grid-column:1/-1;grid-row:1;align-items:flex-start}.app-shell.opening-drill-mode .mw-opening-drill-top>span{grid-column:2;grid-row:2}}

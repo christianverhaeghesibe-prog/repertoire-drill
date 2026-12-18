@@ -330,7 +330,7 @@ async function speakCoachText(text){
 useEffect(()=>{if(!coachVoice){coachTtsRef.current?.stop?.();if("speechSynthesis" in window)window.speechSynthesis.cancel();setCoachVoiceBusy(false)}},[coachVoice]);
 useEffect(()=>()=>{coachTtsRef.current?.dispose?.();coachTtsRef.current=null},[]);
 
-useEffect(()=>{if(page==="opening-drill"||!drill||drillIndex<drill.moves.length||drillQueue.length<2)return;const timer=window.setTimeout(()=>nextQueuedDrill(),1100);return()=>window.clearTimeout(timer)},[drill,drillIndex,drillQueueIndex,drillQueue]);
+useEffect(()=>{if(!drill||drillIndex<drill.moves.length||drillQueue.length<2)return;const timer=window.setTimeout(()=>nextQueuedDrill(),1100);return()=>window.clearTimeout(timer)},[drill,drillIndex,drillQueueIndex,drillQueue]);
 useEffect(()=>{storageSet("mw-move-method",moveMethod);window.dispatchEvent(new CustomEvent("mw-move-method",{detail:moveMethod}))},[moveMethod]);useEffect(()=>{storageSet("mw-board-sounds",String(boardSounds));window.dispatchEvent(new CustomEvent("mw-board-sounds",{detail:boardSounds}))},[boardSounds]);useEffect(()=>{const prefs={showOpponentTheme,resultAnimations,specialThemes,winCelebration,pieceAnimationSpeed,pieceAnimationStyle};Object.entries(prefs).forEach(([k,v])=>storageSet("mw-"+({showOpponentTheme:"show-opponent-theme",resultAnimations:"result-animations",specialThemes:"special-themes",winCelebration:"win-celebration",pieceAnimationSpeed:"piece-animation-speed",pieceAnimationStyle:"piece-animation-style"}[k]),String(v)));window.dispatchEvent(new CustomEvent("mw-board-effects",{detail:prefs}))},[showOpponentTheme,resultAnimations,specialThemes,winCelebration,pieceAnimationSpeed,pieceAnimationStyle]);useEffect(()=>{storageSet("gm-lines-visual-theme",visualTheme);storageSet("gm-lines-piece-style",pieceStyle);storageSet("mw-move-method",moveMethod);storageSet("mw-board-preset",boardPreset);storageSet("mw-board-light",customLight);storageSet("mw-board-dark",customDark);storageSet("mw-board-frame",customFrame);storageSet("mw-background",customBackground);storageSet("mw-background-active",String(customBackgroundActive))},[visualTheme,pieceStyle,boardPreset,customLight,customDark,customFrame,customBackground,customBackgroundActive]);
 const flash=m=>{setNotice(m);window.setTimeout(()=>setNotice(""),5000)};
 const PUZZLE_THEMES=[
@@ -423,11 +423,34 @@ async function connectChessCom(){const name=chessComUsername.trim().toLowerCase(
 async function importGames(){if(!username.trim()){flash("Enter your public Lichess username.");return}setBusy(true);try{const r=await fetch("https://lichess.org/api/games/user/"+encodeURIComponent(username.trim())+"?max=50&opening=true&moves=true",{headers:{Accept:"application/x-ndjson"}});if(!r.ok)throw Error(r.status===404?"Lichess username not found.":"Lichess import failed ("+r.status+").");const text=await r.text();const rows=text.split("\n").filter(Boolean).map(s=>JSON.parse(s)).map(g=>{const account=username.trim().toLowerCase();const whiteId=String(g.players?.white?.user?.id||g.players?.white?.user?.name||"").toLowerCase();const blackId=String(g.players?.black?.user?.id||g.players?.black?.user?.name||"").toLowerCase();const userColor=whiteId===account?"white":blackId===account?"black":"";const result=g.winner?(g.winner==="white"?"1-0":"0-1"):"½-½";const outcome=result==="½-½"?"draw":userColor?(result==="1-0"?(userColor==="white"?"win":"loss"):(userColor==="black"?"win":"loss")):"unknown";return {id:g.id,white:g.players?.white?.user?.name||"Anonymous",black:g.players?.black?.user?.name||"Anonymous",result,outcome,userColor,opening:g.opening?.name||"Unclassified",eco:g.opening?.eco||"—",date:g.createdAt?new Date(g.createdAt).toLocaleDateString():"—",url:"https://lichess.org/"+g.id,pgn:g.pgn||"",source:"Lichess",timeClass:g.speed||"other",timeControl:g.clock?g.clock.initial+"+"+g.clock.increment:"",timestamp:g.createdAt?Math.floor(g.createdAt/1000):0}});setGames(old=>[...rows.filter(x=>!old.some(y=>y.id===x.id)),...old].slice(0,200));flash("Imported "+rows.length+" public games.");setPage("games")}catch(e){flash(e.message||"Import failed.")}finally{setBusy(false)}}
 async function openLibraryOpening(item){
  setSelectedOpening(item);setOpeningStats(null);setOpeningVariations([]);setActiveOpeningVariation(null);setOpeningStatsBusy(true);
- const fetchMoves=async fen=>{
-  const params=new URLSearchParams({fen,moves:"20",topGames:"0"});
-  const response=await fetch("https://explorer.lichess.ovh/masters?"+params.toString(),{headers:{Accept:"application/json"},cache:"no-store"});
-  if(!response.ok)throw Error("Lichess Masters database returned "+response.status+".");
-  return await response.json();
+ const requestWithRetry=async(url,options={},attempts=3)=>{
+  let lastError;
+  for(let attempt=0;attempt<attempts;attempt++){
+   try{
+    const response=await fetch(url,{...options,cache:options.cache||"force-cache"});
+    if(response.ok)return response;
+    if(response.status!==429&&response.status<500)throw Error("Lichess returned "+response.status+".");
+    lastError=Error("Lichess is busy ("+response.status+").");
+   }catch(error){lastError=error}
+   if(attempt<attempts-1)await new Promise(resolve=>setTimeout(resolve,250*Math.pow(2,attempt)));
+  }
+  throw lastError||Error("Lichess could not be reached.");
+ };
+ const moveCache=new Map();
+ const fetchMoves=async(fen,topGames=0)=>{
+  const cacheKey=fen+"|"+topGames;
+  if(moveCache.has(cacheKey))return moveCache.get(cacheKey);
+  const task=(async()=>{
+   const params=new URLSearchParams({fen,moves:"20",topGames:String(topGames)});
+   const response=await requestWithRetry("https://explorer.lichess.ovh/masters?"+params.toString(),{headers:{Accept:"application/json"}});
+   return await response.json();
+  })();
+  moveCache.set(cacheKey,task);
+  try{return await task}catch(error){moveCache.delete(cacheKey);throw error}
+ };
+ const fetchMasterGame=async id=>{
+  const response=await requestWithRetry("https://explorer.lichess.ovh/masters/pgn/"+encodeURIComponent(id),{headers:{Accept:"application/x-chess-pgn, text/plain"}});
+  return await response.text();
  };
  const mapLimit=async(items,limit,fn)=>{
   const out=new Array(items.length);let next=0;
@@ -463,14 +486,32 @@ async function openLibraryOpening(item){
    const afterReply=new Chess(base.fen());
    if(!afterReply.move({from:candidate.root.uci.slice(0,2),to:candidate.root.uci.slice(2,4),promotion:candidate.root.uci[4]||"q"}))return null;
    if(!afterReply.move({from:candidate.reply.uci.slice(0,2),to:candidate.reply.uci.slice(2,4),promotion:candidate.reply.uci[4]||"q"}))return null;
-   const continuation=await fetchMoves(afterReply.fen());
+   const continuation=await fetchMoves(afterReply.fen(),1);
+   const topGame=continuation.topGames?.[0];
+   if(topGame?.id){
+    try{
+     const masterPgn=await fetchMasterGame(topGame.id);
+     const masterGame=new Chess();masterGame.loadPgn(masterPgn);
+     const fullHistory=masterGame.history({verbose:true});
+     const expectedPrefix=[...history.map(move=>move.from+move.to+(move.promotion||"")) ,candidate.root.uci,candidate.reply.uci];
+     const actualPrefix=fullHistory.slice(0,expectedPrefix.length).map(move=>move.from+move.to+(move.promotion||""));
+     if(actualPrefix.length===expectedPrefix.length&&actualPrefix.every((uci,index)=>uci===expectedPrefix[index])){
+      const deepMoves=fullHistory.slice(history.length+2,history.length+18).map(move=>({uci:move.from+move.to+(move.promotion||""),san:move.san}));
+      if(deepMoves.length>=4){
+       const moves=[{uci:candidate.root.uci,san:candidate.root.san},{uci:candidate.reply.uci,san:candidate.reply.san},...deepMoves];
+       const pgn=makeLine(moves);
+       if(pgn)return [{name:moves.map(x=>x.san).join(" ")+" · master game",label:moves.map(x=>x.san).join(" "),moves:pgn,description:"A longer, legal continuation taken from a complete Lichess master game. The line is replayed and validated before it is shown."}];
+      }
+     }
+    }catch{/* Fall back to the verified move-tree continuation below. */}
+   }
    const nextMoves=(continuation.moves||[]).slice(0,3);
    const branches=nextMoves.length?nextMoves:[null];
    return branches.map(next=>{
     const moves=[{uci:candidate.root.uci,san:candidate.root.san},{uci:candidate.reply.uci,san:candidate.reply.san}];
     if(next)moves.push({uci:next.uci,san:next.san});
     const pgn=makeLine(moves);if(!pgn)return null;
-    return {name:moves.map(x=>x.san).join(" ")+" · master line",label:moves.map(x=>x.san).join(" "),moves:pgn,description:"A playable continuation from Lichess master-game data, including the next recorded move where available."};
+    return {name:moves.map(x=>x.san).join(" ")+" · master line",label:moves.map(x=>x.san).join(" "),moves:pgn,description:"A legal continuation from Lichess master-game move statistics. Full-game continuations are used whenever Lichess provides a matching recorded game."};
    }).filter(Boolean);
   });
   const unique=new Map();
@@ -490,8 +531,8 @@ async function openLibraryOpening(item){
  flash(additions.length?additions.length+" playable "+item.name+" variations saved to your repertoire.":"All loaded variations are already in your repertoire.");
 }
 function saveLibraryOpening(item){const chosen=activeOpeningVariation&&activeOpeningVariation.openingId===item.id?activeOpeningVariation:null;const prepared={id:"library-"+item.id+(chosen?"-"+chosen.key:""),name:item.name+(chosen?" · "+chosen.name:""),colour:item.side,eco:item.eco,moves:chosen?.moves||item.moves,description:chosen?.description||item.description};if(!repertoire.some(x=>x.id===prepared.id)){setRep(old=>[prepared,...old]);flash(prepared.name+" saved to your repertoire.")}else flash(prepared.name+" is already in your repertoire.")}
-function startLibraryDrill(item){const chosen=activeOpeningVariation&&activeOpeningVariation.openingId===item.id?activeOpeningVariation:null;const prepared={id:"library-"+item.id+(chosen?"-"+chosen.key:""),name:item.name+(chosen?" · "+chosen.name:""),colour:item.side,eco:item.eco,moves:chosen?.moves||item.moves};if(!repertoire.some(x=>x.id===prepared.id))setRep(old=>[prepared,...old]);setDrillQueue([]);setDrillQueueIndex(0);setSelectedOpening(null);setPage("repertoire");startDrill(prepared)}
-function startLibrarySequence(item){const source=openingVariations.filter(v=>v.moves);const sequence=source.map((v,i)=>({id:"library-"+item.id+"-sequence-"+i,name:item.name+" · "+v.name,colour:item.side,eco:item.eco,moves:v.moves}));if(!sequence.length){flash("No playable variations are available yet.");return}setRep(old=>[...sequence.filter(p=>!old.some(x=>x.id===p.id)),...old]);setDrillQueue(sequence);setDrillQueueIndex(0);setSelectedOpening(null);setPage("repertoire");startDrill(sequence[0])}
+function startLibraryDrill(item){const chosen=activeOpeningVariation&&activeOpeningVariation.openingId===item.id?activeOpeningVariation:null;const prepared={id:"library-"+item.id+(chosen?"-"+chosen.key:""),name:item.name+(chosen?" · "+chosen.name:""),colour:item.side,eco:item.eco,moves:chosen?.moves||item.moves};if(!repertoire.some(x=>x.id===prepared.id))setRep(old=>[prepared,...old]);setDrillQueue([prepared]);setDrillQueueIndex(0);setSelectedOpening(null);setPage("opening-drill");startDrill(prepared)}
+function startLibrarySequence(item){const source=openingVariations.filter(v=>v.moves);const sequence=source.map((v,i)=>({id:"library-"+item.id+"-sequence-"+i,name:item.name+" · "+v.name,colour:item.side,eco:item.eco,moves:v.moves}));if(!sequence.length){flash("No playable variations are available yet.");return}setRep(old=>[...sequence.filter(p=>!old.some(x=>x.id===p.id)),...old]);setDrillQueue(sequence);setDrillQueueIndex(0);setSelectedOpening(null);setPage("opening-drill");startDrill(sequence[0])}
 function nextQueuedDrill(){const next=drillQueueIndex+1;if(next>=drillQueue.length){setDrillQueue([]);setDrillQueueIndex(0);setDrill(null);if(page==="opening-drill")setPage("opening-study");flash("All opening variations completed — excellent work.");return}setDrillQueueIndex(next);startDrill(drillQueue[next])}
 function startOpeningExerciseSession(blindfold=false){
  setBlindfoldMode(blindfold);
@@ -741,7 +782,7 @@ const filteredOpeningLibrary=OPENING_LIBRARY.filter(item=>{
  return matchesCategory&&matchesSide&&matchesSearch&&(!openingSavedOnly||isSaved);
 }).sort((a,b)=>openingSort==="eco"?a.eco.localeCompare(b.eco)||a.name.localeCompare(b.name):a.name.localeCompare(b.name));
 const boardColors=boardPreset==="custom"?[customLight,customDark,customFrame]:(BOARD_PRESETS[boardPreset]||BOARD_PRESETS.green);
-return <div className={"app-shell anime-theme-"+visualTheme+" piece-style-"+pieceStyle+(customBackgroundActive?" custom-background-active":"")} style={{"--board-light":boardColors[0],"--board-dark":boardColors[1],"--board-frame":boardColors[2],"--custom-page-bg":customBackground}}><aside className={"sidebar "+(mobile?"sidebar-open":"")}><div className="brand"><div className="brand-mark"><Crown/></div><div><b>MIRACLE<span>WIZARD</span></b><small>CHESS · IMPROVEMENT</small></div><button className="mobile-close" onClick={()=>setMobile(false)}><X/></button></div><div className="player-card"><div className="player-avatar">GM</div><div><b>Grandmaster track</b><small>Advanced · 2200+ rating</small></div></div><small className="nav-caption">WORKSPACE</small><nav>{nav.map(([id,label,Icon])=><button key={id} className={page===id?"nav-active":""} onClick={()=>{setPage(id);setMobile(false);if(id==="endgames"&&!endgamePuzzle)loadEndgamePuzzle();if(id==="middlegame"&&!middlePlanData)loadMiddlePlan(middlePlanId);}}><Icon size={18}/>{label}{id==="puzzles"&&<span className="nav-tag">DAILY</span>}</button>)}</nav><div className="sidebar-bottom"><section className="mw-sidebar-coach"><small><Brain size={12}/> COACH FOCUS</small><b>{coachMetrics.recommendation.title}</b><button onClick={coachMetrics.recommendation.go}>{coachMetrics.recommendation.action}<ArrowRight size={13}/></button></section><div className="source-card"><small>DATA SOURCES</small><p><i/> Lichess public API <b>Available</b></p><p><i className={chessComProfile?"":"muted-dot"}/> Chess.com <b>{chessComProfile?"Connected":"Not connected"}</b></p><button onClick={()=>setPage("games")}>Import your games <ArrowRight size={14}/></button></div><button className="mw-signout" onClick={signOut}>Sign out</button><small className="privacy"><ShieldCheck size={14}/> Private account · cloud backup enabled</small></div></aside><main className="main-area"><header className="topbar"><button className="hamburger" onClick={()=>setMobile(true)}><Menu/></button><div className="breadcrumbs">MIRACLEWIZARD CHESS <ChevronRight size={14}/><b>{title}</b></div>{page==="home"&&<nav className="miracle-top-links"><button onClick={()=>setPage("settings")}><SettingsIcon size={17}/>Settings</button><button onClick={()=>setPage("explorer")}><BarChart3 size={17}/>Analysis</button><button onClick={()=>setPage("openings")}><BookOpen size={17}/>Openings</button><button onClick={()=>setPage("settings")}><span className="profile-glyph">♙</span>Profile</button></nav>}<div className="top-actions"><span className="live-dot">● LIVE CHESS DATA</span><span className="mw-cloud-status" title="Private workspace sync">{cloudSyncStatus}</span><div className="mini-avatar">GM</div></div></header><div className={"page-content page-content-"+page}>{notice&&<div className="notice"><ShieldCheck size={17}/>{notice}<button onClick={()=>setNotice("")}><X size={15}/></button></div>}
+return <div className={"app-shell anime-theme-"+visualTheme+" piece-style-"+pieceStyle+(customBackgroundActive?" custom-background-active":"")+(page==="opening-drill"?" opening-drill-mode":"")} style={{"--board-light":boardColors[0],"--board-dark":boardColors[1],"--board-frame":boardColors[2],"--custom-page-bg":customBackground}}><aside className={"sidebar "+(mobile?"sidebar-open":"")}><div className="brand"><div className="brand-mark"><Crown/></div><div><b>MIRACLE<span>WIZARD</span></b><small>CHESS · IMPROVEMENT</small></div><button className="mobile-close" onClick={()=>setMobile(false)}><X/></button></div><div className="player-card"><div className="player-avatar">GM</div><div><b>Grandmaster track</b><small>Advanced · 2200+ rating</small></div></div><small className="nav-caption">WORKSPACE</small><nav>{nav.map(([id,label,Icon])=><button key={id} className={page===id?"nav-active":""} onClick={()=>{setPage(id);setMobile(false);if(id==="endgames"&&!endgamePuzzle)loadEndgamePuzzle();if(id==="middlegame"&&!middlePlanData)loadMiddlePlan(middlePlanId);}}><Icon size={18}/>{label}{id==="puzzles"&&<span className="nav-tag">DAILY</span>}</button>)}</nav><div className="sidebar-bottom"><section className="mw-sidebar-coach"><small><Brain size={12}/> COACH FOCUS</small><b>{coachMetrics.recommendation.title}</b><button onClick={coachMetrics.recommendation.go}>{coachMetrics.recommendation.action}<ArrowRight size={13}/></button></section><div className="source-card"><small>DATA SOURCES</small><p><i/> Lichess public API <b>Available</b></p><p><i className={chessComProfile?"":"muted-dot"}/> Chess.com <b>{chessComProfile?"Connected":"Not connected"}</b></p><button onClick={()=>setPage("games")}>Import your games <ArrowRight size={14}/></button></div><button className="mw-signout" onClick={signOut}>Sign out</button><small className="privacy"><ShieldCheck size={14}/> Private account · cloud backup enabled</small></div></aside><main className="main-area"><header className="topbar"><button className="hamburger" onClick={()=>setMobile(true)}><Menu/></button><div className="breadcrumbs">MIRACLEWIZARD CHESS <ChevronRight size={14}/><b>{title}</b></div>{page==="home"&&<nav className="miracle-top-links"><button onClick={()=>setPage("settings")}><SettingsIcon size={17}/>Settings</button><button onClick={()=>setPage("explorer")}><BarChart3 size={17}/>Analysis</button><button onClick={()=>setPage("openings")}><BookOpen size={17}/>Openings</button><button onClick={()=>setPage("settings")}><span className="profile-glyph">♙</span>Profile</button></nav>}<div className="top-actions"><span className="live-dot">● LIVE CHESS DATA</span><span className="mw-cloud-status" title="Private workspace sync">{cloudSyncStatus}</span><div className="mini-avatar">GM</div></div></header><div className={"page-content page-content-"+page}>{notice&&<div className="notice"><ShieldCheck size={17}/>{notice}<button onClick={()=>setNotice("")}><X size={15}/></button></div>}
 {page==="home"&&<><section className="mw-home-hero">
 <div className="mw-home-eyebrow"><span className="mw-home-live"/> MIRACLEWIZARD CHESS <span>·</span> YOUR PERSONAL TRAINING WORKSPACE</div>
 <div className="mw-home-content">
