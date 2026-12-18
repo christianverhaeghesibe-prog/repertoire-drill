@@ -3441,3 +3441,15 @@ body:has(.app-shell.opening-drill-mode){background:#10131b!important;overflow-x:
 .app-shell.non-home-page .page-content .card textarea:focus,
 .app-shell.non-home-page .page-content .card select:focus{border-color:#91b879;box-shadow:0 0 0 3px rgba(145,184,121,.18)}
 /* The board, its squares, pieces and move highlights intentionally keep their existing appearance. */
+
+
+/* Make chessboard squares render as clean, fully opaque solid colors.
+   This override is deliberately limited to board squares; piece artwork is unchanged. */
+.board,
+.board *{background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;mix-blend-mode:normal!important}
+.board{background:#26352f!important;isolation:isolate;filter:none!important;opacity:1!important}
+.board .square,
+.board .square.light{background-color:#eee9dc!important;opacity:1!important;filter:none!important}
+.board .square.dark{background-color:#78977f!important;opacity:1!important;filter:none!important}
+.board .square::before{content:none!important;display:none!important}
+.board .square span{opacity:1!important;filter:drop-shadow(0 1px 1px rgba(0,0,0,.18))}
