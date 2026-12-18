@@ -3162,3 +3162,5 @@ body:has(.app-shell.opening-drill-mode){background:#10131b!important;overflow-x:
 .mw-opening-mastery-badge>span{font-size:23px}.mw-opening-mastery-badge>div:nth-child(2){display:flex;flex-direction:column;gap:3px;min-width:0}.mw-opening-mastery-badge b{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mw-opening-mastery-badge small{font-size:11px;color:var(--muted,#94a3b8)}.mw-opening-mastery-badge>strong{font-size:12px}
 .mw-opening-mastery-track{grid-column:2/4;width:100%}
 @media(max-width:760px){.mw-puzzle-milestone-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mw-opening-mastery-grid{grid-template-columns:1fr}}
+
+.mw-world-discord-link{display:inline-flex;align-items:center;justify-content:center;gap:7px;margin-top:9px;padding:8px 11px;border:1px solid rgba(88,101,242,.55);border-radius:8px;background:rgba(88,101,242,.16);color:#cfd3ff;text-decoration:none;font-size:11px;font-weight:700}.mw-world-discord-link:hover{background:rgba(88,101,242,.28)}
