@@ -12,10 +12,21 @@ const CONTROLS=[
  {id:"10+0",label:"10 + 0",mode:"rapid",initial:600000,increment:0,group:"Rapid"},
  {id:"15+10",label:"15 + 10",mode:"rapid",initial:900000,increment:10000,group:"Rapid"}
 ];
-const OnlinePlay=({user,onBack})=>{
+const OnlinePlay=({user,onBack,lichessUsername,chessComUsername})=>{
  const uid=user?.id;
- const [control,setControl]=useState("5+0"),[rating,setRating]=useState("1200"),[queue,setQueue]=useState("idle"),[search,setSearch]=useState(""),[profiles,setProfiles]=useState([]),[incoming,setIncoming]=useState([]),[sent,setSent]=useState([]),[selectedRoomId,setSelectedRoomId]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
+ const [control,setControl]=useState("5+0"),[rating,setRating]=useState("1200"),[ratingsByMode,setRatingsByMode]=useState({}),[ratingSource,setRatingSource]=useState("Manual estimate"),[queue,setQueue]=useState("idle"),[search,setSearch]=useState(""),[profiles,setProfiles]=useState([]),[incoming,setIncoming]=useState([]),[sent,setSent]=useState([]),[selectedRoomId,setSelectedRoomId]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
  const selected=CONTROLS.find(x=>x.id===control)||CONTROLS[3];
+ useEffect(()=>{let active=true;(async()=>{
+  const values={};
+  if(lichessUsername?.trim()){
+   try{const r=await fetch("https://lichess.org/api/user/"+encodeURIComponent(lichessUsername.trim()),{headers:{Accept:"application/json"}});if(r.ok){const d=await r.json();for(const mode of ["bullet","blitz","rapid"])if(Number(d.perfs?.[mode]?.rating)>0)values[mode]=Math.round(d.perfs[mode].rating)}}catch{}
+  }
+  if(chessComUsername?.trim()){
+   try{const r=await fetch("https://api.chess.com/pub/player/"+encodeURIComponent(chessComUsername.trim())+"/stats");if(r.ok){const d=await r.json();for(const [mode,key] of [["bullet","chess_bullet"],["blitz","chess_blitz"],["rapid","chess_rapid"]]){const n=Number(d[key]?.last?.rating);if(!values[mode]&&n>0)values[mode]=Math.round(n)}}}catch{}
+  }
+  if(active&&Object.keys(values).length)setRatingsByMode(values);
+ })();return()=>{active=false}},[lichessUsername,chessComUsername]);
+ useEffect(()=>{const v=ratingsByMode[selected.mode];if(v){setRating(String(v));setRatingSource(lichessUsername?"Lichess":"Chess.com")}},[selected.mode,ratingsByMode,lichessUsername]);
  const refresh=useCallback(async()=>{
   if(!uid)return;
   const [p,i,s]=await Promise.all([
@@ -59,7 +70,7 @@ const OnlinePlay=({user,onBack})=>{
   {(error||notice)&&<div className={"mw-online-feedback "+(error?"is-error":"")}>{error||notice}<button onClick={()=>{setError("");setNotice("")}}><X size={14}/></button></div>}
   <section className="mw-online-quick-card">
    <div className="mw-online-card-top"><div><small>QUICK PAIRING</small><h2>Find an opponent</h2><p>We’ll look for someone playing the same time control with a similar rating.</p></div><span className="mw-online-live-pill"><i/> LIVE QUEUE</span></div>
-   <div className="mw-online-settings-grid"><div className="mw-online-setting"><label>TIME CONTROL</label><div className="mw-online-control-grid">{CONTROLS.map(c=><button key={c.id} className={control===c.id?"selected":""} onClick={()=>{setControl(c.id);setQueue("idle")}} disabled={queue==="waiting"}><b>{c.label}</b><small>{c.group}</small></button>)}</div></div><div className="mw-online-setting mw-online-rating-setting"><label htmlFor="mw-online-rating">YOUR MATCHMAKING RATING</label><input id="mw-online-rating" type="number" min="100" max="4000" step="25" value={rating} onChange={e=>setRating(e.target.value)} disabled={queue==="waiting"}/><small>Use your approximate chess rating. Pairing starts within ±200 points.</small></div></div>
+   <div className="mw-online-settings-grid"><div className="mw-online-setting"><label>TIME CONTROL</label><div className="mw-online-control-grid">{CONTROLS.map(c=><button key={c.id} className={control===c.id?"selected":""} onClick={()=>{setControl(c.id);setQueue("idle")}} disabled={queue==="waiting"}><b>{c.label}</b><small>{c.group}</small></button>)}</div></div><div className="mw-online-setting mw-online-rating-setting"><label htmlFor="mw-online-rating">YOUR MATCHMAKING RATING</label><input id="mw-online-rating" type="number" min="100" max="4000" step="25" value={rating} onChange={e=>setRating(e.target.value)} disabled={queue==="waiting"}/><small>{ratingsByMode[selected.mode]?"Linked account rating loaded when available.":"Use your approximate chess rating if no linked rating is available."} Pairing starts within ±200 points.</small></div></div>
    {queue==="waiting"?<div className="mw-online-queue-status"><span className="mw-online-spinner"><Loader2 size={18}/></span><div><b>Looking for an opponent…</b><small>{selected.group} · {selected.id} · rating {rating}</small></div><button onClick={cancelQueue} disabled={busy}>Cancel search</button></div>:<button className="mw-online-find-button" onClick={quickMatch} disabled={busy||!rating||Number(rating)<100||Number(rating)>4000}><Zap size={18}/>{busy?"Starting search…":"Find a match"}<ArrowRight size={17}/></button>}
    <div className="mw-online-queue-foot"><Clock size={14}/> Matchmaking may take longer when fewer players are online.</div>
   </section>
