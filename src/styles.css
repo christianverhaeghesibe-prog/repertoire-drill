@@ -2373,3 +2373,16 @@ body:has(.app-shell.opening-drill-mode){background:#10131b!important;overflow-x:
 .app-shell.opening-drill-mode .mw-opening-drill-page{min-height:100vh;padding:clamp(18px,3vw,44px);background:radial-gradient(ellipse at 50% 0%,#252238 0%,#171923 42%,#10131b 100%)!important}
 .app-shell.opening-drill-mode .mw-opening-drill-layout{max-width:1320px;margin:0 auto}
 @media(max-width:720px){.app-shell.opening-drill-mode .mw-opening-drill-page{padding:14px}.app-shell.opening-drill-mode .mw-opening-drill-top{grid-template-columns:1fr auto;gap:10px}.app-shell.opening-drill-mode .mw-opening-drill-top>div{grid-column:1/-1;grid-row:1;align-items:flex-start}.app-shell.opening-drill-mode .mw-opening-drill-top>span{grid-column:2;grid-row:2}}
+
+
+/* Opening Exercises: reuse the opening-library visual language for repertoire-first discovery. */
+.opening-exercises-library{margin:18px 0 22px;padding:clamp(16px,2.2vw,24px);border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--card) 94%,transparent)}
+.opening-exercises-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:16px}
+.opening-exercises-heading>div>small{font:9px "DM Mono",monospace;letter-spacing:1.2px;color:var(--muted)}
+.opening-exercises-heading h2{margin:6px 0;font-size:clamp(21px,2.4vw,28px);letter-spacing:-.6px}
+.opening-exercises-heading p{margin:0;color:var(--muted);font-size:12px;line-height:1.6}
+.opening-exercises-library .opening-library-controls{margin-bottom:15px}
+.opening-exercises-library .opening-library-controls .searchbox{flex:1;min-width:190px}
+.opening-exercises-library .opening-catalog{margin:0}
+.opening-exercises-library .opening-card{cursor:pointer}
+@media(max-width:680px){.opening-exercises-heading{align-items:flex-start;flex-direction:column}.opening-exercises-library .opening-library-controls{align-items:stretch}.opening-exercises-library .opening-library-controls .searchbox{width:100%}}
