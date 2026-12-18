@@ -23,6 +23,7 @@ declare v_me uuid:=auth.uid(); v_other uuid; v_room uuid; v_code text; v_existin
 begin
  if v_me is null or not public.social_is_workspace_member() then raise exception 'Approved workspace access is required'; end if;
  if public.social_account_is_blocked(v_me) then raise exception 'Your account is restricted'; end if;
+ if exists(select 1 from public.social_moderation where user_id=v_me and site_muted and (muted_until is null or muted_until>now())) then raise exception 'Your social access is muted'; end if;
  if p_mode not in ('bullet','blitz','rapid') or p_initial_ms not between 30000 and 3600000 or p_increment_ms not between 0 and 60000 or p_rating not between 100 and 4000 then raise exception 'Invalid matchmaking settings'; end if;
  if exists(select 1 from public.social_moderation where user_id=v_me and site_muted and (muted_until is null or muted_until>now())) then raise exception 'Your social access is muted'; end if;
  perform pg_advisory_xact_lock(hashtext('zerohero-matchmaking-'||p_mode||'-'||p_initial_ms||'-'||p_increment_ms));
@@ -40,6 +41,7 @@ begin
    and q.initial_ms=p_initial_ms and q.increment_ms=p_increment_ms
    and abs(q.rating-p_rating)<=200
    and not public.social_account_is_blocked(q.user_id)
+   and not exists(select 1 from public.social_moderation m where m.user_id=q.user_id and m.site_muted and (m.muted_until is null or m.muted_until>now()))
    and not exists(select 1 from public.social_user_controls c where c.blocked and ((c.user_id=v_me and c.target_user_id=q.user_id) or (c.user_id=q.user_id and c.target_user_id=v_me)))
  order by abs(q.rating-p_rating),q.created_at
  limit 1 for update skip locked;
@@ -81,6 +83,7 @@ begin
  if p_recipient_id=auth.uid() then raise exception 'You cannot challenge yourself'; end if;
  if p_mode not in ('bullet','blitz','rapid') or p_initial_ms not between 30000 and 3600000 or p_increment_ms not between 0 and 60000 then raise exception 'Invalid time control'; end if;
  if public.social_account_is_blocked(auth.uid()) or public.social_account_is_blocked(p_recipient_id) then raise exception 'This account cannot receive challenges'; end if;
+ if exists(select 1 from public.social_moderation where user_id=auth.uid() and site_muted and (muted_until is null or muted_until>now())) then raise exception 'Your social access is muted'; end if;
  if not exists(select 1 from public.social_profiles where user_id=p_recipient_id) then raise exception 'Player not found'; end if;
  if exists(select 1 from public.social_user_controls where blocked and ((user_id=auth.uid() and target_user_id=p_recipient_id) or (user_id=p_recipient_id and target_user_id=auth.uid()))) then raise exception 'This player is blocked'; end if;
  if exists(select 1 from public.social_challenge_invites where status='pending' and ((sender_id=auth.uid() and recipient_id=p_recipient_id) or (sender_id=p_recipient_id and recipient_id=auth.uid()))) then raise exception 'A challenge is already pending'; end if;
