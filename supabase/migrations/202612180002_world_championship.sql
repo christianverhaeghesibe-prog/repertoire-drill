@@ -14,14 +14,14 @@ create unique index if not exists world_championships_one_active_idx on public.w
 alter table public.world_championships enable row level security;
 drop policy if exists "Approved workspace members can view championships" on public.world_championships;
 create policy "Approved workspace members can view championships" on public.world_championships for select to authenticated
-using(exists(select 1 from public.workspace_access wa join auth.users u on lower(wa.email)=lower(u.email) where u.id=auth.uid()));
+using(exists(select 1 from public.workspace_access wa where lower(wa.email)=lower(auth.jwt()->>'email')));
 revoke all on public.world_championships from anon,authenticated;
 grant select on public.world_championships to authenticated;
 
 create or replace function public.create_world_championship(p_title text default 'Weekly Cup') returns uuid language plpgsql security definer set search_path=public as $$
 declare v_id uuid;
 begin
- if auth.uid() is null or not exists(select 1 from public.workspace_access wa join auth.users u on lower(wa.email)=lower(u.email) where u.id=auth.uid()) then raise exception 'Approved workspace access is required'; end if;
+ if auth.uid() is null or not exists(select 1 from public.workspace_access wa where lower(wa.email)=lower(auth.jwt()->>'email')) then raise exception 'Approved workspace access is required'; end if;
  if exists(select 1 from public.world_championships where status in ('registration','in_progress')) then raise exception 'A World Championship is already active'; end if;
  insert into public.world_championships(title,created_by) values(coalesce(nullif(trim(p_title),''),'Weekly Cup'),auth.uid()) returning id into v_id; return v_id;
 end $$;
@@ -29,7 +29,7 @@ end $$;
 create or replace function public.join_world_championship(p_tournament_id uuid,p_display_name text) returns jsonb language plpgsql security definer set search_path=public as $$
 declare v_event public.world_championships%rowtype; v_name text;
 begin
- if auth.uid() is null or not exists(select 1 from public.workspace_access wa join auth.users u on lower(wa.email)=lower(u.email) where u.id=auth.uid()) then raise exception 'Approved workspace access is required'; end if;
+ if auth.uid() is null or not exists(select 1 from public.workspace_access wa where lower(wa.email)=lower(auth.jwt()->>'email')) then raise exception 'Approved workspace access is required'; end if;
  select * into v_event from public.world_championships where id=p_tournament_id for update;
  if not found or v_event.status<>'registration' then raise exception 'Registration is closed'; end if;
  if exists(select 1 from jsonb_array_elements(v_event.entrants) e where e->>'user_id'=auth.uid()::text) then return to_jsonb(v_event); end if;
@@ -41,7 +41,7 @@ end $$;
 create or replace function public.leave_world_championship(p_tournament_id uuid) returns jsonb language plpgsql security definer set search_path=public as $$
 declare v_event public.world_championships%rowtype; v_entries jsonb;
 begin
- if auth.uid() is null or not exists(select 1 from public.workspace_access wa join auth.users u on lower(wa.email)=lower(u.email) where u.id=auth.uid()) then raise exception 'Approved workspace access is required'; end if;
+ if auth.uid() is null or not exists(select 1 from public.workspace_access wa where lower(wa.email)=lower(auth.jwt()->>'email')) then raise exception 'Approved workspace access is required'; end if;
  select * into v_event from public.world_championships where id=p_tournament_id for update;
  if not found or v_event.status<>'registration' then raise exception 'You can only leave before the tournament starts'; end if;
  select coalesce(jsonb_agg(e order by ordinality),'[]'::jsonb) into v_entries from jsonb_array_elements(v_event.entrants) with ordinality as x(e,ordinality) where e->>'user_id'<>auth.uid()::text;
@@ -51,7 +51,7 @@ end $$;
 create or replace function public.start_world_championship(p_tournament_id uuid,p_bracket jsonb) returns jsonb language plpgsql security definer set search_path=public as $$
 declare v_event public.world_championships%rowtype; v_count integer; v_ids integer; v_bad boolean;
 begin
- if auth.uid() is null or not exists(select 1 from public.workspace_access wa join auth.users u on lower(wa.email)=lower(u.email) where u.id=auth.uid()) then raise exception 'Approved workspace access is required'; end if;
+ if auth.uid() is null or not exists(select 1 from public.workspace_access wa where lower(wa.email)=lower(auth.jwt()->>'email')) then raise exception 'Approved workspace access is required'; end if;
  select * into v_event from public.world_championships where id=p_tournament_id for update;
  if not found or v_event.created_by<>auth.uid() then raise exception 'Only the organiser can start this championship'; end if;
  if v_event.status<>'registration' then raise exception 'This championship has already started'; end if;
@@ -67,7 +67,7 @@ end $$;
 create or replace function public.report_world_championship_result(p_tournament_id uuid,p_round integer,p_match integer,p_winner uuid,p_score text default '') returns jsonb language plpgsql security definer set search_path=public as $$
 declare v_event public.world_championships%rowtype; v_bracket jsonb; v_rounds jsonb; v_game jsonb; v_a text; v_b text; v_r integer; v_m integer; v_winner text; v_side text;
 begin
- if auth.uid() is null or not exists(select 1 from public.workspace_access wa join auth.users u on lower(wa.email)=lower(u.email) where u.id=auth.uid()) then raise exception 'Approved workspace access is required'; end if;
+ if auth.uid() is null or not exists(select 1 from public.workspace_access wa where lower(wa.email)=lower(auth.jwt()->>'email')) then raise exception 'Approved workspace access is required'; end if;
  select * into v_event from public.world_championships where id=p_tournament_id for update;
  if not found or v_event.created_by<>auth.uid() then raise exception 'Only the organiser can record results'; end if;
  if v_event.status<>'in_progress' or p_round<0 or p_round>3 or p_match<0 then raise exception 'Invalid tournament or match'; end if;
