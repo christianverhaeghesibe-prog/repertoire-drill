@@ -1,7 +1,7 @@
 import React,{useCallback,useEffect,useMemo,useRef,useState} from "react";
 import {Chess} from "chess.js";
 import {ArrowLeft,Flag,Mic,MicOff,PhoneOff,Volume2,VolumeX,Copy,RefreshCw} from "lucide-react";
-import supabase from "./lib/supabase.js";
+import {supabase} from "./lib/supabase.js";
 
 const glyph={w:{k:"♔",q:"♕",r:"♖",b:"♗",n:"♘",p:"♙"},b:{k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"}};
 const files="abcdefgh";
