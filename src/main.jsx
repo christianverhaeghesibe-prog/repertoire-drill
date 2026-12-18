@@ -1183,7 +1183,7 @@ return <div className={"app-shell anime-theme-"+visualTheme+" piece-style-"+piec
 </section>}
 
 {page==="profile"&&<><Heading eyebrow="YOUR MIRACLEWIZARD PLAYER CARD" title="Profile" description="Your chess identity, connected accounts, milestones and personal bests."/>
-<section className="card mw-profile-panel mw-player-card"><div className="mw-player-card-top"><div className="mw-player-avatar">{profileAvatar}</div><div><small>PLAYER PROFILE</small><h2>{profileDisplayName||"Chess player"}</h2><span>@{profileHandle||"your_username"}</span></div></div>
+<section className="card mw-profile-panel mw-player-card"><div className="mw-player-card-top"><div className="mw-player-avatar">{profileAvatar}</div><div><small>PLAYER PROFILE</small><h2>{profileDisplayName||"Chess player"}</h2><span>@{profileHandle||"your_username"}</span>{profileBio&&<p>{profileBio}</p>}{favouriteOpening&&<small>♟ Favourite opening: {favouriteOpening}</small>}<small>🎯 Goal: {trainingGoal}</small></div></div>
 <div className="mw-player-card-stats"><div><b>{games.length}</b><small>Games imported</small></div><div><b>{solved}</b><small>Puzzles solved</small></div><div><b>{repertoire.length}</b><small>Opening lines</small></div></div></section>
 <section className="card mw-profile-panel"><div className="anime-settings-heading"><span>♙</span><div><b>Player identity</b><small>Customise how other players see you.</small></div></div>
 <div className="mw-profile-avatar-picker"><span>Choose your avatar</span>{["♟","♞","♝","♜","♛","♚","⭐","🔥","🐉","🦊"].map(icon=><button type="button" key={icon} className={profileAvatar===icon?"selected":""} onClick={()=>setProfileAvatar(icon)}>{icon}</button>)}</div>
