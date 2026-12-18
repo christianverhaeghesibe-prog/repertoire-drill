@@ -244,7 +244,7 @@ function buildWorldBracket(entries){
  const seedSlots=[1,null,8,9,5,null,4,null,3,null,6,null,7,10,2,null];
  const slots=seedSlots.map(seed=>seed&&seed<=entries.length?entries[seed-1].user_id:null);
  const rounds=[Array.from({length:8},(_,i)=>({a:slots[i*2],b:slots[i*2+1],winner:null,score:""})),Array.from({length:4},()=>({a:null,b:null,winner:null,score:""})),Array.from({length:2},()=>({a:null,b:null,winner:null,score:""})),[{a:null,b:null,winner:null,score:""}]];
- for(let r=0;r<4;r++)rounds[r].forEach((m,i)=>{if(m.a&&!m.b)m.winner=m.a;else if(m.b&&!m.a)m.winner=m.b;if(m.winner&&r<3){const n=rounds[r+1][Math.floor(i/2)];if(i%2===0)n.a=m.winner;else n.b=m.winner;}});
+ for(let r=0;r<4;r++)rounds[r].forEach((m,i)=>{let emptyOpponent=false;if(r===0)emptyOpponent=true;else if(!m.a){const source=rounds[r-1][i*2];emptyOpponent=!!source&&!source.a&&!source.b;}else if(!m.b){const source=rounds[r-1][i*2+1];emptyOpponent=!!source&&!source.a&&!source.b;}if(emptyOpponent&&m.a&&!m.b)m.winner=m.a;else if(emptyOpponent&&m.b&&!m.a)m.winner=m.b;if(m.winner&&r<3){const n=rounds[r+1][Math.floor(i/2)];if(i%2===0)n.a=m.winner;else n.b=m.winner;}});
  return{playerIds:entries.map(e=>e.user_id),rounds};
 }
 function WorldChampionship({user}){

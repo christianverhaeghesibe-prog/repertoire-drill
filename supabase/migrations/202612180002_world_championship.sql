@@ -87,6 +87,13 @@ begin
   if v_game->>'winner' is not null then exit; end if;
   v_a:=v_game->>'a'; v_b:=v_game->>'b';
   if (v_a is null and v_b is null) or (v_a is not null and v_b is not null) then exit; end if;
+  if v_a is not null and v_b is null then
+   v_rounds:=v_bracket->'rounds'->(v_r-1)->(v_m*2+1);
+   if coalesce(v_rounds->>'a','')<>'' or coalesce(v_rounds->>'b','')<>'' then exit; end if;
+  elsif v_b is not null and v_a is null then
+   v_rounds:=v_bracket->'rounds'->(v_r-1)->(v_m*2);
+   if coalesce(v_rounds->>'a','')<>'' or coalesce(v_rounds->>'b','')<>'' then exit; end if;
+  end if;
   v_winner:=coalesce(v_a,v_b);
   v_bracket:=jsonb_set(v_bracket,array['rounds',v_r::text,v_m::text,'winner'],to_jsonb(v_winner),true);
   if v_r=3 then update public.world_championships set bracket=v_bracket,status='completed',updated_at=now() where id=p_tournament_id returning * into v_event; return to_jsonb(v_event); end if;
