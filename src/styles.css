@@ -3283,3 +3283,13 @@ body:has(.app-shell.opening-drill-mode){background:#10131b!important;overflow-x:
 .mw-online-play-footer{display:flex;align-items:center;gap:8px;margin-top:17px;color:#8393a4;font-size:10px}
 @media(max-width:760px){.mw-online-settings-grid{grid-template-columns:1fr}.mw-online-control-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.mw-online-invites-grid{grid-template-columns:1fr}.mw-online-quick-card,.mw-online-challenge-card,.mw-online-invite-card{padding:16px}.mw-online-play-title h1{font-size:25px}}
 @media(max-width:420px){.mw-online-control-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mw-online-live-pill{font-size:8px}.mw-online-queue-status{flex-wrap:wrap}.mw-online-queue-status button{width:100%}}
+
+
+/* Player ratings shown directly beneath names in My Games */
+.mw-my-games-card .mw-game-players>div{flex-wrap:wrap;row-gap:2px}
+.mw-my-games-card .mw-game-players>div .mw-player-rating{
+ display:block;flex-basis:calc(100% - 30px);margin:0 0 0 28px;
+ color:#aab8c7;font-size:9px;font-weight:650;line-height:1.2;letter-spacing:.15px;
+}
+.mw-my-games-card .mw-game-players em{margin-left:auto}
+@media(max-width:420px){.mw-my-games-card .mw-game-players>div .mw-player-rating{font-size:8px}}
