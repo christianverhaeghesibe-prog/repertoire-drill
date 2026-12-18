@@ -3342,3 +3342,15 @@ body:has(.app-shell.opening-drill-mode){background:#10131b!important;overflow-x:
 .plan-answer{display:block;width:100%;text-align:left;margin-top:8px;padding:11px 12px;border:1px solid var(--border,rgba(130,145,135,.25));border-radius:10px;background:transparent;color:inherit;cursor:pointer}
 .plan-answer.chosen{border-color:#86ad91;background:rgba(120,170,135,.14)}
 @media(max-width:760px){.zh-coach-stat-grid{grid-template-columns:1fr}.zh-coach-focus{align-items:stretch;flex-direction:column}.zh-coach-focus-actions{min-width:0}.zh-coach-skill-list,.zh-coach-routine{grid-template-columns:1fr}.zh-coach-event-list>div{grid-template-columns:26px 1fr auto}.zh-coach-event-list>div>small{grid-column:2}.zh-coach-event-list time{grid-column:3;grid-row:1}.middlegame-study{grid-template-columns:1fr}.zh-coach-hero-icon{flex-basis:60px;width:60px;height:60px;font-size:38px}}
+
+
+/* Local custom background image picker in Appearance settings. */
+.mw-custom-bg-upload{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;padding:14px;border:1px solid var(--border);border-radius:12px;background:#ffffff08}
+.mw-custom-bg-upload>div:first-child{display:flex;flex:1;min-width:180px;flex-direction:column;gap:4px}
+.mw-custom-bg-upload small{color:var(--muted);font-size:12px}
+.mw-bg-upload-button,.mw-bg-remove-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 13px;border:1px solid var(--border);border-radius:9px;background:var(--card);color:inherit;font-weight:650;font-size:12px;cursor:pointer}
+.mw-bg-upload-button input{display:none}
+.mw-bg-remove-button{background:transparent}
+.mw-custom-bg-preview{height:130px;margin-top:12px;border-radius:12px;background-position:center;background-size:cover;overflow:hidden;display:flex;align-items:flex-end;padding:12px}
+.mw-custom-bg-preview span{padding:5px 8px;border-radius:6px;background:#101820bb;color:white;font-size:10px;letter-spacing:1px;font-weight:800}
+.app-shell.custom-background-active .main-area{background-image:var(--custom-page-bg-image,none)!important;background-position:center top!important;background-size:cover!important;background-attachment:fixed!important}
