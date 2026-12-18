@@ -3145,3 +3145,5 @@ body:has(.app-shell.opening-drill-mode){background:#10131b!important;overflow-x:
 .mw-achievement-progress{height:6px;border-radius:20px;background:rgba(148,163,184,.17);overflow:hidden;margin-top:3px}
 .mw-achievement-progress i{height:100%;display:block;border-radius:20px;background:#8b7cf6}
 @media(max-width:720px){.mw-achievement-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mw-player-card-stats{gap:7px}.mw-player-card-stats>div{padding:10px}.mw-player-card-stats b{font-size:19px}}
+
+.mw-profile-rating-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0 16px}.mw-profile-rating-grid>div{padding:10px;border:1px solid var(--border,rgba(148,163,184,.2));border-radius:10px;display:flex;flex-direction:column;gap:4px;background:rgba(15,23,42,.24)}.mw-profile-rating-grid small{font-size:10px;color:var(--muted,#94a3b8);text-transform:capitalize}.mw-profile-rating-grid b{font-size:18px}@media(max-width:600px){.mw-profile-rating-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
