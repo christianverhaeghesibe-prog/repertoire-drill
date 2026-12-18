@@ -35,7 +35,7 @@ create table if not exists public.social_profiles(
 create unique index if not exists social_profiles_handle_lower_idx on public.social_profiles(lower(handle));
 alter table public.social_profiles enable row level security;
 drop policy if exists "Approved members can discover social profiles" on public.social_profiles;
-create policy "Approved members can discover social profiles" on public.social_profiles for select to authenticated using(public.social_is_workspace_member() and not public.social_account_is_blocked(user_id));
+create policy "Approved members can discover social profiles" on public.social_profiles for select to authenticated using(public.social_is_workspace_member() and (public.social_is_admin() or not public.social_account_is_blocked(user_id)));
 revoke all on public.social_profiles from anon,authenticated;
 grant select on public.social_profiles to authenticated;
 
@@ -181,6 +181,7 @@ declare v_id uuid;
 begin
  if auth.uid() is null or not public.social_is_workspace_member() then raise exception 'Approved workspace access is required'; end if;
  if public.social_account_is_blocked(auth.uid()) or public.social_account_is_blocked(p_target_user_id) then raise exception 'This account cannot receive social requests'; end if;
+ if exists(select 1 from public.social_moderation where user_id=auth.uid() and site_muted and (muted_until is null or muted_until>now())) then raise exception 'Your social access is muted by the site administrator'; end if;
  if auth.uid()=p_target_user_id then raise exception 'You cannot add yourself'; end if;
  if not exists(select 1 from public.social_profiles where user_id=p_target_user_id) then raise exception 'Player not found'; end if;
  if exists(select 1 from public.social_user_controls c where c.blocked and ((c.user_id=auth.uid() and c.target_user_id=p_target_user_id) or (c.user_id=p_target_user_id and c.target_user_id=auth.uid()))) then raise exception 'This player is blocked'; end if;
@@ -289,6 +290,7 @@ declare v_until timestamptz;
 begin
  if not public.social_is_admin() then raise exception 'Administrator access required'; end if;
  if p_target_user_id=auth.uid() then raise exception 'You cannot moderate your own account'; end if;
+ if exists(select 1 from auth.users u join public.social_admins a on lower(a.email)=lower(u.email) where u.id=p_target_user_id) then raise exception 'Administrator accounts cannot be moderated from this panel'; end if;
  if p_action not in ('site_mute','unmute','suspend','unsuspend','ban','unban') then raise exception 'Invalid moderation action'; end if;
  if p_duration_hours is not null and (p_duration_hours<1 or p_duration_hours>8760) then raise exception 'Duration must be between 1 hour and 1 year'; end if;
  v_until:=case when p_duration_hours is null then null else now()+make_interval(hours=>p_duration_hours) end;
@@ -326,6 +328,9 @@ revoke all on function public.social_submit_report(uuid,text) from public;
 revoke all on function public.social_admin_list_users() from public;
 revoke all on function public.social_admin_moderate_user(uuid,text,text,integer) from public;
 revoke all on function public.social_admin_update_report(uuid,text) from public;
+grant execute on function public.social_is_workspace_member() to authenticated;
+grant execute on function public.social_is_admin() to authenticated;
+grant execute on function public.social_account_is_blocked(uuid) to authenticated;
 grant execute on function public.social_account_status() to authenticated;
 grant execute on function public.social_register_profile(text,text) to authenticated;
 grant execute on function public.social_send_friend_request(uuid) to authenticated;
