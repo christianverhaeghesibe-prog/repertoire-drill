@@ -359,4 +359,5 @@ do $$ begin
  alter publication supabase_realtime add table public.social_messages;
  alter publication supabase_realtime add table public.social_challenge_invites;
  alter publication supabase_realtime add table public.social_user_controls;
+ alter publication supabase_realtime add table public.social_moderation;
 exception when duplicate_object then null; when undefined_object then null; end $$;
