@@ -281,7 +281,7 @@ begin
  insert into public.social_reports(reporter_id,target_user_id,reason) values(auth.uid(),p_target_user_id,v_reason) returning id into v_id; return v_id;
 end $$;
 
-create or replace function public.social_admin_list_users() returns jsonb language plpgsql security definer set search_path=public as $
+create or replace function public.social_admin_list_users() returns jsonb language plpgsql security definer set search_path=public as $$
 declare v_result jsonb;
 begin
  if not public.social_is_admin() then raise exception 'Administrator access required'; end if;
