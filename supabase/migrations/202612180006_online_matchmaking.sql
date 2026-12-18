@@ -27,8 +27,12 @@ begin
  if exists(select 1 from public.social_moderation where user_id=v_me and site_muted and (muted_until is null or muted_until>now())) then raise exception 'Your social access is muted'; end if;
  perform pg_advisory_xact_lock(hashtext('zerohero-matchmaking-'||p_mode||'-'||p_initial_ms||'-'||p_increment_ms));
  select * into v_existing from public.online_matchmaking_queue where user_id=v_me for update;
- if found and v_existing.status='matched' and v_existing.room_id is not null then
+ if found and v_existing.status='matched' and v_existing.room_id is not null
+    and exists(select 1 from public.challenge_rooms r where r.id=v_existing.room_id and r.status='playing') then
    return jsonb_build_object('status','matched','room_id',v_existing.room_id);
+ end if;
+ if found and v_existing.status='matched' then
+   delete from public.online_matchmaking_queue where user_id=v_me;
  end if;
  select q.user_id into v_other
  from public.online_matchmaking_queue q
@@ -38,7 +42,7 @@ begin
    and not public.social_account_is_blocked(q.user_id)
    and not exists(select 1 from public.social_user_controls c where c.blocked and ((c.user_id=v_me and c.target_user_id=q.user_id) or (c.user_id=q.user_id and c.target_user_id=v_me)))
  order by abs(q.rating-p_rating),q.created_at
- for update skip locked limit 1;
+ limit 1 for update skip locked;
  if v_other is not null then
    loop v_code:=upper(substr(encode(gen_random_bytes(6),'hex'),1,8)); exit when not exists(select 1 from public.challenge_rooms where code=v_code); end loop;
    insert into public.challenge_rooms(code,creator_id,white_player_id,black_player_id,mode,status,white_time_ms,black_time_ms,increment_ms,turn_started_at)
