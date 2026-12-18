@@ -892,7 +892,7 @@ return <div className={"app-shell anime-theme-"+visualTheme+" piece-style-"+piec
     <div className="opening-detail-metrics"><span><b>{openingVariations.length}</b> playable lines loaded</span><span><b>{repertoire.filter(x=>x.id.startsWith("library-"+selectedOpening.id)).length}</b> lines saved</span></div>
    </div>
    <div className="opening-line">
-    <div className="opening-line-heading"><div><b>Stockfish-certified opening lines</b><p>Every candidate is evaluated with Stockfish 19. Lines without a clear advantage for your repertoire side are excluded.</p></div><span className="opening-variation-count">{openingVariations.length}/200</span></div>
+    <div className="opening-line-heading"><div><b>Stockfish-evaluated opening lines</b><p>Every candidate is evaluated with Stockfish 19. Lines without a clear advantage for your repertoire side are excluded.</p></div><span className="opening-variation-count">{openingVariations.length}/200</span></div>
     {openingStatsBusy&&!openingVariations.length?<div className="opening-loading"><span className="opening-loading-pulse"/> Loading Lichess master branches…</div>:openingEngineBusy?<div className="opening-loading"><span className="opening-loading-pulse"/> Stockfish 19 evaluating {openingEngineProgress}/{openingVariations.length} lines…</div>:openingVariations.length?(["crushing","advantage"].map(group=><section className="opening-line-group" key={group}><div className="opening-line-group-head"><b>{group==="crushing"?"Crushing Lines":"Advantage Lines"}</b><span>{openingVariationGroups[group].length} lines</span></div><p>{group==="crushing"?"Decisive engine advantage for your repertoire side (at least +2.0).":"Clear engine advantage for your repertoire side (at least +0.5)."} Stockfish 19, depth 13.</p><div className="opening-variation-list">{openingVariationGroups[group].map(({v,i,evaluation})=>{
       const game=new Chess();let plyCount=0;try{game.loadPgn(v.moves);plyCount=game.history().length}catch{}
       const selected=activeOpeningVariation?.key===String(i)&&activeOpeningVariation?.openingId===selectedOpening.id;
@@ -900,7 +900,7 @@ return <div className={"app-shell anime-theme-"+visualTheme+" piece-style-"+piec
       return <button type="button" key={v.key||i} className={selected?"opening-variation selected":"opening-variation"} onClick={()=>setActiveOpeningVariation({...v,key:String(v.key??i),openingId:selectedOpening.id})}>
        <strong>{i+1}. {v.name}</strong><small>{plyCount} half-moves · Stockfish +{evaluation.score.toFixed(2)} · depth {evaluation.depth} · {isSaved?"Saved to repertoire":"Lichess master-game continuation"}</small><span>{v.moves}</span>
       </button>;
-    })}</div></section>)}: <div className="opening-library-empty compact"><b>No favourable lines found</b><p>Stockfish found no clear advantage for your repertoire side in these candidates. Equal or inferior lines are excluded.</p></div>)}
+    })}</div></section>)): <div className="opening-library-empty compact"><b>No favourable lines found</b><p>Stockfish found no clear advantage for your repertoire side in these candidates. Equal or inferior lines are excluded.</p></div>)}
     <div className="opening-selected-line"><small>SELECTED LINE</small><p>{activeOpeningVariation?.openingId===selectedOpening.id?activeOpeningVariation.moves:selectedOpening.moves}</p></div>
    </div>
    <div className="opening-detail-actions">
