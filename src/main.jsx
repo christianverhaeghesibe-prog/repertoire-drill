@@ -900,7 +900,7 @@ return <div className={"app-shell anime-theme-"+visualTheme+" piece-style-"+piec
       return <button type="button" key={v.key||i} className={selected?"opening-variation selected":"opening-variation"} onClick={()=>setActiveOpeningVariation({...v,key:String(v.key??i),openingId:selectedOpening.id})}>
        <strong>{i+1}. {v.name}</strong><small>{plyCount} half-moves · Stockfish +{evaluation.score.toFixed(2)} · depth {evaluation.depth} · {isSaved?"Saved to repertoire":"Lichess master-game continuation"}</small><span>{v.moves}</span>
       </button>;
-    })}</div></section>)): <div className="opening-library-empty compact"><b>No favourable lines found</b><p>Stockfish found no clear advantage for your repertoire side in these candidates. Equal or inferior lines are excluded.</p></div>)}
+    })}</div></section>)): <div className="opening-library-empty compact"><b>No favourable lines found</b><p>Stockfish found no clear advantage for your repertoire side in these candidates. Equal or inferior lines are excluded.</p></div>}
     <div className="opening-selected-line"><small>SELECTED LINE</small><p>{activeOpeningVariation?.openingId===selectedOpening.id?activeOpeningVariation.moves:selectedOpening.moves}</p></div>
    </div>
    <div className="opening-detail-actions">
