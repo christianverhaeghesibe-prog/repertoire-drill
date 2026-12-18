@@ -391,7 +391,7 @@ useEffect(()=>{
   else setCloudSyncStatus("Synced to cloud");
  },900);
  return()=>clearTimeout(timer);
-},[cloudReady,authorized,authSession?.user?.id,repertoire,games,solved,puzzleRating,bestPuzzleRating,rushBest,profileAvatar,profileBio,favouriteOpening,trainingGoal,username,chessComUsername,chessComProfile,focusOpeningId,reviewSchedule,mistakeMemory,dailyTasks,gameReviewDays,visualTheme,pieceStyle,boardPreset,customLight,customDark,customFrame,customBackground,customBackgroundActive,calendarTasks]);
+},[cloudReady,authorized,authSession?.user?.id,repertoire,games,solved,puzzleRating,bestPuzzleRating,rushBest,profileAvatar,profileBio,favouriteOpening,trainingGoal,platformRatings,username,chessComUsername,chessComProfile,focusOpeningId,reviewSchedule,mistakeMemory,dailyTasks,gameReviewDays,visualTheme,pieceStyle,boardPreset,customLight,customDark,customFrame,customBackground,customBackgroundActive,calendarTasks]);
 
 useEffect(()=>storageSet("gm-lines-daily-tasks",JSON.stringify(dailyTasks)),[dailyTasks]);
 useEffect(()=>storageSet("mw-active-days",JSON.stringify(activeDays)),[activeDays]);
