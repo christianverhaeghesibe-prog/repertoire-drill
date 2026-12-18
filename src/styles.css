@@ -2424,3 +2424,91 @@ body:has(.app-shell.opening-drill-mode){background:#10131b!important;overflow-x:
  height:91%!important;
  filter:drop-shadow(0 2px 1.5px #0007)!important;
 }
+
+/* Shared Chess.com-inspired board presentation. Keeps the native interactive squares and move handling. */
+.app-shell .board-wrap{
+  position:relative;
+  isolation:isolate;
+  padding:8px;
+  border:1px solid color-mix(in srgb,var(--board-frame,#222a3a) 72%,#ffffff);
+  border-radius:14px;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--board-frame,#222a3a) 82%,#ffffff 18%),var(--board-frame,#222a3a) 58%,color-mix(in srgb,var(--board-frame,#222a3a) 76%,#000000));
+  box-shadow:0 16px 34px #05091440,0 3px 8px #05091455,inset 0 1px 0 #ffffff35;
+}
+.app-shell .board-wrap .board{
+  width:100%;
+  max-width:none;
+  border:1px solid #00000055!important;
+  border-radius:4px!important;
+  overflow:hidden;
+  box-shadow:inset 0 0 0 1px #ffffff30,0 1px 2px #00000035!important;
+}
+.app-shell .board-wrap .square{
+  position:relative;
+  overflow:hidden;
+  -webkit-tap-highlight-color:transparent;
+}
+.app-shell .board-wrap .square.light{
+  background-color:var(--board-light,#e0e1e6)!important;
+  background-image:linear-gradient(145deg,#ffffff24,transparent 72%)!important;
+}
+.app-shell .board-wrap .square.dark{
+  background-color:var(--board-dark,#3e475d)!important;
+  background-image:linear-gradient(145deg,#ffffff12,transparent 74%)!important;
+}
+.app-shell .board-wrap .square:focus-visible{
+  z-index:3;
+  outline:3px solid #f6c65b;
+  outline-offset:-4px;
+}
+.app-shell .board-wrap .square.selected{
+  background-color:#e7c451!important;
+  background-image:linear-gradient(145deg,#fff1a8b8,#c99a2d66)!important;
+  box-shadow:inset 0 0 0 3px #fff0a866;
+}
+.app-shell .board-wrap .square.target:after{
+  width:25%;
+  height:25%;
+  background:#17251f99;
+  box-shadow:0 0 0 1px #ffffff35;
+}
+.app-shell .board-wrap .square i,
+.app-shell .board-wrap .square em{
+  z-index:2;
+  color:#18251f;
+  font:700 clamp(7px,.9vw,10px) "DM Mono",monospace!important;
+  line-height:1;
+  text-shadow:0 1px 0 #ffffffaa,0 0 2px #ffffff88;
+  opacity:.92;
+  pointer-events:none;
+}
+.app-shell .board-wrap .square .chess-piece-svg{
+  display:block;
+  width:90%!important;
+  height:90%!important;
+  max-width:100%;
+  max-height:100%;
+  shape-rendering:geometricPrecision;
+  filter:drop-shadow(0 2px 1.5px #0008)!important;
+  transition:filter .14s ease,transform .14s ease;
+}
+.app-shell .board-wrap .square:hover:not(:disabled) .chess-piece-svg{
+  filter:drop-shadow(0 3px 2px #0009) brightness(1.035)!important;
+}
+.app-shell .board-wrap .board-arrows{
+  z-index:4;
+  inset:calc(8px + 1.7%) 1.7% 1.7% calc(8px + 1.7%);
+  width:calc(96.6% - 8px);
+  height:calc(96.6% - 8px);
+}
+@media(max-width:760px){
+  .app-shell .board-wrap{padding:5px;border-radius:10px}
+  .app-shell .board-wrap .board-arrows{
+    inset:calc(5px + 1.7%) 1.7% 1.7% calc(5px + 1.7%);
+    width:calc(96.6% - 5px);
+    height:calc(96.6% - 5px);
+  }
+  .app-shell .board-wrap .square i,
+  .app-shell .board-wrap .square em{font-size:8px!important}
+}
+
