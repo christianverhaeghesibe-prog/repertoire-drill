@@ -14,7 +14,7 @@ const CONTROLS=[
 ];
 const OnlinePlay=({user,onBack,lichessUsername,chessComUsername})=>{
  const uid=user?.id;
- const [control,setControl]=useState("5+0"),[rating,setRating]=useState("1200"),[ratingsByMode,setRatingsByMode]=useState({}),[ratingSource,setRatingSource]=useState("Manual estimate"),[queue,setQueue]=useState("idle"),[search,setSearch]=useState(""),[profiles,setProfiles]=useState([]),[incoming,setIncoming]=useState([]),[sent,setSent]=useState([]),[selectedRoomId,setSelectedRoomId]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
+ const [control,setControl]=useState("5+0"),[rating,setRating]=useState("1200"),[ratingsByMode,setRatingsByMode]=useState({}),[queue,setQueue]=useState("idle"),[search,setSearch]=useState(""),[profiles,setProfiles]=useState([]),[incoming,setIncoming]=useState([]),[sent,setSent]=useState([]),[selectedRoomId,setSelectedRoomId]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
  const selected=CONTROLS.find(x=>x.id===control)||CONTROLS[3];
  useEffect(()=>{let active=true;(async()=>{
   const values={};
@@ -26,7 +26,7 @@ const OnlinePlay=({user,onBack,lichessUsername,chessComUsername})=>{
   }
   if(active&&Object.keys(values).length)setRatingsByMode(values);
  })();return()=>{active=false}},[lichessUsername,chessComUsername]);
- useEffect(()=>{const v=ratingsByMode[selected.mode];if(v){setRating(String(v));setRatingSource(lichessUsername?"Lichess":"Chess.com")}},[selected.mode,ratingsByMode,lichessUsername]);
+ useEffect(()=>{const v=ratingsByMode[selected.mode];if(v){setRating(String(v))}},[selected.mode,ratingsByMode,lichessUsername]);
  const refresh=useCallback(async()=>{
   if(!uid)return;
   const [p,i,s]=await Promise.all([
