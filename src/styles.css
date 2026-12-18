@@ -2497,16 +2497,16 @@ body:has(.app-shell.opening-drill-mode){background:#10131b!important;overflow-x:
 }
 .app-shell .board-wrap .board-arrows{
   z-index:4;
-  inset:calc(8px + 1.7%) 1.7% 1.7% calc(8px + 1.7%);
-  width:calc(96.6% - 8px);
-  height:calc(96.6% - 8px);
+  inset:calc(8px + 1.7%);
+  width:auto;
+  height:auto;
 }
 @media(max-width:760px){
   .app-shell .board-wrap{padding:5px;border-radius:10px}
   .app-shell .board-wrap .board-arrows{
-    inset:calc(5px + 1.7%) 1.7% 1.7% calc(5px + 1.7%);
-    width:calc(96.6% - 5px);
-    height:calc(96.6% - 5px);
+    inset:calc(5px + 1.7%);
+    width:auto;
+    height:auto;
   }
   .app-shell .board-wrap .square i,
   .app-shell .board-wrap .square em{font-size:8px!important}
