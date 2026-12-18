@@ -2518,7 +2518,7 @@ body:has(.app-shell.opening-drill-mode){background:#10131b!important;overflow-x:
 .square.light{background-color:#f2f0e8;background-image:repeating-linear-gradient(13deg,#d9d4c61a 0 1px,transparent 1px 5px),repeating-linear-gradient(92deg,#ffffff22 0 1px,transparent 1px 7px),linear-gradient(135deg,#faf9f3,#e9e7df)}
 .square.dark{background-color:#2f684f;background-image:repeating-linear-gradient(17deg,#0d3d2c20 0 1px,transparent 1px 5px),repeating-linear-gradient(96deg,#b5d0bd0b 0 1px,transparent 1px 7px),linear-gradient(135deg,#39775a,#285e48)}
 .square.selected{background-image:linear-gradient(#e9d45d99,#e9d45d99),repeating-linear-gradient(13deg,#d9d4c61a 0 1px,transparent 1px 5px)}
-.square span.chess-piece-svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 1px #0003)}
+.square .chess-piece-svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 1px #0003)}
 .square .white-piece{color:#f4ead8;text-shadow:none!important}
 .square .black-piece{color:#242823;text-shadow:none!important}
 .square i,.square em{color:#315440}
