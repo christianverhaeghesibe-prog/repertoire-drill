@@ -2890,3 +2890,46 @@ body:has(.app-shell.opening-drill-mode){background:#10131b!important;overflow-x:
  .mw-repertoire-row .practice-btn{grid-column:2;justify-self:start}
  .mw-repertoire-delete{grid-column:3;grid-row:1}
 }
+
+
+/* Opening Exercises: simple colour-separated random practice entry. */
+.mw-random-opening-picker{
+ margin:18px 0;padding:26px;color:#eaf0f5;
+ background:linear-gradient(145deg,#172631,#111d27);
+ border:1px solid #344957;border-radius:16px;
+}
+.mw-random-opening-intro{margin-bottom:22px}
+.mw-random-opening-intro>span{color:#a9ca82;font:700 9px "DM Mono",monospace;letter-spacing:1.5px}
+.mw-random-opening-intro h2{margin:8px 0;color:#f2f6f8;font-size:23px;letter-spacing:-.5px}
+.mw-random-opening-intro p{margin:0;color:#aab9c5;font-size:12px;line-height:1.65}
+.mw-random-opening-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.mw-random-opening-card{
+ display:flex;flex-direction:column;align-items:flex-start;min-width:0;
+ padding:21px;background:linear-gradient(155deg,#243542,#1c2b36);
+ border:1px solid #405461;border-radius:13px;
+}
+.mw-random-opening-card.mw-random-white{border-top:3px solid #d5dce2}
+.mw-random-opening-card.mw-random-black{border-top:3px solid #8296a4}
+.mw-random-opening-piece{
+ display:grid;place-items:center;width:52px;height:52px;margin-bottom:15px;
+ color:#f4f5f6;background:#354653;border:1px solid #536775;border-radius:12px;
+ font:42px/1 "Segoe UI Symbol",serif;
+}
+.mw-random-opening-black .mw-random-opening-piece{color:#151c22;text-shadow:0 1px 2px #cbd4da}
+.mw-random-opening-copy small{color:#b6d98b;font:700 9px "DM Mono",monospace;letter-spacing:1.2px}
+.mw-random-opening-copy h2{margin:6px 0;color:#f1f5f7;font-size:20px}
+.mw-random-opening-copy p{min-height:40px;margin:0 0 12px;color:#adbdc8;font-size:12px;line-height:1.6}
+.mw-random-opening-copy>span{color:#d2dde4;font:10px "DM Mono",monospace}
+.mw-random-opening-start{
+ display:flex;align-items:center;justify-content:center;gap:9px;width:100%;
+ margin-top:20px;padding:12px 14px;color:#142018;background:#b9d995;
+ border:1px solid #c9e6a8;border-radius:9px;font-size:12px;font-weight:800;cursor:pointer;
+}
+.mw-random-opening-start:hover:not(:disabled){background:#c9e6a8;transform:translateY(-1px)}
+.mw-random-opening-start:disabled{color:#84939c;background:#2c3b46;border-color:#3c4d59;cursor:not-allowed}
+.mw-random-opening-footnote{margin:17px 0 0;color:#879ba8;font-size:10px;line-height:1.6}
+@media(max-width:680px){
+ .mw-random-opening-picker{padding:17px}
+ .mw-random-opening-grid{grid-template-columns:1fr}
+ .mw-random-opening-copy p{min-height:0}
+}
