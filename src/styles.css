@@ -2559,3 +2559,46 @@ body:has(.app-shell.opening-drill-mode){background:#10131b!important;overflow-x:
 @keyframes mw-celebration-pop{from{opacity:0;transform:scale(.88) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
 @keyframes mw-celebration-shimmer{from{background-position:0 50%}to{background-position:100% 50%}}
 @media(prefers-reduced-motion:reduce){.mw-piece-motion,.mw-line-celebration{animation:none!important}}
+
+/* Training planner */
+.mw-planner-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.9fr);gap:16px;align-items:start}
+.mw-planner-calendar,.mw-planner-editor{min-width:0}
+.mw-planner-calendar .mw-calendar-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mw-planner-calendar .mw-calendar-head h2{margin:0}
+.mw-calendar-legend{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0 16px}
+.mw-calendar-legend span{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.mw-calendar-legend i,.mw-planner-task>i,.mw-upcoming-task>i{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.mw-planner-grid{grid-template-columns:repeat(7,minmax(0,1fr))}
+.mw-planner-day{min-height:76px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:7px;padding:8px 3px;cursor:pointer}
+.mw-planner-day.outside{opacity:.38}
+.mw-planner-day.today{border-color:var(--accent)}
+.mw-planner-day.selected{outline:2px solid var(--accent);background:var(--surface)}
+.mw-planner-day>span{font-weight:700}
+.mw-planner-day>small{font-size:10px;color:var(--muted)}
+.mw-planner-dots{display:flex;gap:3px;min-height:8px}
+.mw-planner-dots em{width:7px;height:7px;border-radius:50%}
+.mw-planner-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.mw-planner-section-head h2,.mw-planner-section-head h3{margin:3px 0 0}
+.mw-planner-section-head>div>small{font-size:10px;letter-spacing:.1em;color:var(--muted);font-weight:800}
+.mw-planner-type-list{display:grid;gap:7px;margin-bottom:14px}
+.mw-planner-type-list button{display:flex;align-items:center;gap:9px;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);color:var(--text);text-align:left}
+.mw-planner-type-list button.selected{border-color:var(--accent);background:var(--surface)}
+.mw-planner-type-list i{width:10px;height:10px;border-radius:50%}
+.mw-planner-type-list span{flex:1}
+.mw-planner-field{display:grid;gap:6px;margin:12px 0;font-size:12px;font-weight:700}
+.mw-planner-field input{padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--text);font:inherit}
+.mw-planner-divider{height:1px;background:var(--line);margin:18px 0}
+.mw-planner-task{display:grid;grid-template-columns:10px minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.mw-planner-task>div{min-width:0;display:grid;gap:3px}
+.mw-planner-task>div b{overflow-wrap:anywhere}
+.mw-planner-task>div small{color:var(--muted);font-size:11px}
+.mw-planner-task.completed>div b{text-decoration:line-through;opacity:.6}
+.mw-planner-delete{border:0;background:transparent;color:var(--muted);padding:5px}
+.mw-planner-start{grid-column:2/-1;justify-self:start;border:0;background:transparent;color:var(--accent);font-weight:700;padding:3px 0;display:flex;align-items:center;gap:5px}
+.mw-upcoming-task{display:flex;align-items:center;gap:10px;width:100%;padding:12px 0;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--text);text-align:left}
+.mw-upcoming-task span{flex:1;display:grid;gap:3px}
+.mw-upcoming-task small{color:var(--muted)}
+.mw-planner-notifications{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.mw-planner-notifications p{max-width:620px;color:var(--muted);font-size:13px}
+@media(max-width:850px){.mw-planner-layout{grid-template-columns:1fr}}
+@media(max-width:560px){.mw-planner-day{min-height:57px;padding:6px 1px}.mw-planner-task{grid-template-columns:10px minmax(0,1fr) auto auto}.mw-planner-notifications{align-items:flex-start;flex-direction:column}}
