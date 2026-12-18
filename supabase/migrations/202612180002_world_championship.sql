@@ -1,7 +1,7 @@
 -- World Championship: private shared single-elimination bracket for approved workspace members.
 create table if not exists public.world_championships (
  id uuid primary key default gen_random_uuid(),
- title text not null default 'Weekly Cup',
+ title text not null default 'World Championship',
  created_by uuid not null references auth.users(id) on delete cascade,
  status text not null default 'registration' check(status in ('registration','in_progress','completed')),
  entrants jsonb not null default '[]'::jsonb check(jsonb_typeof(entrants)='array' and jsonb_array_length(entrants)<=10),
@@ -18,12 +18,12 @@ using(exists(select 1 from public.workspace_access wa where lower(wa.email)=lowe
 revoke all on public.world_championships from anon,authenticated;
 grant select on public.world_championships to authenticated;
 
-create or replace function public.create_world_championship(p_title text default 'Weekly Cup') returns uuid language plpgsql security definer set search_path=public as $$
+create or replace function public.create_world_championship(p_title text default 'World Championship') returns uuid language plpgsql security definer set search_path=public as $$
 declare v_id uuid;
 begin
  if auth.uid() is null or not exists(select 1 from public.workspace_access wa where lower(wa.email)=lower(auth.jwt()->>'email')) then raise exception 'Approved workspace access is required'; end if;
  if exists(select 1 from public.world_championships where status in ('registration','in_progress')) then raise exception 'A World Championship is already active'; end if;
- insert into public.world_championships(title,created_by) values(coalesce(nullif(trim(p_title),''),'Weekly Cup'),auth.uid()) returning id into v_id; return v_id;
+ insert into public.world_championships(title,created_by) values(coalesce(nullif(trim(p_title),''),'World Championship'),auth.uid()) returning id into v_id; return v_id;
 end $$;
 
 create or replace function public.join_world_championship(p_tournament_id uuid,p_display_name text) returns jsonb language plpgsql security definer set search_path=public as $$
