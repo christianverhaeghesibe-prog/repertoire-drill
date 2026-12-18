@@ -21,9 +21,6 @@ create table if not exists public.social_moderation(
  updated_at timestamptz not null default now()
 );
 alter table public.social_moderation enable row level security;
-drop policy if exists "Users and admins can read moderation status" on public.social_moderation;
-create policy "Users and admins can read moderation status" on public.social_moderation for select to authenticated
-using(public.social_is_admin() or (public.social_is_workspace_member() and auth.uid()=user_id));
 revoke all on public.social_moderation from anon,authenticated;
 grant select on public.social_moderation to authenticated;
 
@@ -36,9 +33,13 @@ language sql stable security definer set search_path=public as $$
  select auth.uid() is not null and exists(select 1 from public.social_admins a where lower(a.email)=lower(auth.jwt()->>'email'));
 $$;
 create or replace function public.social_account_is_blocked(p_user uuid) returns boolean
-language sql stable security definer set search_path=public as $$
+language sql stable security definer set search_path=public as $
  select exists(select 1 from public.social_moderation m where m.user_id=p_user and (m.banned or (m.suspended_until is not null and m.suspended_until>now())));
-$$;
+$;
+
+drop policy if exists "Users and admins can read moderation status" on public.social_moderation;
+create policy "Users and admins can read moderation status" on public.social_moderation for select to authenticated
+using(public.social_is_admin() or (public.social_is_workspace_member() and auth.uid()=user_id));
 
 create table if not exists public.social_profiles(
  user_id uuid primary key references auth.users(id) on delete cascade,
