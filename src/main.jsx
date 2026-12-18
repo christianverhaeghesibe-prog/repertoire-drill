@@ -326,7 +326,7 @@ function WorldChampionship({user}){
  </div>;
 }
 
-function ratingFromPgn(pgn,side){if(!pgn)return null;const key=side==="white"?"WhiteElo":"BlackElo";const match=String(pgn).match(new RegExp("\\["+key+"\\s+\\"([^\\"]+)\\"\\]","i"));const value=Number(match?.[1]);return Number.isFinite(value)&&value>0?value:null}
+function ratingFromPgn(pgn,side){if(!pgn)return null;const key=side==="white"?"WhiteElo":"BlackElo";const match=String(pgn).match(new RegExp(String.raw`\\[${key}\\s+"([^"]+)"\\]`,"i"));const value=Number(match?.[1]);return Number.isFinite(value)&&value>0?value:null}
 function normalizeGameRatings(games){return (Array.isArray(games)?games:[]).map(g=>({...g,whiteRating:Number(g.whiteRating)||ratingFromPgn(g.pgn,"white")||null,blackRating:Number(g.blackRating)||ratingFromPgn(g.pgn,"black")||null}))}
 function preferredEnglishVoice(){if(!("speechSynthesis" in window))return null;const voices=window.speechSynthesis.getVoices()||[];const english=voices.filter(v=>/^en(-|_)/i.test(v.lang||""));const preferred=english.find(v=>/natural|neural|google.*english|samantha|aria|jenny|ava|emma/i.test(v.name||""));return preferred||english.find(v=>/microsoft|google/i.test(v.name||""))||english[0]||null}
 function App(){
