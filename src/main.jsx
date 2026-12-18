@@ -68,17 +68,28 @@ function ChessPiece({type,className=""}){
  const pieceId=useId().replace(/:/g,"");
  const white=className.includes("white-piece");
  const names={k:"King",q:"Queen",r:"Rook",b:"Bishop",n:"Knight",p:"Pawn"};
- const fill=white?`url(#${pieceId}-ivory)`:`url(#${pieceId}-charcoal)`;
- const common={fill,stroke:white?"#29251f":"#111311",strokeWidth:"2.4",strokeLinejoin:"round",strokeLinecap:"round"};
- const shapes={
- p:<><path d="M50 12 C39 12 33 21 34 31 C35 40 42 45 50 45 C58 45 65 40 66 31 C67 21 61 12 50 12Z"/><path d="M43 44 L57 44 L59 54 C61 59 69 61 72 67 L77 79 L23 79 L28 67 C31 61 39 59 41 54Z"/><path d="M22 79 Q50 74 78 79 L82 88 Q50 94 18 88Z"/></>,
- n:<><path d="M25 83 Q32 70 28 58 C22 43 29 28 43 17 Q52 10 66 15 L79 25 L72 32 L82 43 L68 48 Q70 58 79 68 L84 83Z"/><path d="M37 33 Q47 23 57 29 Q62 33 58 41 Q51 47 41 43Z" fill="#e7d8bd" strokeWidth="1.8"/><circle cx="60" cy="27" r="2.8" fill="#151515" stroke="none"/><path d="M27 67 Q50 58 76 72 L83 85 L18 85Z"/></>,
- b:<><path d="M50 10 C40 20 34 29 38 39 C41 47 48 52 50 59 C52 52 59 47 62 39 C66 29 60 20 50 10Z"/><path d="M50 15 L46 31 L53 38" fill="none" stroke="#29251f" strokeWidth="2"/><path d="M40 57 L60 57 L64 68 Q73 72 77 82 L23 82 Q27 72 36 68Z"/><path d="M20 82 Q50 77 80 82 L83 90 Q50 95 17 90Z"/></>,
- r:<><path d="M23 14 L36 14 L36 25 L43 25 L43 14 L57 14 L57 25 L64 25 L64 14 L77 14 L75 38 L69 43 L69 68 L78 77 L82 88 L18 88 L22 77 L31 68 L31 43 L25 38Z"/><path d="M31 43 L69 43 M29 75 L71 75" fill="none" stroke="#29251f" strokeWidth="2"/></>,
- q:<><path d="M17 25 C22 25 25 31 25 36 L36 52 L43 34 L50 49 L57 34 L64 52 L75 36 C75 31 78 25 83 25 C90 25 91 35 85 39 L72 70 L28 70 L15 39 C9 35 10 25 17 25Z"/><circle cx="17" cy="20" r="6"/><circle cx="50" cy="15" r="6"/><circle cx="83" cy="20" r="6"/><path d="M27 70 L73 70 L78 82 L22 82Z"/><path d="M18 82 Q50 77 82 82 L85 91 Q50 96 15 91Z"/></>,
- k:<><path d="M46 8 L54 8 L54 20 L66 20 L66 28 L54 28 L54 38 C54 48 61 54 68 62 L75 78 L25 78 L32 62 C39 54 46 48 46 38 L46 28 L34 28 L34 20 L46 20Z"/><path d="M29 78 Q50 73 71 78 L80 88 Q50 95 20 88Z"/></>
+ const fill=white?`url(#${pieceId}-ivory)`:`url(#${pieceId}-ebony)`;
+ const edge=white?"#655744":"#080d17";
+ const detail=white?"#fff8e9":"#aaaeb9";
+ const base=<><path d="M37 67 C37 62 41 59 45 57 L55 57 C59 59 63 62 63 67 L68 79 L32 79Z"/><path d="M25 79 Q50 75 75 79 L81 87 Q50 94 19 87Z"/><path d="M19 88 Q50 94 81 88 L78 94 Q50 99 22 94Z"/></>;
+ const crowns={
+  p:<><path d="M50 12 C39 12 32 21 33 32 C34 43 41 48 50 48 C59 48 66 43 67 32 C68 21 61 12 50 12Z"/><path d="M43 47 L57 47 L60 57 L40 57Z"/>{base}</>,
+  n:<><path d="M26 78 C28 68 31 60 29 52 C26 42 30 30 39 21 C47 13 61 12 72 19 L83 30 L72 37 L82 48 L68 52 C68 60 75 67 79 78Z"/><path d="M38 31 C46 24 55 25 61 30 C57 35 50 39 41 39Z" fill={detail} stroke={edge} strokeWidth="1.7"/><circle cx="62" cy="27" r="3" fill={edge} stroke="none"/><path d="M31 55 Q47 48 67 56" fill="none" stroke={detail} strokeWidth="2.1"/><path d="M30 72 Q51 64 77 75 L80 82 L24 82Z"/>{base}</>,
+  b:<><path d="M50 9 C42 18 35 28 37 39 C39 48 47 53 50 59 C53 53 61 48 63 39 C65 28 58 18 50 9Z"/><path d="M50 15 L46 31 L53 38" fill="none" stroke={detail} strokeWidth="3" strokeLinecap="round"/><path d="M42 54 L58 54 L61 60 L39 60Z"/>{base}</>,
+  r:<><path d="M25 12 L39 12 L39 23 L45 23 L45 12 L55 12 L55 23 L61 23 L61 12 L75 12 L73 37 L67 43 L67 60 L33 60 L33 43 L27 37Z"/><path d="M31 38 L69 38 M35 47 L65 47" fill="none" stroke={detail} strokeWidth="2.2"/>{base}</>,
+  q:<><path d="M20 27 C15 23 10 29 14 35 L28 57 L35 45 L43 58 L50 40 L57 58 L65 45 L72 57 L86 35 C90 29 85 23 80 27 L73 34 L65 22 L57 34 L50 16 L43 34 L35 22 L27 34Z"/><circle cx="14" cy="25" r="5"/><circle cx="35" cy="18" r="5"/><circle cx="50" cy="11" r="5"/><circle cx="65" cy="18" r="5"/><circle cx="86" cy="25" r="5"/><path d="M28 58 L72 58 L68 68 L32 68Z"/>{base}</>,
+  k:<><path d="M46 7 L54 7 L54 20 L66 20 L66 28 L54 28 L54 39 C54 47 61 53 68 60 L72 67 L28 67 L32 60 C39 53 46 47 46 39 L46 28 L34 28 L34 20 L46 20Z"/><path d="M50 9 L50 34 M39 21 L61 21" fill="none" stroke={detail} strokeWidth="2.4" strokeLinecap="round"/>{base}</>
  };
- return <svg className={"chess-piece-svg "+className} viewBox="0 0 100 100" role="img" aria-label={(white?"White ":"Black ")+(names[type]||"chess piece")} focusable="false"><defs><linearGradient id={`${pieceId}-ivory`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff8e9"/><stop offset=".55" stopColor="#e9ddc7"/><stop offset="1" stopColor="#cbbda5"/></linearGradient><linearGradient id={`${pieceId}-charcoal`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#5a5650"/><stop offset=".5" stopColor="#292a29"/><stop offset="1" stopColor="#111312"/></linearGradient></defs><g {...common}>{shapes[type]||shapes.p}</g><path d="M25 87 Q50 91 75 87" fill="none" stroke={white?"#fff1d7":"#77716a"} strokeWidth="1" opacity=".55"/></svg>;
+ return <svg className={"chess-piece-svg "+className} viewBox="0 0 100 100" role="img" aria-label={(white?"White ":"Black ")+(names[type]||"chess piece")} focusable="false">
+  <defs>
+   <linearGradient id={`${pieceId}-ivory`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fffdf5"/><stop offset=".38" stopColor="#eee3cf"/><stop offset=".76" stopColor="#c9b99c"/><stop offset="1" stopColor="#a99576"/></linearGradient>
+   <linearGradient id={`${pieceId}-ebony`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#687083"/><stop offset=".34" stopColor="#343b4b"/><stop offset=".72" stopColor="#171d2b"/><stop offset="1" stopColor="#090d16"/></linearGradient>
+   <linearGradient id={`${pieceId}-edge`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={detail}/><stop offset="1" stopColor={edge}/></linearGradient>
+  </defs>
+  <g fill={fill} stroke={edge} strokeWidth="2.3" strokeLinejoin="round" strokeLinecap="round">{crowns[type]||crowns.p}</g>
+  <path d="M25 84 Q50 88 75 84" fill="none" stroke={detail} strokeWidth="1.5" opacity=".8"/>
+  <path d="M34 79 Q50 82 66 79" fill="none" stroke={edge} strokeWidth="1.2" opacity=".65"/>
+ </svg>;
 }
 function playBoardSound(kind="move"){
  try{
