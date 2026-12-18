@@ -206,13 +206,12 @@ async function runStockfish19Review(reviewData,onProgress,maxPositions=121,analy
   const timer=setTimeout(()=>finish(reject,new Error("Stockfish did not initialise in time. Please retry.")),timeout);
   worker.addEventListener("message",onMessage);worker.addEventListener("error",onError);
  });
+ const sendAndWait=async(command,predicate,timeout)=>{const response=waitForLine(predicate,timeout);worker.postMessage(command);return await response};
  try{
-  worker.postMessage("uci");
-  await waitForLine(line=>line==="uciok",60000);
+  await sendAndWait("uci",line=>line==="uciok",60000);
   worker.postMessage("setoption name Hash value 48");
   worker.postMessage("ucinewgame");
-  worker.postMessage("isready");
-  await waitForLine(line=>line==="readyok",30000);
+  await sendAndWait("isready",line=>line==="readyok",30000);
   const positions=reviewData.positions.slice(0,maxPositions),evaluations=[];
   for(let i=0;i<positions.length;i++){
    worker.postMessage("position fen "+positions[i]);
@@ -540,10 +539,11 @@ async function openLibraryOpening(item){
     const timer=setTimeout(()=>done(reject,Error("Stockfish initialisation timed out.")),timeout);
     worker.addEventListener("message",onMessage);worker.addEventListener("error",onError);
    });
+   const sendAndWait=async(command,predicate,timeout=60000)=>{const response=waitFor(predicate,timeout);worker.postMessage(command);return await response};
    try{
-    worker.postMessage("uci");await waitFor(line=>line==="uciok");
+    await sendAndWait("uci",line=>line==="uciok");
     worker.postMessage("setoption name Threads value 1");worker.postMessage("setoption name Hash value 64");
-    worker.postMessage("isready");await waitFor(line=>line==="readyok");
+    await sendAndWait("isready",line=>line==="readyok",30000);
     for(let index=0;index<choices.length;index++){
      const game=new Chess();game.loadPgn(choices[index].moves);const fen=game.fen();
      const evaluation=await new Promise((resolve,reject)=>{
