@@ -3354,3 +3354,90 @@ body:has(.app-shell.opening-drill-mode){background:#10131b!important;overflow-x:
 .mw-custom-bg-preview{height:130px;margin-top:12px;border-radius:12px;background-position:center;background-size:cover;overflow:hidden;display:flex;align-items:flex-end;padding:12px}
 .mw-custom-bg-preview span{padding:5px 8px;border-radius:6px;background:#101820bb;color:white;font-size:10px;letter-spacing:1px;font-weight:800}
 .app-shell.custom-background-active .main-area{background-image:var(--custom-page-bg-image,none)!important;background-position:center top!important;background-size:cover!important;background-attachment:fixed!important}
+
+
+/* Clear, neutral UI on every page outside the Workplace overview.
+   Keep the custom page image visible and leave the chessboard styling untouched. */
+.app-shell.non-home-page{
+  --anime-accent:#91b879;
+  --anime-accent-soft:#26372c;
+  --anime-ink:#edf1f4;
+}
+.app-shell.non-home-page:not(.custom-background-active){background:#111820!important;color:#edf1f4}
+.app-shell.non-home-page .main-area{background-color:#111820}
+.app-shell.non-home-page:not(.custom-background-active) .main-area{background:#111820!important}
+.app-shell.non-home-page .page-content:before{display:none!important;content:none!important;animation:none!important}
+.app-shell.non-home-page .page-content{background:transparent!important}
+.app-shell.non-home-page .page-heading h1,
+.app-shell.non-home-page .page-heading h1 em{color:#f0f3f5;text-shadow:none}
+.app-shell.non-home-page .page-heading>div>small,
+.app-shell.non-home-page .eyebrow{color:#a7b2bc}
+.app-shell.non-home-page .page-heading p,
+.app-shell.non-home-page .muted,
+.app-shell.non-home-page .micro{color:#b4bec7}
+.app-shell.non-home-page .card,
+.app-shell.non-home-page .stat,
+.app-shell.non-home-page .puzzle-section-card,
+.app-shell.non-home-page .opening-card,
+.app-shell.non-home-page .opening-line,
+.app-shell.non-home-page .side-preview,
+.app-shell.non-home-page .review-meta{
+  background:rgba(25,33,42,.94)!important;
+  border-color:rgba(190,202,212,.18)!important;
+  color:#edf1f4;
+  box-shadow:0 10px 28px rgba(0,0,0,.2);
+}
+.app-shell.non-home-page .card-title h3,
+.app-shell.non-home-page .card h3,
+.app-shell.non-home-page .stat strong,
+.app-shell.non-home-page .opening-card-copy>b{color:#f0f3f5}
+.app-shell.non-home-page .primary,
+.app-shell.non-home-page .hero .btn-light{
+  background:#8eae76!important;
+  border:1px solid #a6c58e!important;
+  color:#172018!important;
+  box-shadow:none!important;
+}
+.app-shell.non-home-page .primary:hover,
+.app-shell.non-home-page .hero .btn-light:hover{background:#a0bf89!important}
+.app-shell.non-home-page .sidebar nav button.nav-active{
+  background:#2b3a31!important;
+  border-color:#526b55!important;
+  color:#f1f5ef!important;
+  box-shadow:inset 3px 0 #91b879!important;
+  text-shadow:none!important;
+}
+.app-shell.non-home-page .sidebar nav button.nav-active svg,
+.app-shell.non-home-page .sidebar nav button.nav-active .nav-tag{
+  color:#b8d5a4!important;
+  filter:none!important;
+  box-shadow:none!important;
+  background:transparent!important;
+}
+.app-shell.non-home-page .anime-theme-option.selected,
+.app-shell.non-home-page .piece-style-option.selected,
+.app-shell.non-home-page .plan-choice:hover,
+.app-shell.non-home-page .plan-choice.selected,
+.app-shell.non-home-page .plan-answer:hover,
+.app-shell.non-home-page .plan-answer.chosen,
+.app-shell.non-home-page .puzzle-theme:hover,
+.app-shell.non-home-page .puzzle-theme.active{
+  border-color:#91b879!important;
+  box-shadow:inset 0 0 0 1px rgba(145,184,121,.18)!important;
+}
+.app-shell.non-home-page .plan-choice:hover,
+.app-shell.non-home-page .plan-choice.selected,
+.app-shell.non-home-page .plan-answer:hover,
+.app-shell.non-home-page .plan-answer.chosen,
+.app-shell.non-home-page .puzzle-theme:hover,
+.app-shell.non-home-page .puzzle-theme.active{
+  background:rgba(115,151,95,.16)!important;
+  color:#eef4e9!important;
+}
+.app-shell.non-home-page .plan-feedback{background:rgba(180,145,82,.14);color:#e6cf9e}
+.app-shell.non-home-page .twitch-kicker{color:#a8b7c5}
+.app-shell.non-home-page .twitch-live-mark{box-shadow:0 0 0 4px rgba(145,184,121,.12)}
+.app-shell.non-home-page .page-content .card input:focus,
+.app-shell.non-home-page .page-content .card textarea:focus,
+.app-shell.non-home-page .page-content .card select:focus{border-color:#91b879;box-shadow:0 0 0 3px rgba(145,184,121,.18)}
+/* The board, its squares, pieces and move highlights intentionally keep their existing appearance. */
