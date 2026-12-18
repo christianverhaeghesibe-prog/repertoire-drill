@@ -241,11 +241,32 @@ async function runStockfish19Review(reviewData,onProgress,maxPositions=121,analy
 }
 
 function buildWorldBracket(entries){
- const seedSlots=[1,null,8,9,5,null,4,null,3,null,6,null,7,10,2,null];
- const slots=seedSlots.map(seed=>seed&&seed<=entries.length?entries[seed-1].user_id:null);
- const rounds=[Array.from({length:8},(_,i)=>({a:slots[i*2],b:slots[i*2+1],winner:null,score:""})),Array.from({length:4},()=>({a:null,b:null,winner:null,score:""})),Array.from({length:2},()=>({a:null,b:null,winner:null,score:""})),[{a:null,b:null,winner:null,score:""}]];
- for(let r=0;r<4;r++)rounds[r].forEach((m,i)=>{let emptyOpponent=false;if(r===0)emptyOpponent=true;else if(!m.a){const source=rounds[r-1][i*2];emptyOpponent=!!source&&!source.a&&!source.b;}else if(!m.b){const source=rounds[r-1][i*2+1];emptyOpponent=!!source&&!source.a&&!source.b;}if(emptyOpponent&&m.a&&!m.b)m.winner=m.a;else if(emptyOpponent&&m.b&&!m.a)m.winner=m.b;if(m.winner&&r<3){const n=rounds[r+1][Math.floor(i/2)];if(i%2===0)n.a=m.winner;else n.b=m.winner;}});
- return{playerIds:entries.map(e=>e.user_id),rounds};
+ const shuffled=[...entries];
+ for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}
+ const emptyMatch=()=>({a:null,b:null,winner:null,score:""});
+ const rounds=[[],Array.from({length:4},emptyMatch),Array.from({length:2},emptyMatch),[emptyMatch()]];
+ const ids=shuffled.map(e=>e.user_id);
+ if(ids.length>=5){
+  rounds[1].forEach((m,i)=>{m.a=ids[i*2]||null;m.b=ids[i*2+1]||null;});
+ }else if(ids.length>=3){
+  rounds[2].forEach((m,i)=>{m.a=ids[i*2]||null;m.b=ids[i*2+1]||null;});
+ }else{
+  rounds[3][0].a=ids[0]||null;rounds[3][0].b=ids[1]||null;
+ }
+ const branchEmpty=(roundIndex,matchIndex)=>{
+  const match=rounds[roundIndex]?.[matchIndex];
+  if(!match)return true;
+  if(match.a||match.b||match.winner)return false;
+  if(roundIndex===1)return true;
+  return branchEmpty(roundIndex-1,matchIndex*2)&&branchEmpty(roundIndex-1,matchIndex*2+1);
+ };
+ for(let r=1;r<4;r++)rounds[r].forEach((m,i)=>{
+  if(m.winner)return;
+  if(m.a&&!m.b&&branchEmpty(r-1,i*2+1))m.winner=m.a;
+  else if(m.b&&!m.a&&branchEmpty(r-1,i*2))m.winner=m.b;
+  if(m.winner&&r<3){const next=rounds[r+1][Math.floor(i/2)];if(i%2===0)next.a=m.winner;else next.b=m.winner;}
+ });
+ return{playerIds:ids,rounds};
 }
 function WorldChampionship({user}){
  const [event,setEvent]=useState(null),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[displayName,setDisplayName]=useState(user?.user_metadata?.display_name||user?.user_metadata?.username||user?.email?.split("@")[0]||""),[score,setScore]=useState({}),[message,setMessage]=useState("");
@@ -260,20 +281,20 @@ function WorldChampionship({user}){
  const leave=()=>act("You've left this tournament.",()=>supabase.rpc("leave_world_championship",{p_tournament_id:event.id}));
  const start=()=>act("The bracket is live. Good luck!",()=>supabase.rpc("start_world_championship",{p_tournament_id:event.id,p_bracket:buildWorldBracket(entries)}));
  const report=(r,i,w)=>act("Match result saved and the bracket advanced.",()=>supabase.rpc("report_world_championship_result",{p_tournament_id:event.id,p_round:r,p_match:i,p_winner:w,p_score:score[r+"-"+i]||""}));
- const rounds=["Round of 16","Quarter-finals","Semi-finals","Final"];
+ const rounds=["Preliminary","Quarter-finals","Semi-finals","Final"];
  return <div className="mw-world-page">
-  <header className="mw-world-hero"><div className="mw-world-kicker"><Trophy size={14}/> MIRACLEWIZARD · COMPETITIVE PLAY</div><div className="mw-world-hero-row"><div><h1>World Championship</h1><p>Weekly single-elimination tournaments. Up to 10 players. One champion.</p></div><div className="mw-world-trophy"><Trophy size={42}/></div></div><div className="mw-world-facts"><span><b>10</b> player limit</span><span><b>1</b> elimination bracket</span><span><b>0</b> lower brackets</span></div></header>
+  <header className="mw-world-hero"><div className="mw-world-kicker"><Trophy size={14}/> MIRACLEWIZARD · COMPETITIVE PLAY</div><div className="mw-world-hero-row"><div><h1>World Championship</h1><p>Weekly single-elimination tournaments. Up to 8 players. One champion.</p></div><div className="mw-world-trophy"><Trophy size={42}/></div></div><div className="mw-world-facts"><span><b>8</b> player limit</span><span><b>1</b> elimination bracket</span><span><b>0</b> lower brackets</span></div></header>
   {message&&<div className="mw-world-message" role="status">{message}</div>}
   {loading?<section className="card mw-world-empty"><div className="mw-world-loader"/>Loading championship…</section>:
   !event?<section className="card mw-world-empty"><div className="mw-world-empty-icon"><Trophy size={27}/></div><h2>No championship is scheduled</h2><p>Create the next World Championship to open registration. Players in your private MiracleWizard workspace can then join.</p><button className="primary" disabled={busy} onClick={createEvent}><Plus size={16}/> Create World Championship</button></section>:
   <><section className="mw-world-eventbar"><div><small>{event.status==="registration"?"REGISTRATION OPEN":event.status==="in_progress"?"TOURNAMENT IN PROGRESS":"COMPLETED"}</small><h2>{event.title||"World Championship"}</h2><p>Created {new Date(event.created_at).toLocaleDateString()} · Organiser: {names[event.created_by]||"Tournament organiser"}</p></div><div className={"mw-world-status "+event.status}>{event.status.replace("_"," ")}</div></section>
-   <div className="mw-world-layout"><section className="card mw-world-players"><div className="mw-world-section-head"><div><small>THE LINE-UP</small><h2>Players</h2></div><strong>{entries.length}/10</strong></div><div className="mw-world-capacity"><span style={{width:(entries.length/10*100)+"%"}}/></div>{entries.length?entries.map((e,i)=><div className="mw-world-player" key={e.user_id}><span className="mw-world-seed">{i+1}</span><div><b>{e.display_name}</b><small>{e.user_id===event.created_by?"Organiser":"Seed "+(i+1)}</small></div>{e.user_id===userId&&<em>YOU</em>}</div>):<p className="micro">No players have signed up yet.</p>}
-    {event.status==="registration"&&<div className="mw-world-signup">{!myEntry&&entries.length<10&&<><label>Your tournament name<input value={displayName} maxLength={28} onChange={e=>setDisplayName(e.target.value)} placeholder="Chess username"/></label><button className="primary full" disabled={busy||!displayName.trim()} onClick={join}><Check size={15}/> Sign up to play</button></>}{myEntry&&<button className="chip full" disabled={busy} onClick={leave}>Leave tournament</button>}{entries.length>=10&&!myEntry&&<p className="micro">This tournament is full. Registration is closed to new players.</p>}</div>}
-    {isOrganizer&&event.status==="registration"&&<div className="mw-world-organizer"><small>ORGANISER CONTROLS</small><button className="primary full" disabled={busy||entries.length<2} onClick={start}>Start tournament <ArrowRight size={15}/></button><p>Start with 2–10 players. The bracket assigns byes where needed.</p></div>}
+   <div className="mw-world-layout"><section className="card mw-world-players"><div className="mw-world-section-head"><div><small>THE LINE-UP</small><h2>Players</h2></div><strong>{entries.length}/8</strong></div><div className="mw-world-capacity"><span style={{width:(entries.length/8*100)+"%"}}/></div>{entries.length?entries.map((e,i)=><div className="mw-world-player" key={e.user_id}><span className="mw-world-seed">{i+1}</span><div><b>{e.display_name}</b><small>{e.user_id===event.created_by?"Organiser":"Seed "+(i+1)}</small></div>{e.user_id===userId&&<em>YOU</em>}</div>):<p className="micro">No players have signed up yet.</p>}
+    {event.status==="registration"&&<div className="mw-world-signup">{!myEntry&&entries.length<8&&<><label>Your tournament name<input value={displayName} maxLength={28} onChange={e=>setDisplayName(e.target.value)} placeholder="Chess username"/></label><button className="primary full" disabled={busy||!displayName.trim()} onClick={join}><Check size={15}/> Sign up to play</button></>}{myEntry&&<button className="chip full" disabled={busy} onClick={leave}>Leave tournament</button>}{entries.length>=8&&!myEntry&&<p className="micro">This tournament is full. Registration is closed to new players.</p>}</div>}
+    {isOrganizer&&event.status==="registration"&&<div className="mw-world-organizer"><small>ORGANISER CONTROLS</small><button className="primary full" disabled={busy||entries.length<2} onClick={start}>Start tournament <ArrowRight size={15}/></button><p>Start with 2–8 players. The bracket assigns byes where needed.</p></div>}
    </section>
    <section className="card mw-world-bracket"><div className="mw-world-section-head"><div><small>ROAD TO THE TITLE</small><h2>Championship bracket</h2></div><span className="mw-world-format">SINGLE ELIMINATION</span></div>
     {!bracket?<div className="mw-world-bracket-empty"><Trophy size={25}/><b>The bracket hasn't started yet</b><p>Sign-ups are open. The organiser can start once at least two players have joined.</p></div>:
-     <div className="mw-world-rounds">{bracket.rounds.map((matches,r)=><div className="mw-world-round" key={r}><h3>{rounds[r]}</h3>{matches.map((m,i)=>{const a=m.a?names[m.a]||"Player":null,b=m.b?names[m.b]||"Player":null,canReport=isOrganizer&&event.status==="in_progress"&&m.a&&m.b&&!m.winner;return <article className={"mw-world-match "+(m.winner?"decided":"")} key={i}><div className={"mw-world-match-player "+(m.winner===m.a?"winner":"")+(m.a?"":" empty-slot")}><span>{a||"BYE"}</span>{m.winner===m.a&&<Check size={13}/>}</div><div className={"mw-world-match-player "+(m.winner===m.b?"winner":"")+(m.b?"":" empty-slot")}><span>{b||"BYE"}</span>{m.winner===m.b&&<Check size={13}/>}</div>{m.score&&<small className="mw-world-score">{m.score}</small>}{canReport&&<div className="mw-world-result-controls"><input aria-label="Match score" value={score[r+"-"+i]??""} onChange={e=>setScore(old=>({...old,[r+"-"+i]:e.target.value}))} placeholder="Score (optional)"/><div><button disabled={busy} onClick={()=>report(r,i,m.a)}>Winner: {a}</button><button disabled={busy} onClick={()=>report(r,i,m.b)}>Winner: {b}</button></div></div>}</article>})}</div>)}</div>}
+     <div className="mw-world-rounds">{bracket.rounds.map((matches,r)=>matches.length>0&&<div className="mw-world-round" key={r}><h3>{rounds[r]}</h3>{matches.map((m,i)=>{const a=m.a?names[m.a]||"Player":null,b=m.b?names[m.b]||"Player":null,canReport=isOrganizer&&event.status==="in_progress"&&m.a&&m.b&&!m.winner;return <article className={"mw-world-match "+(m.winner?"decided":"")} key={i}><div className={"mw-world-match-player "+(m.winner===m.a?"winner":"")+(m.a?"":" empty-slot")}><span>{a||"BYE"}</span>{m.winner===m.a&&<Check size={13}/>}</div><div className={"mw-world-match-player "+(m.winner===m.b?"winner":"")+(m.b?"":" empty-slot")}><span>{b||"BYE"}</span>{m.winner===m.b&&<Check size={13}/>}</div>{m.score&&<small className="mw-world-score">{m.score}</small>}{canReport&&<div className="mw-world-result-controls"><input aria-label="Match score" value={score[r+"-"+i]??""} onChange={e=>setScore(old=>({...old,[r+"-"+i]:e.target.value}))} placeholder="Score (optional)"/><div><button disabled={busy} onClick={()=>report(r,i,m.a)}>Winner: {a}</button><button disabled={busy} onClick={()=>report(r,i,m.b)}>Winner: {b}</button></div></div>}</article>})}</div>)}</div>}
     {event.status==="completed"&&bracket?.rounds?.[3]?.[0]?.winner&&<div className="mw-world-champion"><Trophy size={24}/><div><small>WORLD CHAMPION</small><b>{names[bracket.rounds[3][0].winner]||"Champion"}</b></div></div>}
    </section></div>
    {isOrganizer&&event.status==="in_progress"&&<p className="mw-world-organizer-note"><ShieldCheck size={14}/> Organiser controls are available on each undecided match. Save the winner to advance them automatically.</p>}
