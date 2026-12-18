@@ -289,7 +289,7 @@ begin
  from public.workspace_access wa join auth.users u on lower(u.email)=lower(wa.email)
  left join public.social_profiles p on p.user_id=u.id left join public.social_moderation m on m.user_id=u.id;
  return v_result;
-end $;
+end $$;
 
 create or replace function public.social_admin_moderate_user(p_target_user_id uuid,p_action text,p_reason text default '',p_duration_hours integer default null) returns void language plpgsql security definer set search_path=public as $$
 declare v_until timestamptz;
