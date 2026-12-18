@@ -2991,3 +2991,49 @@ body:has(.app-shell.opening-drill-mode){background:#10131b!important;overflow-x:
 @media(max-width:1050px){.mw-games-table-head,.mw-game-list-row{grid-template-columns:100px minmax(165px,1.6fr) 100px 54px 82px 58px 96px;gap:8px;padding-left:12px;padding-right:12px}}
 @media(max-width:780px){.mw-games-table-head{display:none}.mw-game-list-row{grid-template-columns:1fr auto;gap:10px;padding:13px}.mw-game-time{grid-column:1;grid-row:1}.mw-game-players{grid-column:1;grid-row:2}.mw-game-accuracy{grid-column:2;grid-row:1/3;justify-self:end;align-self:center;max-width:92px}.mw-game-moves,.mw-game-date,.mw-game-result{grid-row:3}.mw-game-moves{grid-column:1}.mw-game-date{grid-column:1;justify-self:center}.mw-game-result{grid-column:1;justify-self:end}.mw-game-analyse-btn{grid-column:2;grid-row:3;justify-self:end}.mw-game-list-row{grid-template-columns:repeat(4,minmax(0,1fr))}.mw-game-time{grid-column:1/3;grid-row:1}.mw-game-players{grid-column:1/4;grid-row:2}.mw-game-accuracy{grid-column:4;grid-row:1/3}.mw-game-moves{grid-column:1;grid-row:3}.mw-game-date{grid-column:2;grid-row:3;justify-self:start;align-self:center}.mw-game-result{grid-column:3;grid-row:3;justify-self:start;align-self:center}.mw-game-analyse-btn{grid-column:4;grid-row:3}}
 @media(max-width:420px){.mw-game-list-row{gap:7px;padding:11px 9px}.mw-game-players>div b{font-size:10px}.mw-game-analyse-btn{padding:7px 7px;font-size:9px}.mw-game-accuracy{gap:4px}.mw-game-accuracy>div b{font-size:9px}}
+
+
+/* World Championship */
+.mw-world-page{display:grid;gap:16px;color:#e8edf4}
+.mw-world-hero{padding:28px 30px;border:1px solid #39485b;border-radius:15px;background:radial-gradient(circle at 88% 18%,#465c45 0,transparent 28%),linear-gradient(120deg,#172332,#202d3a 58%,#253b35);color:#f4f6f8}
+.mw-world-kicker{display:flex;align-items:center;gap:8px;color:#b6dc91;font:9px "DM Mono",monospace;letter-spacing:1.2px}
+.mw-world-hero-row{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.mw-world-hero h1{margin:13px 0 7px;font-size:clamp(29px,4vw,43px);letter-spacing:-1.5px;color:#f5f7fa}
+.mw-world-hero p{margin:0;color:#c0ccd6;font-size:12px;line-height:1.6}
+.mw-world-trophy{width:76px;height:76px;border-radius:20px;display:grid;place-items:center;background:#b9d88b18;border:1px solid #b9d88b44;color:#c4e79a}
+.mw-world-facts{display:flex;gap:22px;flex-wrap:wrap;margin-top:22px;padding-top:16px;border-top:1px solid #ffffff1a;color:#aab8c5;font-size:10px}
+.mw-world-facts b{color:#eaf2e3;font-size:13px;margin-right:5px}
+.mw-world-message{padding:11px 14px;border:1px solid #40563e;border-radius:8px;background:#1d3028;color:#c8e9ae;font-size:11px}
+.mw-world-empty{display:flex;align-items:center;flex-direction:column;text-align:center;padding:36px 20px;background:#1b2734;border-color:#344252;color:#e7edf4}
+.mw-world-empty-icon{width:54px;height:54px;display:grid;place-items:center;border-radius:15px;background:#c1df9218;color:#c5e69d}
+.mw-world-empty h2{margin:14px 0 5px;color:#f1f5f8;font-size:18px}
+.mw-world-empty p{max-width:460px;color:#aab7c4;font-size:11px;line-height:1.6;margin:0 0 18px}
+.mw-world-loader{width:22px;height:22px;border:2px solid #536274;border-top-color:#b8dc8e;border-radius:50%;animation:mw-world-spin .8s linear infinite;margin-bottom:12px}
+@keyframes mw-world-spin{to{transform:rotate(360deg)}}
+.mw-world-eventbar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:17px 20px;border:1px solid #354454;border-radius:11px;background:#1b2734}
+.mw-world-eventbar small,.mw-world-section-head small,.mw-world-organizer>small,.mw-world-next small{font:8px "DM Mono",monospace;letter-spacing:1.1px;color:#a6c783}
+.mw-world-eventbar h2{margin:5px 0;color:#f2f5f8;font-size:19px}.mw-world-eventbar p{margin:0;color:#9eacba;font-size:10px}
+.mw-world-status{padding:7px 10px;border-radius:20px;text-transform:uppercase;font:8px "DM Mono",monospace;letter-spacing:.6px;background:#303e4d;color:#c0cbd5}
+.mw-world-status.registration{background:#30442d;color:#c9e6aa}.mw-world-status.in_progress{background:#3a3828;color:#f0d48d}.mw-world-status.completed{background:#30394a;color:#c9d6f2}
+.mw-world-layout{display:grid;grid-template-columns:minmax(230px,.72fr) minmax(0,1.8fr);gap:14px;align-items:start}
+.mw-world-players,.mw-world-bracket{background:#1b2734;border-color:#344252;color:#e5ebf1;min-width:0}
+.mw-world-section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.mw-world-section-head h2{margin:5px 0 0;color:#f1f5f8;font-size:17px}.mw-world-section-head>strong{font-size:15px;color:#d9e7ce}.mw-world-section-head>span{font:8px "DM Mono",monospace;letter-spacing:.6px;color:#a9b6c4}
+.mw-world-capacity{height:5px;border-radius:8px;background:#344252;overflow:hidden;margin-bottom:12px}.mw-world-capacity span{display:block;height:100%;background:#a7cd7e;border-radius:8px;transition:width .2s}
+.mw-world-player{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #ffffff10}
+.mw-world-seed{width:25px;height:25px;display:grid;place-items:center;border-radius:7px;background:#2c3948;color:#d4dfeb;font:10px "DM Mono",monospace}
+.mw-world-player>div{min-width:0;flex:1}.mw-world-player b{display:block;color:#e9eef4;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mw-world-player small{display:block;margin-top:3px;color:#92a1af;font-size:9px}.mw-world-player em{font:8px "DM Mono",monospace;color:#c4e79a;font-style:normal}
+.mw-world-signup{padding-top:14px}.mw-world-signup label{display:block;color:#aebbc8;font-size:10px}
+.mw-world-signup input,.mw-world-result-controls input{width:100%;margin-top:6px;padding:9px 10px;border:1px solid #455466;border-radius:7px;background:#121d29;color:#f0f4f7;font-size:10px}
+.mw-world-signup .primary{margin-top:10px}.mw-world-page .primary{background:#a9cf80;border-color:#a9cf80;color:#1c2a1c}.mw-world-page .primary:hover{background:#bce092}.mw-world-page .primary:disabled{opacity:.5}.mw-world-page .chip{background:#263545;border-color:#465668;color:#c9d4df}
+.mw-world-organizer{margin-top:16px;padding-top:14px;border-top:1px solid #ffffff15}.mw-world-organizer .primary{margin-top:10px}.mw-world-organizer p,.mw-world-organizer-note{color:#96a5b3;font-size:9px;line-height:1.6}
+.mw-world-bracket-empty{min-height:220px;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;color:#91a1af}.mw-world-bracket-empty svg{color:#b7d98e;margin-bottom:9px}.mw-world-bracket-empty b{font-size:12px;color:#e3eaf0}.mw-world-bracket-empty p{max-width:340px;font-size:10px;line-height:1.6}
+.mw-world-rounds{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:10px;overflow-x:auto;padding-bottom:5px}.mw-world-round{min-width:150px}.mw-world-round h3{margin:0 0 12px;color:#9fafbd;font:8px "DM Mono",monospace;letter-spacing:.8px;text-transform:uppercase}
+.mw-world-match{margin:0 0 12px;padding:7px;border:1px solid #3b4a5a;border-radius:8px;background:#202e3d;min-height:65px}
+.mw-world-match-player{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:5px 6px;border-radius:4px;color:#d6dfe7;font-size:9px;min-height:25px}.mw-world-match-player.winner{background:#30442f;color:#d4edb8;font-weight:800}.mw-world-match-player.empty-slot{color:#667687;font-style:italic}
+.mw-world-score{display:block;padding:4px 6px;color:#b7c4d0;font:8px "DM Mono",monospace}
+.mw-world-result-controls{border-top:1px solid #ffffff14;margin-top:5px;padding-top:6px}.mw-world-result-controls input{margin:0;padding:6px 7px;font-size:8px}.mw-world-result-controls>div{display:grid;gap:4px;margin-top:5px}.mw-world-result-controls button{padding:6px 5px;border:1px solid #51634b;border-radius:5px;background:#2b3e2d;color:#cde7b3;font-size:8px;text-align:left}.mw-world-result-controls button:hover{background:#3a5139}
+.mw-world-champion{display:flex;align-items:center;gap:12px;margin-top:12px;padding:14px;border:1px solid #6b774c;border-radius:9px;background:linear-gradient(100deg,#3a452c,#293a34);color:#d9efa9}.mw-world-champion small{display:block;color:#b9d48f;font:8px "DM Mono",monospace;letter-spacing:1px}.mw-world-champion b{display:block;margin-top:4px;color:#f1f6e8;font-size:15px}
+.mw-world-organizer-note{display:flex;align-items:center;gap:7px}.mw-world-next{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 18px;border:1px solid #394858;border-radius:9px;background:#1b2734}.mw-world-next b{display:block;margin-top:5px;color:#e7edf3;font-size:12px}
+@media(max-width:1050px){.mw-world-layout{grid-template-columns:1fr}.mw-world-rounds{grid-template-columns:repeat(4,minmax(165px,1fr))}}
+@media(max-width:620px){.mw-world-hero{padding:22px 18px}.mw-world-trophy{width:56px;height:56px}.mw-world-trophy svg{width:31px}.mw-world-facts{gap:12px}.mw-world-eventbar{align-items:flex-start;flex-direction:column}.mw-world-rounds{grid-template-columns:repeat(4,minmax(155px,1fr));margin-right:-5px}.mw-world-next{align-items:flex-start;flex-direction:column}}
