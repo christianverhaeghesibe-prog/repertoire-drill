@@ -10,6 +10,19 @@ create unique index if not exists social_admins_email_lower_idx on public.social
 alter table public.social_admins enable row level security;
 revoke all on public.social_admins from anon,authenticated;
 
+create table if not exists public.social_moderation(
+ user_id uuid primary key references auth.users(id) on delete cascade,
+ site_muted boolean not null default false,
+ muted_until timestamptz,
+ suspended_until timestamptz,
+ banned boolean not null default false,
+ reason text,
+ updated_by uuid references auth.users(id) on delete set null,
+ updated_at timestamptz not null default now()
+);
+alter table public.social_moderation enable row level security;
+revoke all on public.social_moderation from anon,authenticated;
+
 create or replace function public.social_is_workspace_member() returns boolean
 language sql stable security definer set search_path=public as $$
  select auth.uid() is not null and exists(select 1 from public.workspace_access wa where lower(wa.email)=lower(auth.jwt()->>'email'));
@@ -119,19 +132,6 @@ drop policy if exists "Challenge participants can read invites" on public.social
 create policy "Challenge participants can read invites" on public.social_challenge_invites for select to authenticated using(public.social_is_workspace_member() and auth.uid() in(sender_id,recipient_id));
 revoke all on public.social_challenge_invites from anon,authenticated;
 grant select on public.social_challenge_invites to authenticated;
-
-create table if not exists public.social_moderation(
- user_id uuid primary key references auth.users(id) on delete cascade,
- site_muted boolean not null default false,
- muted_until timestamptz,
- suspended_until timestamptz,
- banned boolean not null default false,
- reason text,
- updated_by uuid references auth.users(id) on delete set null,
- updated_at timestamptz not null default now()
-);
-alter table public.social_moderation enable row level security;
-revoke all on public.social_moderation from anon,authenticated;
 
 create table if not exists public.social_reports(
  id uuid primary key default gen_random_uuid(),
