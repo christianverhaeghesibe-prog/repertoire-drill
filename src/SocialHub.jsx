@@ -5,9 +5,9 @@ import{Users,UserPlus,MessageCircle,Swords,ShieldAlert,Search,Send,UserMinus,Ban
 
 const errText=(e)=>e?.message||"Something went wrong. Please try again.";
 const stamp=(v)=>v?new Date(v).toLocaleString(): "";
-const SocialHub=({user})=>{
+const SocialHub=({user,initialTab="discover"})=>{
  const uid=user?.id;
- const [tab,setTab]=useState("discover"),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[notice,setNotice]=useState(""),[error,setError]=useState("");
+ const [tab,setTab]=useState(initialTab),[selectedRoomId,setSelectedRoomId]=useState(null),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[notice,setNotice]=useState(""),[error,setError]=useState("");
  const [profile,setProfile]=useState(null),[profiles,setProfiles]=useState([]),[requests,setRequests]=useState([]),[friendships,setFriendships]=useState([]),[messages,setMessages]=useState([]),[challenges,setChallenges]=useState([]),[rooms,setRooms]=useState([]),[controls,setControls]=useState([]),[reports,setReports]=useState([]),[adminUsers,setAdminUsers]=useState([]),[isAdmin,setIsAdmin]=useState(false),[accountStatus,setAccountStatus]=useState({});
  const [handle,setHandle]=useState(""),[displayName,setDisplayName]=useState(""),[search,setSearch]=useState(""),[selectedFriend,setSelectedFriend]=useState(""),[draft,setDraft]=useState(""),[reportTarget,setReportTarget]=useState(null),[reportReason,setReportReason]=useState(""),[challengeMode,setChallengeMode]=useState("blitz");
  const run=async(fn,success)=>{setBusy(true);setError("");setNotice("");try{const result=await fn();if(success)setNotice(success);return result}catch(e){setError(errText(e));return null}finally{setBusy(false)}};
