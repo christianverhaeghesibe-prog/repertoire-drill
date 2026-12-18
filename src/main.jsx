@@ -68,27 +68,26 @@ function ChessPiece({type,className=""}){
  const pieceId=useId().replace(/:/g,"");
  const white=className.includes("white-piece");
  const names={k:"King",q:"Queen",r:"Rook",b:"Bishop",n:"Knight",p:"Pawn"};
+ const edge=white?"#4d4438":"#080b0b";
+ const shine=white?"#fffdf4":"#a8b0a9";
  const fill=white?`url(#${pieceId}-ivory)`:`url(#${pieceId}-ebony)`;
- const edge=white?"#655744":"#080d17";
- const detail=white?"#fff8e9":"#aaaeb9";
- const base=<><path d="M37 67 C37 62 41 59 45 57 L55 57 C59 59 63 62 63 67 L68 79 L32 79Z"/><path d="M25 79 Q50 75 75 79 L81 87 Q50 94 19 87Z"/><path d="M19 88 Q50 94 81 88 L78 94 Q50 99 22 94Z"/></>;
- const crowns={
-  p:<><path d="M50 12 C39 12 32 21 33 32 C34 43 41 48 50 48 C59 48 66 43 67 32 C68 21 61 12 50 12Z"/><path d="M43 47 L57 47 L60 57 L40 57Z"/>{base}</>,
-  n:<><path d="M26 78 C28 68 31 60 29 52 C26 42 30 30 39 21 C47 13 61 12 72 19 L83 30 L72 37 L82 48 L68 52 C68 60 75 67 79 78Z"/><path d="M38 31 C46 24 55 25 61 30 C57 35 50 39 41 39Z" fill={detail} stroke={edge} strokeWidth="1.7"/><circle cx="62" cy="27" r="3" fill={edge} stroke="none"/><path d="M31 55 Q47 48 67 56" fill="none" stroke={detail} strokeWidth="2.1"/><path d="M30 72 Q51 64 77 75 L80 82 L24 82Z"/>{base}</>,
-  b:<><path d="M50 9 C42 18 35 28 37 39 C39 48 47 53 50 59 C53 53 61 48 63 39 C65 28 58 18 50 9Z"/><path d="M50 15 L46 31 L53 38" fill="none" stroke={detail} strokeWidth="3" strokeLinecap="round"/><path d="M42 54 L58 54 L61 60 L39 60Z"/>{base}</>,
-  r:<><path d="M25 12 L39 12 L39 23 L45 23 L45 12 L55 12 L55 23 L61 23 L61 12 L75 12 L73 37 L67 43 L67 60 L33 60 L33 43 L27 37Z"/><path d="M31 38 L69 38 M35 47 L65 47" fill="none" stroke={detail} strokeWidth="2.2"/>{base}</>,
-  q:<><path d="M20 27 C15 23 10 29 14 35 L28 57 L35 45 L43 58 L50 40 L57 58 L65 45 L72 57 L86 35 C90 29 85 23 80 27 L73 34 L65 22 L57 34 L50 16 L43 34 L35 22 L27 34Z"/><circle cx="14" cy="25" r="5"/><circle cx="35" cy="18" r="5"/><circle cx="50" cy="11" r="5"/><circle cx="65" cy="18" r="5"/><circle cx="86" cy="25" r="5"/><path d="M28 58 L72 58 L68 68 L32 68Z"/>{base}</>,
-  k:<><path d="M46 7 L54 7 L54 20 L66 20 L66 28 L54 28 L54 39 C54 47 61 53 68 60 L72 67 L28 67 L32 60 C39 53 46 47 46 39 L46 28 L34 28 L34 20 L46 20Z"/><path d="M50 9 L50 34 M39 21 L61 21" fill="none" stroke={detail} strokeWidth="2.4" strokeLinecap="round"/>{base}</>
+ const base=<><path d="M34 70 Q50 65 66 70 L72 82 Q50 88 28 82Z"/><path d="M22 82 Q50 77 78 82 L82 91 Q50 98 18 91Z"/><path d="M23 91 Q50 96 77 91 L73 96 Q50 101 27 96Z"/></>;
+ const pieces={
+  p:<><path d="M50 8 C39 8 31 17 31 29 C31 41 39 48 50 48 C61 48 69 41 69 29 C69 17 61 8 50 8Z"/><path d="M42 46 L58 46 L61 57 L39 57Z"/><path d="M37 57 Q50 52 63 57 L68 69 Q50 75 32 69Z"/>{base}</>,
+  r:<><path d="M24 8 L40 8 L40 19 L45 19 L45 8 L55 8 L55 19 L60 19 L60 8 L76 8 L73 31 L67 38 L67 61 L33 61 L33 38 L27 31Z"/><path d="M29 32 L71 32 M34 43 L66 43 M35 54 L65 54" fill="none" stroke={shine} strokeWidth="2.1" opacity=".8"/><path d="M30 61 Q50 55 70 61 L73 70 Q50 76 27 70Z"/>{base}</>,
+  n:<><path d="M24 77 C27 68 31 61 31 52 C26 45 24 36 29 28 C33 19 43 12 53 12 C60 12 66 16 70 22 L81 31 L72 39 L82 49 L68 54 C66 61 72 68 78 77 L79 83 L21 83Z"/><path d="M37 31 C44 24 54 24 62 30 C57 36 48 39 39 39Z" fill={shine} stroke={edge} strokeWidth="1.5"/><circle cx="61" cy="27" r="2.8" fill={edge} stroke="none"/><path d="M31 51 Q46 43 66 52 M35 65 Q51 57 70 68" fill="none" stroke={shine} strokeWidth="2" opacity=".75"/>{base}</>,
+  b:<><path d="M50 7 C40 17 34 27 35 38 C36 48 44 54 50 60 C56 54 64 48 65 38 C66 27 60 17 50 7Z"/><path d="M50 14 L45 31 L53 38" fill="none" stroke={shine} strokeWidth="3" strokeLinecap="round"/><path d="M40 53 L60 53 L63 62 L37 62Z"/><path d="M36 62 Q50 57 64 62 L68 70 Q50 75 32 70Z"/>{base}</>,
+  q:<><path d="M20 24 C14 20 9 27 14 34 L27 57 L35 44 L43 58 L50 39 L57 58 L65 44 L73 57 L86 34 C91 27 86 20 80 24 L72 33 L65 18 L57 31 L50 10 L43 31 L35 18 L28 33Z"/><circle cx="14" cy="22" r="5"/><circle cx="35" cy="15" r="5"/><circle cx="50" cy="7" r="5"/><circle cx="65" cy="15" r="5"/><circle cx="86" cy="22" r="5"/><path d="M29 57 L71 57 L68 67 Q50 73 32 67Z"/>{base}</>,
+  k:<><path d="M46 7 L54 7 L54 19 L66 19 L66 27 L54 27 L54 39 C54 48 62 55 69 62 L72 69 L28 69 L31 62 C38 55 46 48 46 39 L46 27 L34 27 L34 19 L46 19Z"/><path d="M50 8 L50 35 M39 20 L61 20" fill="none" stroke={shine} strokeWidth="2.7" strokeLinecap="round"/><path d="M36 58 Q50 53 64 58 L69 70 Q50 76 31 70Z"/>{base}</>
  };
  return <svg className={"chess-piece-svg "+className} viewBox="0 0 100 100" role="img" aria-label={(white?"White ":"Black ")+(names[type]||"chess piece")} focusable="false">
   <defs>
-   <linearGradient id={`${pieceId}-ivory`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fffdf5"/><stop offset=".38" stopColor="#eee3cf"/><stop offset=".76" stopColor="#c9b99c"/><stop offset="1" stopColor="#a99576"/></linearGradient>
-   <linearGradient id={`${pieceId}-ebony`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#687083"/><stop offset=".34" stopColor="#343b4b"/><stop offset=".72" stopColor="#171d2b"/><stop offset="1" stopColor="#090d16"/></linearGradient>
-   <linearGradient id={`${pieceId}-edge`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={detail}/><stop offset="1" stopColor={edge}/></linearGradient>
+   <linearGradient id={`${pieceId}-ivory`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fffef8"/><stop offset=".25" stopColor="#f4ead8"/><stop offset=".62" stopColor="#d7c6a9"/><stop offset="1" stopColor="#9f8b70"/></linearGradient>
+   <linearGradient id={`${pieceId}-ebony`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#74766e"/><stop offset=".24" stopColor="#484b45"/><stop offset=".62" stopColor="#242823"/><stop offset="1" stopColor="#0d100e"/></linearGradient>
+   <linearGradient id={`${pieceId}-edge`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={shine}/><stop offset="1" stopColor={edge}/></linearGradient>
   </defs>
-  <g fill={fill} stroke={edge} strokeWidth="2.3" strokeLinejoin="round" strokeLinecap="round">{crowns[type]||crowns.p}</g>
-  <path d="M25 84 Q50 88 75 84" fill="none" stroke={detail} strokeWidth="1.5" opacity=".8"/>
-  <path d="M34 79 Q50 82 66 79" fill="none" stroke={edge} strokeWidth="1.2" opacity=".65"/>
+  <g fill={fill} stroke={edge} strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round" style={{filter:"drop-shadow(0 2px 1.5px #0006)"}}>{pieces[type]||pieces.p}</g>
+  <path d="M22 85 Q50 89 78 85 M28 91 Q50 95 72 91" fill="none" stroke={shine} strokeWidth="1.35" opacity=".72"/>
  </svg>;
 }
 function playBoardSound(kind="move"){
