@@ -3293,3 +3293,49 @@ body:has(.app-shell.opening-drill-mode){background:#10131b!important;overflow-x:
 }
 .mw-my-games-card .mw-game-players em{margin-left:auto}
 @media(max-width:420px){.mw-my-games-card .mw-game-players>div .mw-player-rating{font-size:8px}}
+
+
+/* ZeroHeroChess Coach dashboard and middlegame study polish */
+.zh-coach-hero{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:clamp(22px,4vw,38px);background:linear-gradient(125deg,rgba(74,112,91,.18),rgba(75,91,130,.13));border:1px solid var(--border,#34413b);border-radius:20px;margin:18px 0}
+.zh-coach-hero small,.zh-coach-stat-grid article>small{font-size:10px;letter-spacing:.13em;font-weight:800;opacity:.72}
+.zh-coach-hero h2{font-size:clamp(25px,4vw,38px);margin:9px 0}
+.zh-coach-hero p{max-width:620px;line-height:1.65;opacity:.78;margin:0}
+.zh-coach-hero-icon{display:grid;place-items:center;flex:0 0 86px;width:86px;height:86px;border-radius:24px;background:rgba(125,158,137,.2);font-size:52px}
+.zh-coach-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:14px 0}
+.zh-coach-stat-grid article{display:flex;flex-direction:column;gap:8px;padding:20px}
+.zh-coach-stat-grid article>b{font-size:30px;font-weight:850}
+.zh-coach-stat-grid article>span{font-size:12px;opacity:.68}
+.zh-coach-focus{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:14px 0;padding:22px}
+.zh-coach-focus h3,.zh-coach-next h3{margin:8px 0;font-size:22px}
+.zh-coach-focus p{max-width:660px;line-height:1.6;opacity:.78}
+.zh-coach-focus-actions{display:flex;flex-direction:column;gap:9px;min-width:205px}
+.zh-coach-skills,.zh-coach-next,.zh-coach-recent{margin:14px 0;padding:22px}
+.zh-coach-skill-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}
+.zh-coach-skill>div:first-child{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px}
+.zh-coach-skill>div:first-child span{font-size:12px;opacity:.68}
+.zh-coach-track,.zh-coach-stat-grid .track{height:8px;border-radius:99px;background:rgba(130,145,135,.18);overflow:hidden}
+.zh-coach-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#78a58a,#b2c7a2)}
+.zh-coach-routine{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:15px}
+.zh-coach-routine button{display:grid;grid-template-columns:34px 1fr 20px;align-items:center;gap:4px 10px;text-align:left;padding:14px;border:1px solid var(--border,#34413b);border-radius:13px;background:rgba(125,145,130,.06);color:inherit;cursor:pointer}
+.zh-coach-routine button>span{grid-row:span 2;font-size:12px;font-weight:800;opacity:.6}
+.zh-coach-routine button>b{font-size:14px}
+.zh-coach-routine button>small{font-size:11px;opacity:.68}
+.zh-coach-routine button>svg{grid-column:3;grid-row:1/3}
+.zh-coach-event-list{display:grid;gap:0}
+.zh-coach-event-list>div{display:grid;grid-template-columns:28px 110px 1fr auto;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--border,rgba(130,145,135,.2))}
+.zh-coach-event-list>div>span{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;font-weight:800;background:rgba(105,160,120,.16)}
+.zh-coach-event-list>div>span.needs-work{background:rgba(190,150,80,.15)}
+.zh-coach-event-list small,.zh-coach-event-list time{font-size:12px;opacity:.68}
+.middlegame-study{display:grid;grid-template-columns:minmax(260px,.9fr) minmax(0,1.1fr);gap:clamp(18px,3vw,34px);padding:clamp(16px,3vw,28px);margin-top:16px}
+.middlegame-position{min-width:0}
+.middlegame-position .chess-board,.middlegame-position [class*=board]{max-width:100%}
+.middlegame-content{min-width:0}
+.middlegame-content>h3{margin:12px 0 7px}
+.middlegame-content>p{line-height:1.65;opacity:.82}
+.middle-master-move{width:100%;display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:10px;text-align:left;padding:11px 12px;margin-top:7px;border:1px solid var(--border,rgba(130,145,135,.25));border-radius:10px;background:rgba(120,145,130,.06);color:inherit;cursor:pointer}
+.middle-master-move small{font-size:11px;opacity:.68}
+.middle-master-move>span{font-size:11px;font-weight:750}
+.plan-quiz{margin-top:18px;padding:16px;border-radius:14px;background:rgba(120,145,130,.08)}
+.plan-answer{display:block;width:100%;text-align:left;margin-top:8px;padding:11px 12px;border:1px solid var(--border,rgba(130,145,135,.25));border-radius:10px;background:transparent;color:inherit;cursor:pointer}
+.plan-answer.chosen{border-color:#86ad91;background:rgba(120,170,135,.14)}
+@media(max-width:760px){.zh-coach-stat-grid{grid-template-columns:1fr}.zh-coach-focus{align-items:stretch;flex-direction:column}.zh-coach-focus-actions{min-width:0}.zh-coach-skill-list,.zh-coach-routine{grid-template-columns:1fr}.zh-coach-event-list>div{grid-template-columns:26px 1fr auto}.zh-coach-event-list>div>small{grid-column:2}.zh-coach-event-list time{grid-column:3;grid-row:1}.middlegame-study{grid-template-columns:1fr}.zh-coach-hero-icon{flex-basis:60px;width:60px;height:60px;font-size:38px}}
