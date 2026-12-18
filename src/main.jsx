@@ -452,9 +452,10 @@ async function speakCoachText(text){
  if(!coachVoice||!text)return;
  setCoachVoiceBusy(true);
  try{
-  if(coachTtsRef.current&&coachVoiceType.startsWith("Kokoro AI voice")){await coachTtsRef.current.speak(text);return}\n  if(coachTtsRef.current&&coachVoiceType.startsWith("Browser voice")&&"speechSynthesis" in window&&"SpeechSynthesisUtterance" in window){await new Promise(resolve=>{window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);utterance.lang="en-US";utterance.rate=Number(coachVoiceSpeed)||1;utterance.pitch=1;const voice=preferredEnglishVoice();if(voice)utterance.voice=voice;utterance.onend=resolve;utterance.onerror=resolve;window.speechSynthesis.speak(utterance)});return}
+  if(coachTtsRef.current&&coachVoiceType.startsWith("Kokoro AI voice")){await coachTtsRef.current.speak(text);return}
+  if(coachTtsRef.current&&coachVoiceType.startsWith("Browser voice")&&"speechSynthesis" in window&&"SpeechSynthesisUtterance" in window){await new Promise(resolve=>{window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);utterance.lang="en-US";utterance.rate=Number(coachVoiceSpeed)||1;utterance.pitch=1;const voice=preferredEnglishVoice();if(voice)utterance.voice=voice;utterance.onend=resolve;utterance.onerror=resolve;window.speechSynthesis.speak(utterance)});return}
   if("speechSynthesis" in window&&"SpeechSynthesisUtterance" in window){
-   await new Promise(resolve=>{window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);utterance.rate=0.96;utterance.pitch=1;utterance.onend=resolve;utterance.onerror=resolve;window.speechSynthesis.speak(utterance)});
+   await new Promise(resolve=>{window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);utterance.rate=Number(coachVoiceSpeed)||1;utterance.pitch=1;utterance.onend=resolve;utterance.onerror=resolve;window.speechSynthesis.speak(utterance)});
   }else{flash("This browser does not support spoken coaching.")}
  }catch(error){flash(error?.message||"Coach voice could not be played.")}finally{setCoachVoiceBusy(false)}
 }
