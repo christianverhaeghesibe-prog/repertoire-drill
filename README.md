@@ -1,16 +1,18 @@
-# GM Lines
+# ZeroHeroChess
 
-A responsive, iPad-friendly chess training workspace built with React, Vite and chess.js.
+**Your all-in-one chess hub. Play. Train. Analyse. Compete. Connect.**
 
-## Current features
+ZeroHeroChess brings the main parts of a chess player's journey together in one responsive workspace.
 
-- Personal opening repertoire stored in this browser.
-- Add opening lines and notes, delete entries, import PGN files, and practise saved lines interactively.
-- Lichess daily puzzle with a playable board and move validation against the published solution.
-- Lichess masters opening explorer using classical over-the-board master-game statistics for the current board position.
-- Import up to 50 recent public games from a Lichess username.
-- Local progress counters for puzzle solves, repertoire lines and imported games.
-- Responsive layout for desktop, tablet and mobile.
+## What you can do
+
+- **Play:** challenge other players in live Bullet, Blitz and Rapid games.
+- **Train:** practise opening repertoires, tactics, puzzles, endgames and middlegame plans.
+- **Analyse:** review imported Chess.com and Lichess games and revisit critical positions.
+- **Explore:** study openings with Lichess master-game data.
+- **Compete:** organise private tournaments and follow live chess broadcasts.
+- **Connect:** find friends, send messages, issue challenges and manage your social connections.
+- **Improve:** use Coach recommendations, progress tracking, milestones and a training calendar.
 
 ## Run locally
 
@@ -23,13 +25,10 @@ Create a production build with `npm run build`.
 
 ## Data and privacy
 
-The app uses Lichess public endpoints for daily puzzles, the opening explorer and public game exports. The daily puzzle, public game import and masters opening explorer use public endpoints and do not require a Lichess API token. Personal repertoire, imported game list and puzzle count are saved in the browser's local storage.
+The app uses public Lichess and Chess.com endpoints for supported public chess data. Private account access requires a separate authorisation flow; never put account passwords or private API tokens in frontend code.
 
-No Lichess access token should be placed in frontend source code or committed to this repository. Private account features would require a server-side API route and a secret stored in Vercel environment variables.
+User workspace data is synchronised through Supabase when the configured account and database permissions are available. Some features require their matching Supabase migrations to be applied.
 
-## Current limitations
+## Project status
 
-- Chess.com account integration is not implemented.
-- Lichess private-account authorisation is not implemented.
-- Engine analysis, cloud synchronisation, spaced-repetition scheduling and opening-tree drill mode are not implemented yet.
-- Opening explorer statistics depend on Lichess service availability and its dataset.
+ZeroHeroChess is actively developed. Feature availability depends on the connected services, database setup and current deployment.
