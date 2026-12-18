@@ -21,7 +21,11 @@ create table if not exists public.social_moderation(
  updated_at timestamptz not null default now()
 );
 alter table public.social_moderation enable row level security;
+drop policy if exists "Users and admins can read moderation status" on public.social_moderation;
+create policy "Users and admins can read moderation status" on public.social_moderation for select to authenticated
+using(public.social_is_admin() or (public.social_is_workspace_member() and auth.uid()=user_id));
 revoke all on public.social_moderation from anon,authenticated;
+grant select on public.social_moderation to authenticated;
 
 create or replace function public.social_is_workspace_member() returns boolean
 language sql stable security definer set search_path=public as $$
