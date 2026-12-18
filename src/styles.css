@@ -3105,3 +3105,17 @@ body:has(.app-shell.opening-drill-mode){background:#10131b!important;overflow-x:
  .mw-my-games-card .mw-game-players>div{padding:7px 9px}
  .mw-my-games-card .mw-game-players>div b{font-size:13px}
 }
+
+
+/* Dedicated account profile page */
+.mw-profile-panel{margin:0 0 16px;padding:22px}
+.mw-profile-panel .anime-settings-heading{margin-bottom:18px}
+.mw-profile-field{display:block;margin:14px 0;color:var(--text,#e8edf2);font-size:13px;font-weight:700}
+.mw-profile-field input,.mw-profile-connect-row input{display:block;width:100%;margin-top:7px;padding:12px 13px;border:1px solid var(--line,#394858);border-radius:9px;background:var(--surface-2,#111d28);color:var(--text,#f4f6f8);font:inherit;min-width:0}
+.mw-profile-field input:focus,.mw-profile-connect-row input:focus{outline:2px solid var(--anime-accent,#d5a85b);outline-offset:1px}
+.mw-profile-connect-row{display:grid;grid-template-columns:minmax(130px,.8fr) minmax(180px,1.3fr) auto;align-items:center;gap:12px;padding:15px 0;border-top:1px solid var(--line,#394858)}
+.mw-profile-connect-row>div b,.mw-profile-connect-row>div small{display:block}
+.mw-profile-connect-row>div small{margin-top:5px;color:var(--muted,#9ba8b5);font-size:11px}
+.mw-profile-connect-row input{margin:0}
+.mw-profile-panel .micro{display:block;line-height:1.55;margin:12px 0}
+@media(max-width:680px){.mw-profile-panel{padding:16px}.mw-profile-connect-row{grid-template-columns:1fr;gap:9px}.mw-profile-connect-row input{width:100%}.mw-profile-connect-row button{width:100%}}
