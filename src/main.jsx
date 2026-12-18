@@ -329,6 +329,19 @@ function App(){
 const[authSession,setAuthSession]=useState(null),[authReady,setAuthReady]=useState(false),[authorized,setAuthorized]=useState(false),[authEmail,setAuthEmail]=useState(""),[authPassword,setAuthPassword]=useState(""),[authBusy,setAuthBusy]=useState(false),[authMessage,setAuthMessage]=useState(""),[showWhatsNew,setShowWhatsNew]=useState(false);
 const[cloudReady,setCloudReady]=useState(false),[cloudSyncStatus,setCloudSyncStatus]=useState("Waiting for sign-in");
 const[bestPuzzleRating,setBestPuzzleRating]=useState(()=>Number(storageGet("mw-best-puzzle-rating"))||Number(saved.puzzleRating)||1200);
+const [profileDisplayName,setProfileDisplayName]=useState(authSession?.user?.user_metadata?.display_name||authSession?.user?.user_metadata?.username||authSession?.user?.email?.split("@")[0]||"");
+const [profileHandle,setProfileHandle]=useState("");
+const [profileAvatar,setProfileAvatar]=useState(()=>storageGet("mw-profile-avatar")||"♟");
+const [profileBio,setProfileBio]=useState(()=>storageGet("mw-profile-bio")||"");
+const [favouriteOpening,setFavouriteOpening]=useState(()=>storageGet("mw-profile-favourite-opening")||"");
+const [trainingGoal,setTrainingGoal]=useState(()=>storageGet("mw-profile-training-goal")||"Improve my openings");
+
+const [platformRatings,setPlatformRatings]=useState(()=>{try{return JSON.parse(storageGet("mw-platform-ratings")||"{}")}catch{return{}}});
+const [profileLoading,setProfileLoading]=useState(false);
+const [profileSaving,setProfileSaving]=useState(false);
+const [profileNotice,setProfileNotice]=useState("");
+const [accountEmail,setAccountEmail]=useState("");
+const [accountPassword,setAccountPassword]=useState("");
 
 useEffect(()=>{let active=true;let subscription=null;supabase.auth.getSession().then(({data,error})=>{if(!active)return;if(error)setAuthMessage(error.message);setAuthSession(data?.session||null);setAuthReady(true)}).catch(error=>{if(!active)return;setAuthMessage(error?.message||"Could not connect to the sign-in service. Check your connection and try again.");setAuthSession(null);setAuthReady(true)});try{const result=supabase.auth.onAuthStateChange((_event,session)=>{if(!active)return;setAuthSession(session);if(!session)setAuthorized(false)});subscription=result?.data?.subscription||null}catch(error){setAuthMessage(error?.message||"Sign-in service could not be initialized.");setAuthReady(true)}return()=>{active=false;subscription?.unsubscribe?.()}},[]);
 useEffect(()=>{let active=true;if(!authSession?.user){setAuthorized(false);return()=>{active=false}}setAuthorized(false);supabase.from("workspace_access").select("email").eq("email",String(authSession.user.email||"").toLowerCase()).maybeSingle().then(async({data,error})=>{if(!active)return;if(error||!data){setAuthMessage(error?.message||"This account has not been approved for ZeroHeroChess.");setAuthorized(false);supabase.auth.signOut()}else{const{data:accountStatus,error:statusError}=await supabase.rpc("social_account_status");if(!active)return;if(statusError&&["PGRST202","42883"].includes(statusError.code)){setAuthorized(true);setAuthMessage("")}else if(statusError){setAuthMessage("Account safety check unavailable: "+statusError.message);setAuthorized(false)}else if(accountStatus?.banned||accountStatus?.suspended){setAuthMessage(accountStatus.reason||"Your account has been restricted by the site administrator.");setAuthorized(false)}else{setAuthorized(true);setAuthMessage("")}}}).catch(error=>{if(active){setAuthorized(false);setAuthMessage(error?.message||"Could not verify workspace access. Please retry when your connection is available.")}});return()=>{active=false}},[authSession?.user?.id]);
@@ -401,19 +414,6 @@ useEffect(()=>storageSet("mw-calendar-tasks",JSON.stringify(calendarTasks)),[cal
 useEffect(()=>{if(!calendarNotification||typeof Notification==="undefined"||Notification.permission!=="granted")return;const check=()=>{const now=new Date();calendarTasks.filter(t=>!t.completed&&!t.notified).forEach(t=>{const at=new Date(t.date+"T"+(t.time||"09:00")+":00");if(at<=now&&now-at<24*60*60*1000){try{new Notification("ZeroHeroChess training reminder",{body:t.title+" · "+t.time,tag:"mw-"+t.id});setCalendarTasks(old=>old.map(x=>x.id===t.id?{...x,notified:true}:x))}catch{}}})};check();const timer=window.setInterval(check,30000);return()=>window.clearInterval(timer)},[calendarTasks,calendarNotification]);
 useEffect(()=>{if(!linePlayback||!linePlaybackPlaying)return;const current=linePlayback.sequence[linePlaybackIndex];const delay=current?.lineEnd?1300:950;const timer=setTimeout(()=>{if(linePlaybackIndex+1>=linePlayback.sequence.length){setLinePlaybackPlaying(false);return}setLinePlaybackIndex(i=>i+1)},delay);return()=>clearTimeout(timer)},[linePlayback,linePlaybackIndex,linePlaybackPlaying]);
 useEffect(()=>{const prefs={"coach-enabled":coachEnabled,"coach-reminders":coachReminders,"coach-voice":coachVoice,"coach-skills":coachSkills,"auto-save-coach-games":autoSaveCoachGames};Object.entries(prefs).forEach(([key,value])=>storageSet("mw-"+key,String(value)))},[coachEnabled,coachReminders,coachVoice,coachSkills,autoSaveCoachGames]);
-const [profileDisplayName,setProfileDisplayName]=useState(authSession?.user?.user_metadata?.display_name||authSession?.user?.user_metadata?.username||authSession?.user?.email?.split("@")[0]||"");
-const [profileHandle,setProfileHandle]=useState("");
-const [profileAvatar,setProfileAvatar]=useState(()=>storageGet("mw-profile-avatar")||"♟");
-const [profileBio,setProfileBio]=useState(()=>storageGet("mw-profile-bio")||"");
-const [favouriteOpening,setFavouriteOpening]=useState(()=>storageGet("mw-profile-favourite-opening")||"");
-const [trainingGoal,setTrainingGoal]=useState(()=>storageGet("mw-profile-training-goal")||"Improve my openings");
-
-const [platformRatings,setPlatformRatings]=useState(()=>{try{return JSON.parse(storageGet("mw-platform-ratings")||"{}")}catch{return{}}});
-const [profileLoading,setProfileLoading]=useState(false);
-const [profileSaving,setProfileSaving]=useState(false);
-const [profileNotice,setProfileNotice]=useState("");
-const [accountEmail,setAccountEmail]=useState("");
-const [accountPassword,setAccountPassword]=useState("");
 useEffect(()=>{setAccountEmail(authSession?.user?.email||"");setProfileDisplayName(authSession?.user?.user_metadata?.display_name||authSession?.user?.user_metadata?.username||authSession?.user?.email?.split("@")[0]||"")},[authSession?.user?.id]);
 useEffect(()=>{storageSet("mw-profile-avatar",profileAvatar);storageSet("mw-profile-bio",profileBio);storageSet("mw-profile-favourite-opening",favouriteOpening);storageSet("mw-profile-training-goal",trainingGoal);storageSet("mw-best-puzzle-rating",String(bestPuzzleRating));storageSet("mw-platform-ratings",JSON.stringify(platformRatings))},[profileAvatar,profileBio,favouriteOpening,trainingGoal,bestPuzzleRating,platformRatings]);
 useEffect(()=>{if(page!=="profile"||!authSession?.user?.id)return;let active=true;setProfileLoading(true);supabase.from("social_profiles").select("handle,display_name").eq("user_id",authSession.user.id).maybeSingle().then(({data,error})=>{if(!active)return;if(error){setProfileNotice(error.message)}else if(data){setProfileHandle(data.handle||"");setProfileDisplayName(data.display_name||profileDisplayName)}setProfileLoading(false)}).catch(e=>{if(active){setProfileNotice(e?.message||"Could not load your profile.");setProfileLoading(false)}});return()=>{active=false}},[page,authSession?.user?.id]);
