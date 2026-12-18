@@ -3220,3 +3220,66 @@ body:has(.app-shell.opening-drill-mode){background:#10131b!important;overflow-x:
  .mw-online-play-card,.mw-social-tab,.mw-social-primary,.mw-social-quiet,.mw-social-icon-btn,.mw-online-play-card .mw-home-primary{transition:none}
  .mw-online-play-card:hover,.mw-social-tab:hover,.mw-social-primary:hover,.mw-social-quiet:hover,.mw-social-icon-btn:hover{transform:none}
 }
+
+
+/* Dedicated Lichess-inspired Online Play workspace */
+.mw-online-play-page{max-width:1180px;margin:0 auto;padding:4px 0 34px;color:var(--text,#e8edf4)}
+.mw-online-play-header{margin-bottom:20px}
+.mw-online-back-link{display:inline-flex;align-items:center;gap:7px;padding:7px 0;border:0;background:none;color:var(--muted,#9ba9b8);font-size:12px}
+.mw-online-back-link:hover{color:#e5c58b}
+.mw-online-play-title{display:flex;align-items:center;gap:15px;margin-top:12px}
+.mw-online-play-icon{width:52px;height:52px;display:grid;place-items:center;border:1px solid rgba(133,174,225,.25);border-radius:15px;background:linear-gradient(145deg,rgba(74,126,189,.22),rgba(22,35,52,.9));color:#a9caff}
+.mw-online-play-title small,.mw-online-card-top small,.mw-online-section-heading small{font:800 9px "DM Mono",monospace;letter-spacing:1.5px;color:#9eb9da}
+.mw-online-play-title h1{margin:4px 0;font-size:30px;letter-spacing:-.7px;color:#f2f5f8}
+.mw-online-play-title p,.mw-online-card-top p,.mw-online-section-heading p{margin:0;color:#aab7c5;font-size:12px;line-height:1.6}
+.mw-online-quick-card,.mw-online-challenge-card,.mw-online-invite-card{padding:21px;border:1px solid rgba(123,145,170,.2);border-radius:16px;background:linear-gradient(145deg,rgba(30,43,59,.97),rgba(19,29,42,.98));box-shadow:0 12px 32px rgba(0,0,0,.15)}
+.mw-online-quick-card{margin-bottom:16px}
+.mw-online-card-top,.mw-online-section-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.mw-online-card-top h2,.mw-online-section-heading h2{margin:5px 0;font-size:19px;color:#f0f4f8;letter-spacing:-.3px}
+.mw-online-live-pill{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid rgba(106,177,142,.25);border-radius:30px;background:rgba(48,112,81,.13);color:#9ed5b5;font:800 9px "DM Mono",monospace;white-space:nowrap}
+.mw-online-live-pill i{width:7px;height:7px;border-radius:50%;background:#61cb91;box-shadow:0 0 0 4px rgba(97,203,145,.1)}
+.mw-online-settings-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(210px,.8fr);gap:22px;margin-top:21px;padding-top:18px;border-top:1px solid rgba(137,157,179,.14)}
+.mw-online-setting>label{display:block;margin-bottom:10px;color:#aab9c8;font:800 9px "DM Mono",monospace;letter-spacing:1px}
+.mw-online-control-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.mw-online-control-grid button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:55px;padding:9px 11px;border:1px solid #35485c;border-radius:9px;background:#172536;color:#dce5ef;text-align:left;transition:.16s ease}
+.mw-online-control-grid button b{font-size:13px}.mw-online-control-grid button small{color:#8e9eaf;font-size:9px}
+.mw-online-control-grid button:hover{border-color:#819dbb;transform:translateY(-1px)}
+.mw-online-control-grid button.selected{border-color:#d4b77e;background:linear-gradient(145deg,rgba(174,139,83,.2),rgba(40,47,54,.85));box-shadow:inset 0 0 0 1px rgba(212,183,126,.13)}
+.mw-online-control-grid button.selected b{color:#f1d7a4}
+.mw-online-rating-setting input{width:100%;height:39px;padding:0 11px;border:1px solid #3b5065;border-radius:9px;background:#101c29;color:#f1f5f8;font-size:15px}
+.mw-online-rating-setting>small{display:block;margin-top:8px;color:#8f9eae;font-size:10px;line-height:1.5}
+.mw-online-find-button{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:47px;margin-top:20px;border:0;border-radius:10px;background:linear-gradient(110deg,#e1c58d,#c6a36a);color:#171b20;font-weight:850;font-size:13px;box-shadow:0 8px 20px rgba(198,163,106,.16);transition:.16s ease}
+.mw-online-find-button:hover{filter:brightness(1.07);transform:translateY(-1px);box-shadow:0 10px 24px rgba(198,163,106,.23)}
+.mw-online-find-button:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.mw-online-queue-foot{display:flex;align-items:center;gap:7px;margin-top:12px;color:#8493a3;font-size:10px}
+.mw-online-queue-status{display:flex;align-items:center;gap:12px;margin-top:20px;padding:13px;border:1px solid rgba(111,157,210,.25);border-radius:10px;background:rgba(50,91,136,.12)}
+.mw-online-queue-status>div{display:flex;flex:1;flex-direction:column;gap:3px}.mw-online-queue-status b{font-size:12px;color:#e4edf7}.mw-online-queue-status small{font-size:10px;color:#9aabbd}
+.mw-online-queue-status button{padding:8px 12px;border:1px solid #52677e;border-radius:8px;background:#1a2a3b;color:#dbe5ef;font-size:10px}
+.mw-online-spinner{display:grid;place-items:center;color:#a9caff;animation:mw-online-spin 1.2s linear infinite}
+@keyframes mw-online-spin{to{transform:rotate(360deg)}}
+.mw-online-challenge-card{margin-bottom:16px}
+.mw-online-search{display:flex;align-items:center;gap:9px;margin:16px 0 10px;padding:0 12px;border:1px solid #394d62;border-radius:9px;background:#101c29;color:#91a5ba}
+.mw-online-search input{width:100%;height:40px;border:0;outline:0;background:transparent;color:#edf3f8;font-size:12px}
+.mw-online-player-list{display:flex;flex-direction:column;max-height:300px;overflow:auto}
+.mw-online-player-list article,.mw-online-invite-card article{display:flex;align-items:center;gap:11px;padding:10px 2px;border-bottom:1px solid rgba(130,151,173,.12)}
+.mw-online-player-list article:last-child,.mw-online-invite-card article:last-child{border-bottom:0}
+.mw-online-player-avatar{width:34px;height:34px;display:grid;place-items:center;flex-shrink:0;border-radius:10px;background:linear-gradient(145deg,#334b66,#1a293a);color:#d7e5f4;font-weight:800}
+.mw-online-player-list article>div,.mw-online-invite-card article>div{display:flex;flex:1;flex-direction:column;gap:3px;min-width:0}
+.mw-online-player-list article b,.mw-online-invite-card article b{font-size:12px;color:#e5edf5}
+.mw-online-player-list article small,.mw-online-invite-card article small{font-size:10px;color:#91a1b2}
+.mw-online-player-list article button,.mw-online-invite-card article button{display:inline-flex;align-items:center;gap:6px;padding:8px 11px;border:1px solid #586f89;border-radius:8px;background:#243a51;color:#d9e8f7;font-size:10px;font-weight:750}
+.mw-online-player-list article button:hover{border-color:#a4bedc;background:#2c4965}
+.mw-online-selected-control{margin-top:11px;color:#8e9eaf;font-size:10px}.mw-online-selected-control b{color:#c6d6e7}
+.mw-online-invites-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.mw-online-invite-card .mw-online-section-heading{align-items:center;margin-bottom:8px}
+.mw-online-invite-card .mw-online-section-heading>b{display:grid;min-width:25px;height:25px;place-items:center;border-radius:8px;background:#263a50;color:#c5d8ed;font-size:11px}
+.mw-online-invite-card article button.accept{border-color:rgba(119,176,139,.45);background:rgba(54,111,75,.22);color:#b8e4c4}
+.mw-online-invite-card article button.decline{border-color:#4a5664;background:#202b37;color:#aeb9c4}
+.mw-online-pending{padding:6px 9px;border:1px solid rgba(194,164,108,.2);border-radius:20px;color:#d5bd8d;font-size:9px}
+.mw-online-empty{padding:18px 8px;color:#8998a8;font-size:11px;text-align:center}
+.mw-online-feedback{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;padding:11px 13px;border:1px solid rgba(100,166,130,.24);border-radius:9px;background:rgba(45,105,73,.14);color:#b8e1c6;font-size:11px}
+.mw-online-feedback.is-error{border-color:rgba(210,112,112,.3);background:rgba(126,46,46,.13);color:#f0b5b5}
+.mw-online-feedback button{border:0;background:transparent;color:inherit}
+.mw-online-play-footer{display:flex;align-items:center;gap:8px;margin-top:17px;color:#8393a4;font-size:10px}
+@media(max-width:760px){.mw-online-settings-grid{grid-template-columns:1fr}.mw-online-control-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.mw-online-invites-grid{grid-template-columns:1fr}.mw-online-quick-card,.mw-online-challenge-card,.mw-online-invite-card{padding:16px}.mw-online-play-title h1{font-size:25px}}
+@media(max-width:420px){.mw-online-control-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mw-online-live-pill{font-size:8px}.mw-online-queue-status{flex-wrap:wrap}.mw-online-queue-status button{width:100%}}
