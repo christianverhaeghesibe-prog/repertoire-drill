@@ -10,12 +10,12 @@ export default function OnlineGame({roomId,user,onBack}){
  const uid=user?.id;
  const [room,setRoom]=useState(null),[game,setGame]=useState(()=>new Chess()),[selected,setSelected]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState(""),[now,setNow]=useState(Date.now());
  const [voiceState,setVoiceState]=useState("off"),[micReady,setMicReady]=useState(false),[opponentMuted,setOpponentMuted]=useState(false);
- const audioRef=useRef(null),pcRef=useRef(null),streamRef=useRef(null),channelRef=useRef(null),queuedCandidates=useRef([]);
+ const audioRef=useRef(null),pcRef=useRef(null),streamRef=useRef(null),channelRef=useRef(null),queuedCandidates=useRef([]),clockExpiryAttempted=useRef("");
  const loadRoom=useCallback(async()=>{const {data,error}=await supabase.from("challenge_rooms").select("*").eq("id",roomId).single();if(error){setError(error.message);return}setRoom(data);try{const next=new Chess(data.fen);setGame(next)}catch{setError("This game position could not be loaded.")}},[roomId]);
  useEffect(()=>{loadRoom()},[loadRoom]);
  useEffect(()=>{const ch=supabase.channel("mw-room-"+roomId).on("postgres_changes",{event:"UPDATE",schema:"public",table:"challenge_rooms",filter:"id=eq."+roomId},payload=>{const r=payload.new;setRoom(r);try{setGame(new Chess(r.fen))}catch{}}).subscribe();return()=>{supabase.removeChannel(ch)}},[roomId]);
  useEffect(()=>{const id=setInterval(()=>setNow(Date.now()),250);return()=>clearInterval(id)},[]);
- useEffect(()=>{if(room?.status!=="playing")return;const expired=(room.side_to_move==="w"&&whiteMs<=0)||(room.side_to_move==="b"&&blackMs<=0);if(expired)supabase.rpc("expire_challenge_clock",{p_room_id:roomId}).then(({error})=>{if(error)setError(error.message);loadRoom()})},[room?.status,room?.side_to_move,whiteMs,blackMs,roomId,loadRoom]);
+ useEffect(()=>{if(room?.status!=="playing"){clockExpiryAttempted.current="";return}const turnKey=room.side_to_move+"-"+room.turn_started_at;const expired=(room.side_to_move==="w"&&whiteMs<=0)||(room.side_to_move==="b"&&blackMs<=0);if(expired&&clockExpiryAttempted.current!==turnKey){clockExpiryAttempted.current=turnKey;supabase.rpc("expire_challenge_clock",{p_room_id:roomId}).then(({error})=>{if(error)setError(error.message);loadRoom()})}},[room?.status,room?.side_to_move,room?.turn_started_at,whiteMs,blackMs,roomId,loadRoom]);
  const isWhite=room?.white_player_id===uid, myColor=isWhite?"w":"b", opponentId=room?(isWhite?room.black_player_id:room.white_player_id):null;
  const myTurn=room?.status==="playing"&&room.side_to_move===myColor;
  const clock=useCallback((ms,active)=>{const elapsed=active&&room?.turn_started_at?Math.max(0,now-new Date(room.turn_started_at).getTime()):0;return Math.max(0,ms-elapsed)},[now,room?.turn_started_at]);
