@@ -33,9 +33,9 @@ language sql stable security definer set search_path=public as $$
  select auth.uid() is not null and exists(select 1 from public.social_admins a where lower(a.email)=lower(auth.jwt()->>'email'));
 $$;
 create or replace function public.social_account_is_blocked(p_user uuid) returns boolean
-language sql stable security definer set search_path=public as $
+language sql stable security definer set search_path=public as $$
  select exists(select 1 from public.social_moderation m where m.user_id=p_user and (m.banned or (m.suspended_until is not null and m.suspended_until>now())));
-$;
+$$;
 
 drop policy if exists "Users and admins can read moderation status" on public.social_moderation;
 create policy "Users and admins can read moderation status" on public.social_moderation for select to authenticated
