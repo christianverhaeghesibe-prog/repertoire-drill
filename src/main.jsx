@@ -244,20 +244,40 @@ function buildWorldBracket(entries){
  const shuffled=[...entries];
  for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}
  const emptyMatch=()=>({a:null,b:null,winner:null,score:""});
- const rounds=[[],Array.from({length:4},emptyMatch),Array.from({length:2},emptyMatch),[emptyMatch()]];
+ const rounds=[Array.from({length:4},emptyMatch),Array.from({length:4},emptyMatch),Array.from({length:2},emptyMatch),[emptyMatch()]];
  const ids=shuffled.map(e=>e.user_id);
- if(ids.length>=5){
-  rounds[1].forEach((m,i)=>{m.a=ids[i*2]||null;m.b=ids[i*2+1]||null;});
+ let finalRound=3;
+ if(ids.length>=5&&ids.length<=7){
+  const prelimIndexes=ids.length===5?[0]:ids.length===6?[0,2]:[0,1,2];
+  const occupied=new Set();
+  prelimIndexes.forEach((matchIndex,k)=>{
+   rounds[0][matchIndex].a=ids[k*2];rounds[0][matchIndex].b=ids[k*2+1];
+   occupied.add(Math.floor(matchIndex/2)+"-"+(matchIndex%2===0?"a":"b"));
+  });
+  const semiSlots=[[0,"a"],[0,"b"],[1,"a"],[1,"b"]];
+  let byeIndex=ids.length-2*prelimIndexes.length;
+  for(let k=0;k<semiSlots.length;k++){
+   const [matchIndex,side]=semiSlots[k];
+   if(!occupied.has(matchIndex+"-"+side))rounds[1][matchIndex][side]=ids[ids.length-byeIndex--];
+  }
+  rounds[1]=rounds[1].slice(0,2);rounds[2]=[emptyMatch()];finalRound=2;
+ }else if(ids.length===8){
+  rounds[0]=[];
+  rounds[1].forEach((m,i)=>{m.a=ids[i*2];m.b=ids[i*2+1];});
  }else if(ids.length>=3){
-  rounds[2].forEach((m,i)=>{m.a=ids[i*2]||null;m.b=ids[i*2+1]||null;});
+  rounds[0]=[];rounds[1]=[];
+  rounds[2][0].a=ids[0];rounds[2][0].b=ids[1];
+  if(ids.length===4){rounds[2][1].a=ids[2];rounds[2][1].b=ids[3];}
+  else rounds[2][1].a=ids[2];
  }else{
+  rounds[0]=[];rounds[1]=[];rounds[2]=[];
   rounds[3][0].a=ids[0]||null;rounds[3][0].b=ids[1]||null;
  }
  const branchEmpty=(roundIndex,matchIndex)=>{
   const match=rounds[roundIndex]?.[matchIndex];
   if(!match)return true;
   if(match.a||match.b||match.winner)return false;
-  if(roundIndex===1)return true;
+  if(roundIndex<=1)return true;
   return branchEmpty(roundIndex-1,matchIndex*2)&&branchEmpty(roundIndex-1,matchIndex*2+1);
  };
  for(let r=1;r<4;r++)rounds[r].forEach((m,i)=>{
@@ -266,7 +286,8 @@ function buildWorldBracket(entries){
   else if(m.b&&!m.a&&branchEmpty(r-1,i*2))m.winner=m.b;
   if(m.winner&&r<3){const next=rounds[r+1][Math.floor(i/2)];if(i%2===0)next.a=m.winner;else next.b=m.winner;}
  });
- return{playerIds:ids,rounds};
+ const roundNames=finalRound===2?["Opening round","Semi-finals","Final",""]:ids.length===8?["Opening round","Quarter-finals","Semi-finals","Final"]:ids.length===4?["Opening round","Opening round","Semi-finals","Final"]:ids.length===3?["Opening round","Opening round","Semi-finals","Final"]:["Opening round","Opening round","Opening round","Final"];
+ return{playerIds:ids,rounds,finalRound,roundNames};
 }
 function WorldChampionship({user}){
  const [event,setEvent]=useState(null),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[displayName,setDisplayName]=useState(user?.user_metadata?.display_name||user?.user_metadata?.username||user?.email?.split("@")[0]||""),[score,setScore]=useState({}),[message,setMessage]=useState("");
@@ -294,8 +315,8 @@ function WorldChampionship({user}){
    </section>
    <section className="card mw-world-bracket"><div className="mw-world-section-head"><div><small>ROAD TO THE TITLE</small><h2>Championship bracket</h2></div><span className="mw-world-format">SINGLE ELIMINATION</span></div>
     {!bracket?<div className="mw-world-bracket-empty"><Trophy size={25}/><b>The bracket hasn't started yet</b><p>Sign-ups are open. The organiser can start once at least two players have joined.</p></div>:
-     <div className="mw-world-rounds">{bracket.rounds.map((matches,r)=>matches.some(m=>m.a||m.b||m.winner)&&<div className="mw-world-round" key={r}><h3>{rounds[r]}</h3>{matches.map((m,i)=>{if(!m.a&&!m.b&&!m.winner)return null;const a=m.a?names[m.a]||"Player":null,b=m.b?names[m.b]||"Player":null,canReport=isOrganizer&&event.status==="in_progress"&&m.a&&m.b&&!m.winner;return <article className={"mw-world-match "+(m.winner?"decided":"")} key={i}><div className={"mw-world-match-player "+(m.winner===m.a?"winner":"")+(m.a?"":" empty-slot")}><span>{a||"BYE"}</span>{m.winner===m.a&&<Check size={13}/>}</div><div className={"mw-world-match-player "+(m.winner===m.b?"winner":"")+(m.b?"":" empty-slot")}><span>{b||"BYE"}</span>{m.winner===m.b&&<Check size={13}/>}</div>{m.score&&<small className="mw-world-score">{m.score}</small>}{canReport&&<div className="mw-world-result-controls"><input aria-label="Match score" value={score[r+"-"+i]??""} onChange={e=>setScore(old=>({...old,[r+"-"+i]:e.target.value}))} placeholder="Score (optional)"/><div><button disabled={busy} onClick={()=>report(r,i,m.a)}>Winner: {a}</button><button disabled={busy} onClick={()=>report(r,i,m.b)}>Winner: {b}</button></div></div>}</article>})}</div>)}</div>}
-    {event.status==="completed"&&bracket?.rounds?.[3]?.[0]?.winner&&<div className="mw-world-champion"><Trophy size={24}/><div><small>WORLD CHAMPION</small><b>{names[bracket.rounds[3][0].winner]||"Champion"}</b></div></div>}
+     <div className="mw-world-rounds">{bracket.rounds.map((matches,r)=>matches.some(m=>m.a||m.b||m.winner)&&<div className="mw-world-round" key={r}><h3>{bracket.roundNames?.[r]||rounds[r]}</h3>{matches.map((m,i)=>{if(!m.a&&!m.b&&!m.winner)return null;const a=m.a?names[m.a]||"Player":null,b=m.b?names[m.b]||"Player":null,canReport=isOrganizer&&event.status==="in_progress"&&m.a&&m.b&&!m.winner;return <article className={"mw-world-match "+(m.winner?"decided":"")} key={i}><div className={"mw-world-match-player "+(m.winner===m.a?"winner":"")+(m.a?"":" empty-slot")}><span>{a||"BYE"}</span>{m.winner===m.a&&<Check size={13}/>}</div><div className={"mw-world-match-player "+(m.winner===m.b?"winner":"")+(m.b?"":" empty-slot")}><span>{b||"BYE"}</span>{m.winner===m.b&&<Check size={13}/>}</div>{m.score&&<small className="mw-world-score">{m.score}</small>}{canReport&&<div className="mw-world-result-controls"><input aria-label="Match score" value={score[r+"-"+i]??""} onChange={e=>setScore(old=>({...old,[r+"-"+i]:e.target.value}))} placeholder="Score (optional)"/><div><button disabled={busy} onClick={()=>report(r,i,m.a)}>Winner: {a}</button><button disabled={busy} onClick={()=>report(r,i,m.b)}>Winner: {b}</button></div></div>}</article>})}</div>)}</div>}
+    {event.status==="completed"&&bracket?.rounds?.[bracket.finalRound??3]?.[0]?.winner&&<div className="mw-world-champion"><Trophy size={24}/><div><small>WORLD CHAMPION</small><b>{names[bracket.rounds[3][0].winner]||"Champion"}</b></div></div>}
    </section></div>
    {isOrganizer&&event.status==="in_progress"&&<p className="mw-world-organizer-note"><ShieldCheck size={14}/> Organiser controls are available on each undecided match. Save the winner to advance them automatically.</p>}
    {event.status==="completed"&&isOrganizer&&<section className="mw-world-next"><div><small>NEXT EVENT</small><b>Ready for another championship?</b></div><button className="primary" disabled={busy} onClick={createEvent}>Create next World Championship <ArrowRight size={14}/></button></section>}
