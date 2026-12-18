@@ -43,6 +43,7 @@ const OnlinePlay=({user,onBack,lichessUsername,chessComUsername})=>{
   const poll=async()=>{const {data,error}=await supabase.rpc("online_matchmaking_status");if(error){setError(error.message);return}if(data?.status==="matched"&&data.room_id){setQueue("idle");setSelectedRoomId(data.room_id);setNotice("Opponent found — game ready!")}else if(data?.status==="idle")setQueue("idle")};
   const timer=setInterval(poll,2500);poll();return()=>clearInterval(timer);
  },[queue]);
+ useEffect(()=>{if(queue!=="waiting")return;return()=>{supabase.rpc("online_leave_matchmaking")}},[queue]);
  useEffect(()=>{if(!uid)return;const channel=supabase.channel("mw-online-play-"+uid).on("postgres_changes",{event:"*",schema:"public",table:"social_challenge_invites"},refresh).subscribe();return()=>{supabase.removeChannel(channel)}},[uid,refresh]);
  const people=useMemo(()=>Object.fromEntries(profiles.map(p=>[p.user_id,p])),[profiles]);
  const filtered=profiles.filter(p=>(p.handle+" "+p.display_name).toLowerCase().includes(search.trim().toLowerCase()));
