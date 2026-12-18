@@ -281,14 +281,15 @@ begin
  insert into public.social_reports(reporter_id,target_user_id,reason) values(auth.uid(),p_target_user_id,v_reason) returning id into v_id; return v_id;
 end $$;
 
-create or replace function public.social_admin_list_users() returns jsonb language plpgsql security definer set search_path=public as $$
+create or replace function public.social_admin_list_users() returns jsonb language plpgsql security definer set search_path=public as $
 declare v_result jsonb;
 begin
  if not public.social_is_admin() then raise exception 'Administrator access required'; end if;
- select coalesce(jsonb_agg(jsonb_build_object('user_id',p.user_id,'handle',p.handle,'display_name',p.display_name,'site_muted',coalesce(m.site_muted and (m.muted_until is null or m.muted_until>now()),false),'suspended',coalesce(m.suspended_until>now(),false),'banned',coalesce(m.banned,false),'reason',m.reason) order by p.handle),'[]'::jsonb) into v_result
- from public.social_profiles p left join public.social_moderation m on m.user_id=p.user_id;
+ select coalesce(jsonb_agg(jsonb_build_object('user_id',u.id,'handle',coalesce(p.handle,'unregistered'),'display_name',coalesce(p.display_name,'New player'),'site_muted',coalesce(m.site_muted and (m.muted_until is null or m.muted_until>now()),false),'suspended',coalesce(m.suspended_until>now(),false),'banned',coalesce(m.banned,false),'reason',m.reason) order by coalesce(p.handle,'unregistered')),'[]'::jsonb) into v_result
+ from public.workspace_access wa join auth.users u on lower(u.email)=lower(wa.email)
+ left join public.social_profiles p on p.user_id=u.id left join public.social_moderation m on m.user_id=u.id;
  return v_result;
-end $$;
+end $;
 
 create or replace function public.social_admin_moderate_user(p_target_user_id uuid,p_action text,p_reason text default '',p_duration_hours integer default null) returns void language plpgsql security definer set search_path=public as $$
 declare v_until timestamptz;
