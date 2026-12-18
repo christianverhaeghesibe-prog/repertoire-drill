@@ -64,6 +64,19 @@ begin
  update public.world_championships set bracket=p_bracket,status='in_progress',updated_at=now() where id=p_tournament_id returning * into v_event; return to_jsonb(v_event);
 end $$;
 
+create or replace function public.world_championship_branch_empty(p_bracket jsonb,p_round integer,p_match integer) returns boolean language plpgsql immutable set search_path=public as $$
+declare v_game jsonb;
+begin
+ if p_round<0 or p_match<0 then return true; end if;
+ v_game:=p_bracket->'rounds'->p_round->p_match;
+ if v_game is null then return true; end if;
+ if v_game->>'a' is not null or v_game->>'b' is not null or v_game->>'winner' is not null then return false; end if;
+ if p_round<=1 then return true; end if;
+ return public.world_championship_branch_empty(p_bracket,p_round-1,p_match*2)
+    and public.world_championship_branch_empty(p_bracket,p_round-1,p_match*2+1);
+end $$;
+revoke all on function public.world_championship_branch_empty(jsonb,integer,integer) from public;
+
 create or replace function public.report_world_championship_result(p_tournament_id uuid,p_round integer,p_match integer,p_winner uuid,p_score text default '') returns jsonb language plpgsql security definer set search_path=public as $$
 declare v_event public.world_championships%rowtype; v_bracket jsonb; v_rounds jsonb; v_game jsonb; v_a text; v_b text; v_r integer; v_m integer; v_winner text; v_side text;
 begin
@@ -88,11 +101,9 @@ begin
   v_a:=v_game->>'a'; v_b:=v_game->>'b';
   if (v_a is null and v_b is null) or (v_a is not null and v_b is not null) then exit; end if;
   if v_a is not null and v_b is null then
-   v_rounds:=v_bracket->'rounds'->(v_r-1)->(v_m*2+1);
-   if coalesce(v_rounds->>'a','')<>'' or coalesce(v_rounds->>'b','')<>'' then exit; end if;
+   if not public.world_championship_branch_empty(v_bracket,v_r-1,v_m*2+1) then exit; end if;
   elsif v_b is not null and v_a is null then
-   v_rounds:=v_bracket->'rounds'->(v_r-1)->(v_m*2);
-   if coalesce(v_rounds->>'a','')<>'' or coalesce(v_rounds->>'b','')<>'' then exit; end if;
+   if not public.world_championship_branch_empty(v_bracket,v_r-1,v_m*2) then exit; end if;
   end if;
   v_winner:=coalesce(v_a,v_b);
   v_bracket:=jsonb_set(v_bracket,array['rounds',v_r::text,v_m::text,'winner'],to_jsonb(v_winner),true);

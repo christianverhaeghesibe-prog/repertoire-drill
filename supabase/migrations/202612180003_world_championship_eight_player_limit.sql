@@ -26,3 +26,56 @@ begin
  if v_bad then raise exception 'Bracket contains an unregistered player'; end if;
  update public.world_championships set bracket=p_bracket,status='in_progress',updated_at=now() where id=p_tournament_id returning * into v_event; return to_jsonb(v_event);
 end $$;
+
+create or replace function public.world_championship_branch_empty(p_bracket jsonb,p_round integer,p_match integer) returns boolean language plpgsql immutable set search_path=public as $$
+declare v_game jsonb;
+begin
+ if p_round<0 or p_match<0 then return true; end if;
+ v_game:=p_bracket->'rounds'->p_round->p_match;
+ if v_game is null then return true; end if;
+ if v_game->>'a' is not null or v_game->>'b' is not null or v_game->>'winner' is not null then return false; end if;
+ if p_round<=1 then return true; end if;
+ return public.world_championship_branch_empty(p_bracket,p_round-1,p_match*2)
+    and public.world_championship_branch_empty(p_bracket,p_round-1,p_match*2+1);
+end $$;
+revoke all on function public.world_championship_branch_empty(jsonb,integer,integer) from public;
+
+create or replace function public.report_world_championship_result(p_tournament_id uuid,p_round integer,p_match integer,p_winner uuid,p_score text default '') returns jsonb language plpgsql security definer set search_path=public as $$
+declare v_event public.world_championships%rowtype; v_bracket jsonb; v_rounds jsonb; v_game jsonb; v_a text; v_b text; v_r integer; v_m integer; v_winner text; v_side text;
+begin
+ if auth.uid() is null or not exists(select 1 from public.workspace_access wa where lower(wa.email)=lower(auth.jwt()->>'email')) then raise exception 'Approved workspace access is required'; end if;
+ select * into v_event from public.world_championships where id=p_tournament_id for update;
+ if not found or v_event.created_by<>auth.uid() then raise exception 'Only the organiser can record results'; end if;
+ if v_event.status<>'in_progress' or p_round<0 or p_round>3 or p_match<0 then raise exception 'Invalid tournament or match'; end if;
+ v_bracket:=v_event.bracket; v_rounds:=v_bracket->'rounds';
+ if p_match>=jsonb_array_length(v_rounds->p_round) then raise exception 'Match not found'; end if;
+ v_game:=v_rounds->p_round->p_match; v_a:=v_game->>'a'; v_b:=v_game->>'b';
+ if v_a is null or v_b is null then raise exception 'Both players must be assigned before a result can be recorded'; end if;
+ if v_game->>'winner' is not null then raise exception 'This match already has a result'; end if;
+ if p_winner::text not in (v_a,v_b) then raise exception 'Winner must be one of the two players'; end if;
+ v_bracket:=jsonb_set(v_bracket,array['rounds',p_round::text,p_match::text,'winner'],to_jsonb(p_winner::text),true);
+ v_bracket:=jsonb_set(v_bracket,array['rounds',p_round::text,p_match::text,'score'],to_jsonb(left(coalesce(p_score,''),24)),true);
+ if p_round=3 then update public.world_championships set bracket=v_bracket,status='completed',updated_at=now() where id=p_tournament_id returning * into v_event; return to_jsonb(v_event); end if;
+ v_r:=p_round+1; v_m:=p_match/2; v_side:=case when p_match%2=0 then 'a' else 'b' end;
+ v_bracket:=jsonb_set(v_bracket,array['rounds',v_r::text,v_m::text,v_side],to_jsonb(p_winner::text),true);
+ loop
+  v_game:=v_bracket->'rounds'->v_r->v_m;
+  if v_game->>'winner' is not null then exit; end if;
+  v_a:=v_game->>'a'; v_b:=v_game->>'b';
+  if (v_a is null and v_b is null) or (v_a is not null and v_b is not null) then exit; end if;
+  if v_a is not null and v_b is null then
+   if not public.world_championship_branch_empty(v_bracket,v_r-1,v_m*2+1) then exit; end if;
+  elsif v_b is not null and v_a is null then
+   if not public.world_championship_branch_empty(v_bracket,v_r-1,v_m*2) then exit; end if;
+  end if;
+  v_winner:=coalesce(v_a,v_b);
+  v_bracket:=jsonb_set(v_bracket,array['rounds',v_r::text,v_m::text,'winner'],to_jsonb(v_winner),true);
+  if v_r=3 then update public.world_championships set bracket=v_bracket,status='completed',updated_at=now() where id=p_tournament_id returning * into v_event; return to_jsonb(v_event); end if;
+  v_side:=case when v_m%2=0 then 'a' else 'b' end; v_m:=v_m/2; v_r:=v_r+1;
+  v_bracket:=jsonb_set(v_bracket,array['rounds',v_r::text,v_m::text,v_side],to_jsonb(v_winner),true);
+ end loop;
+ update public.world_championships set bracket=v_bracket,updated_at=now() where id=p_tournament_id returning * into v_event; return to_jsonb(v_event);
+end $$;
+
+revoke all on function public.report_world_championship_result(uuid,integer,integer,uuid,text) from public;
+grant execute on function public.report_world_championship_result(uuid,integer,integer,uuid,text) to authenticated;
