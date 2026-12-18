@@ -771,7 +771,7 @@ useEffect(()=>{
     if(response.ok){
      const body=await response.text();
      for(const line of body.split("\n").filter(Boolean)){
-      try{const g=JSON.parse(line),account=username.trim().toLowerCase(),whiteId=String(g.players?.white?.user?.id||g.players?.white?.user?.name||"").toLowerCase(),blackId=String(g.players?.black?.user?.id||g.players?.black?.user?.name||"").toLowerCase(),userColor=whiteId===account?"white":blackId===account?"black":"",result=g.winner?(g.winner==="white"?"1-0":"0-1"):"½-½",outcome=result==="½-½"?"draw":userColor?(result==="1-0"?(userColor==="white"?"win":"loss"):(userColor==="black"?"win":"loss")):"unknown";collected.push({id:g.id,white:g.players?.white?.user?.name||"Anonymous",black:g.players?.black?.user?.name||"Anonymous",result,outcome,userColor,opening:g.opening?.name||"Unclassified",eco:g.opening?.eco||"—",date:g.createdAt?new Date(g.createdAt).toLocaleDateString():"—",url:"https://lichess.org/"+g.id,pgn:g.pgn||"",source:"Lichess",timeClass:g.speed||"other",timeControl:g.clock?g.clock.initial+"+"+g.clock.increment:"",timestamp:g.createdAt?Math.floor(g.createdAt/1000):0})}catch{}}
+      try{const g=JSON.parse(line),account=username.trim().toLowerCase(),whiteId=String(g.players?.white?.user?.id||g.players?.white?.user?.name||"").toLowerCase(),blackId=String(g.players?.black?.user?.id||g.players?.black?.user?.name||"").toLowerCase(),userColor=whiteId===account?"white":blackId===account?"black":"",result=g.winner?(g.winner==="white"?"1-0":"0-1"):"½-½",outcome=result==="½-½"?"draw":userColor?(result==="1-0"?(userColor==="white"?"win":"loss"):(userColor==="black"?"win":"loss")):"unknown";collected.push({id:g.id,white:g.players?.white?.user?.name||"Anonymous",black:g.players?.black?.user?.name||"Anonymous",whiteRating:Number(g.players?.white?.rating)||null,blackRating:Number(g.players?.black?.rating)||null,result,outcome,userColor,opening:g.opening?.name||"Unclassified",eco:g.opening?.eco||"—",date:g.createdAt?new Date(g.createdAt).toLocaleDateString():"—",url:"https://lichess.org/"+g.id,pgn:g.pgn||"",source:"Lichess",timeClass:g.speed||"other",timeControl:g.clock?g.clock.initial+"+"+g.clock.increment:"",timestamp:g.createdAt?Math.floor(g.createdAt/1000):0})}catch{}}
     }
    }catch(error){console.warn("Lichess account stats refresh unavailable",error)}
   }
@@ -785,14 +785,14 @@ useEffect(()=>{
       const data=await response.json();
       for(const g of (data.games||[]).slice().reverse()){
        const account=chessComProfile.username.toLowerCase(),userIsWhite=String(g.white?.username||"").toLowerCase()===account,userIsBlack=String(g.black?.username||"").toLowerCase()===account,result=g.white?.result==="win"?"1-0":g.black?.result==="win"?"0-1":"½-½",userColor=userIsWhite?"white":userIsBlack?"black":"",outcome=result==="½-½"?"draw":userIsWhite?(result==="1-0"?"win":"loss"):userIsBlack?(result==="0-1"?"win":"loss"):"unknown",eco=g.eco?g.eco.split("/").pop():"—";
-       collected.push({id:"chesscom-"+(g.uuid||g.url),white:g.white?.username||"White",black:g.black?.username||"Black",result,outcome,userColor,opening:g.tournament?"Tournament game":(eco!=="—"?"Opening "+eco:"Chess.com game"),eco,date:g.end_time?new Date(g.end_time*1000).toLocaleDateString():"—",url:g.url,pgn:g.pgn||"",source:"Chess.com",timeClass:g.time_class||"other",timeControl:g.time_control||"",timestamp:g.end_time||0});
+       collected.push({id:"chesscom-"+(g.uuid||g.url),white:g.white?.username||"White",black:g.black?.username||"Black",whiteRating:Number(g.white?.rating)||null,blackRating:Number(g.black?.rating)||null,result,outcome,userColor,opening:g.tournament?"Tournament game":(eco!=="—"?"Opening "+eco:"Chess.com game"),eco,date:g.end_time?new Date(g.end_time*1000).toLocaleDateString():"—",url:g.url,pgn:g.pgn||"",source:"Chess.com",timeClass:g.time_class||"other",timeControl:g.time_control||"",timestamp:g.end_time||0});
       }
      }
     }
    }catch(error){console.warn("Chess.com account stats refresh unavailable",error)}
   }
   if(!cancelled&&collected.length){
-   setGames(old=>{const byId=new Map(old.map(g=>[g.id,g]));for(const g of collected)byId.set(g.id,g);return [...byId.values()].sort((a,b)=>(b.timestamp||0)-(a.timestamp||0)).slice(0,400)});
+   setGames(old=>{const byId=new Map(normalizeGameRatings(old).map(g=>[g.id,g]));for(const incoming of collected){const previous=byId.get(incoming.id)||{};const merged={...previous,...incoming,whiteRating:incoming.whiteRating||previous.whiteRating||ratingFromPgn(incoming.pgn||previous.pgn,"white"),blackRating:incoming.blackRating||previous.blackRating||ratingFromPgn(incoming.pgn||previous.pgn,"black")};byId.set(incoming.id,merged)}return normalizeGameRatings([...byId.values()].sort((a,b)=>(b.timestamp||0)-(a.timestamp||0)).slice(0,400))});
   }
  };
  syncAccountGames();
