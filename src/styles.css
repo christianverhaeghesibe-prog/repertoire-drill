@@ -2386,3 +2386,7 @@ body:has(.app-shell.opening-drill-mode){background:#10131b!important;overflow-x:
 .opening-exercises-library .opening-catalog{margin:0}
 .opening-exercises-library .opening-card{cursor:pointer}
 @media(max-width:680px){.opening-exercises-heading{align-items:flex-start;flex-direction:column}.opening-exercises-library .opening-library-controls{align-items:stretch}.opening-exercises-library .opening-library-controls .searchbox{width:100%}}
+
+.opening-line-group{margin:12px 0 16px;padding:12px;border:1px solid var(--line);border-radius:11px;background:color-mix(in srgb,var(--card) 86%,transparent)}
+.opening-line-group-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.opening-line-group-head b{font-size:13px}.opening-line-group-head span{font:9px "DM Mono",monospace;color:var(--muted)}
+.opening-line-group>p{margin:5px 0 10px;color:var(--muted);font-size:10px;line-height:1.5}.opening-line-group .opening-variation-list{max-height:430px}
