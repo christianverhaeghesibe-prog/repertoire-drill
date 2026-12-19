@@ -1196,7 +1196,7 @@ return <div className={"app-shell "+(page!=="home"?"non-home-page ":"")+"anime-t
   <div className="mw-random-opening-intro"><span>YOUR REPERTOIRE · TWO SEPARATE TRAINING POOLS</span><h2>Which side are you practising?</h2><p>No opening names to choose and no schedule to manage. Pick a colour and start playing.</p></div>
   <div className="mw-random-opening-grid">
    {["White","Black"].map(side=>{const count=repertoire.filter(item=>item.colour===side&&item.moves?.trim()).length;return <article className={"mw-random-opening-card mw-random-"+side.toLowerCase()} key={side}>
-    <div className="mw-random-opening-piece" aria-hidden="true">{side==="White"?"♔":"♚"}</div>
+    <div className={"mw-random-opening-piece mw-random-opening-piece-"+side.toLowerCase()} role="img" aria-label={side+" chess pieces"}><span aria-hidden="true">{side==="White"?"♔":"♚"}</span><small>{side.toUpperCase()}</small></div>
     <div className="mw-random-opening-copy"><small>{side.toUpperCase()} REPERTOIRE</small><h2>Play as {side}</h2><p>{side==="White"?"Practise your saved first-move systems and White variations.":"Practise your saved defences and Black variations."}</p><span>{count} playable {count===1?"line":"lines"} available</span></div>
     <button className="mw-random-opening-start" disabled={!count} onClick={()=>startOpeningExerciseSession(side)}><Target size={16}/> {count?"Start random practice":"No lines saved yet"} <ArrowRight size={15}/></button>
    </article>})}
@@ -1219,7 +1219,7 @@ return <div className={"app-shell "+(page!=="home"?"non-home-page ":"")+"anime-t
       <div className="mw-opening-drill-status"><span className={drillIndex>=drill.moves.length?"complete":""}>{drillMessage}</span><small>{drillIndex>=drill.moves.length?"All prepared moves completed":drillHint?"Hint is visible on the board":"No future moves are shown"}</small></div>
     </section>
     <aside className="mw-opening-drill-coach">
-      {lineCelebration!=="none"&&<div className={"mw-line-celebration mw-celebration-"+lineCelebration} role="status"><b>{lineCelebration==="fireworks"?"✦ ✧ ✦":"🎉"}</b><span>Line completed!</span></div>}<div className="mw-opening-drill-coach-icon">♞</div>
+      {lineCelebration!=="none"&&<div className={"mw-line-celebration mw-celebration-"+lineCelebration} role="status"><b>{lineCelebration==="fireworks"?"✦ ✧ ✦":"🎉"}</b><span>Line completed!</span></div>}<div className="mw-opening-drill-coach-icon" aria-hidden="true"><Brain size={28} strokeWidth={2.2}/></div>
       <small>ZEROHEROCHESS COACH</small>
       <h2>{drillIndex>=drill.moves.length?"Excellent work!":drill.lastCorrectMove?"Good move.":"Find the move."}</h2>
       <p>{drillIndex>=drill.moves.length?"You completed this repertoire line. The opponent’s replies were played automatically.":drill.lastCorrectMove?explainMove(drill.lastCorrectMove):"Recall your saved line and play the next move. The answer stays hidden until you choose to reveal a hint."}</p>
