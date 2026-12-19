@@ -708,7 +708,7 @@ async function openLibraryOpening(item){
      if(evaluation)setOpeningEngineResults(old=>({...old,[choices[index].key]:evaluation}));
      setOpeningEngineProgress(index+1);
     }
-   }catch(engineError){flash("Stockfish evaluation stopped: "+(engineError.message||"engine error")+". Unrated lines are hidden.");}
+   }catch(engineError){flash("Stockfish evaluation stopped: "+(engineError.message||"engine error")+". The verified playable lines remain available without scores.");}
    finally{worker.terminate();setOpeningEngineBusy(false)}
   }
   if(choices.length<50)flash("Lichess returned "+choices.length+" verified playable lines for this opening. The library shows all lines the master database provides.");
