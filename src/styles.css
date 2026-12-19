@@ -3494,3 +3494,21 @@ body:has(.app-shell.opening-drill-mode){background:#10131b!important;overflow-x:
 .zh-repertoire-line-copy b{display:block;color:#fff;font-size:14px}.zh-repertoire-line-copy small{display:block;margin:5px 0;color:#bdcbd8;font-size:11px}.zh-repertoire-line-copy p{color:#e0e8ef;font-size:12px;line-height:1.6;overflow-wrap:anywhere}.zh-repertoire-line-copy .practice-btn{margin-top:5px}
 @media(max-width:760px){.middlegame-study{grid-template-columns:1fr}.zh-repertoire-detail-hero{grid-template-columns:1fr}.zh-repertoire-detail-board{max-width:340px}.zh-repertoire-line-card{grid-template-columns:110px minmax(0,1fr)}.zh-selected-opening-board{width:70px;flex-basis:70px}}
 @media(max-width:480px){.zh-repertoire-line-card{grid-template-columns:1fr}.zh-repertoire-line-board{max-width:180px}.zh-selected-opening-card{align-items:flex-start;flex-wrap:wrap}}
+
+
+/* Opening detail typography: keep descriptions and move lists readable on dark cards. */
+.opening-detail-page{background:#17212b!important;border-color:#536170!important;color:#edf3f8!important}
+.opening-detail-toolbar h2{color:#fff!important}
+.opening-detail-eco,.opening-detail-meta>span{color:#d8e2eb!important}
+.opening-detail-meta p,.opening-detail-meta small,.opening-line-heading p,.opening-line-group>p,.opening-detail-page .micro{color:#c8d4df!important;opacity:1!important;line-height:1.65}
+.opening-line{background:#202d39!important;border:1px solid #536170!important;border-radius:13px;padding:18px!important;color:#edf3f8!important}
+.opening-line-heading b,.opening-line-group-head b,.opening-selected-line small{color:#fff!important}
+.opening-variation{background:#263543!important;border-color:#526578!important;color:#f0f5f9!important}
+.opening-variation strong{color:#fff!important}.opening-variation small{color:#d2deea!important}.opening-variation>span{color:#e4ebf2!important}
+.opening-variation.selected{background:#30483d!important;border-color:#9bbf87!important}
+.opening-selected-line{background:#17212b!important;border-color:#536170!important;color:#f0f5f9!important}
+.opening-selected-line p{color:#e4ebf2!important;line-height:1.7;overflow-wrap:anywhere}
+.opening-detail-actions .chip{color:#edf3f8!important;border-color:#657789!important;background:#263543!important}
+.opening-detail-actions .primary{background:#a7c58e!important;color:#142017!important}
+.mw-repertoire-row-copy>b,.mw-repertoire-row-copy>span{color:#f1f5f8!important}
+.mw-repertoire-row-copy .chip{margin-top:8px}
