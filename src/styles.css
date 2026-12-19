@@ -3826,3 +3826,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .zh-carousel-hint span{color:#b79aff;font-size:15px}
 @media(max-width:850px){.zh-home-topics-heading{align-items:flex-start;flex-direction:column;gap:12px}.zh-topic-card{flex-basis:clamp(255px,68vw,360px);height:285px}}
 @media(max-width:520px){.zh-home-topics{margin-top:22px}.zh-home-topics-heading h2{font-size:23px}.zh-carousel-controls{width:100%;justify-content:flex-end}.zh-carousel-controls p{margin-right:auto}.zh-topic-card{flex-basis:82vw;height:275px}.zh-topic-card-content{padding:20px}}
+
+/* Clean homepage: one consistent square-card carousel for every page */
+.zh-topic-card{flex:0 0 285px;height:auto;aspect-ratio:1/1;border-radius:18px}
+.zh-topic-card-content{padding:21px}
+.zh-topic-card-content>b{font-size:23px}
+.zh-topic-card-content>span{font-size:11px}
+.zh-topic-card-content>em{margin-top:5px}
+.zh-home-topics{margin-top:26px}
+@media(max-width:850px){.zh-topic-card{flex-basis:260px;aspect-ratio:1/1;height:auto}}
+@media(max-width:520px){.zh-topic-card{flex-basis:78vw;max-width:310px;aspect-ratio:1/1;height:auto}}
