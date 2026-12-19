@@ -4643,3 +4643,157 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   .app-shell .mw-random-opening-piece {width:64px;height:76px;flex-basis:64px}
   .app-shell .mw-random-opening-piece>span {font-size:41px}
 }
+
+
+/* SITE-WIDE ICON CONSISTENCY — one clear Lucide treatment across every page. */
+.app-shell svg.lucide,
+.app-shell button svg.lucide,
+.app-shell a svg.lucide {
+  flex: 0 0 auto;
+  stroke-width: 2.1;
+  vector-effect: non-scaling-stroke;
+}
+.app-shell .page-content button > svg.lucide,
+.app-shell .page-content a > svg.lucide {
+  vertical-align: middle;
+}
+.app-shell .sidebar nav button > svg.lucide {
+  color: #b7c5d8;
+}
+.app-shell .sidebar nav button.nav-active > svg.lucide,
+.app-shell .sidebar nav button:hover > svg.lucide {
+  color: #f0a16f;
+}
+.app-shell .page-content .card-title > svg.lucide,
+.app-shell .page-content .section-title > svg.lucide,
+.app-shell .page-content .page-heading svg.lucide {
+  color: #a9c5ed;
+}
+.app-shell .page-content .empty > svg.lucide,
+.app-shell .page-content .empty-state > svg.lucide {
+  color: #f0a16f;
+}
+.app-shell .page-content button:disabled > svg.lucide {
+  opacity: .65;
+}
+
+/* Chess-piece indicators use the same legible light/dark contrast everywhere. */
+.app-shell .mw-player-piece {
+  display: inline-grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  flex: 0 0 25px;
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 7px;
+  font-family: "DejaVu Sans", "Segoe UI Symbol", serif;
+  font-size: 17px;
+  line-height: 1;
+}
+.app-shell .mw-player-piece.white {
+  color: #fff;
+  background: #39485a;
+  border-color: #68798d;
+  -webkit-text-stroke: .45px #263344;
+  text-shadow: 0 1px 2px #101722;
+}
+.app-shell .mw-player-piece.black {
+  color: #202a38;
+  background: #d7e0eb;
+  border-color: #aebdce;
+  -webkit-text-stroke: .35px #f7f9fc;
+  text-shadow: 0 1px 1px #fff;
+}
+
+/* My Selected Openings: give the board its own real grid column so copy never sits underneath it. */
+.app-shell .mw-repertoire-list.mw-repertoire-opening-groups .zh-repertoire-opening-group {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr) auto 36px;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  padding: 14px;
+}
+.app-shell .mw-repertoire-list.mw-repertoire-opening-groups .zh-selected-opening-board {
+  display: block;
+  width: 104px;
+  height: 104px;
+  min-width: 0;
+  flex: none;
+  overflow: hidden;
+  border: 1px solid rgba(166,190,224,.2);
+  border-radius: 9px;
+}
+.app-shell .mw-repertoire-list.mw-repertoire-opening-groups .zh-selected-opening-board .board {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  aspect-ratio: 1;
+}
+.app-shell .mw-repertoire-list.mw-repertoire-opening-groups .mw-repertoire-row-copy {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.app-shell .mw-repertoire-list.mw-repertoire-opening-groups .mw-repertoire-row-copy b {
+  color: #f3f6fc;
+  font-size: 15px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.app-shell .mw-repertoire-list.mw-repertoire-opening-groups .mw-repertoire-row-copy > span,
+.app-shell .mw-repertoire-list.mw-repertoire-opening-groups .mw-repertoire-row-copy > small {
+  color: #b9c7d9;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.app-shell .mw-repertoire-list.mw-repertoire-opening-groups .mw-repertoire-row-copy .zh-opening-group-hint {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #a9c7ef;
+  font-weight: 800;
+}
+.app-shell .mw-repertoire-list.mw-repertoire-opening-groups .practice-btn {
+  align-self: center;
+  white-space: nowrap;
+}
+.app-shell .mw-repertoire-list.mw-repertoire-opening-groups .mw-repertoire-delete {
+  align-self: center;
+}
+@media (max-width: 760px) {
+  .app-shell .mw-repertoire-list.mw-repertoire-opening-groups .zh-repertoire-opening-group {
+    grid-template-columns: 80px minmax(0, 1fr) auto 34px;
+    gap: 12px;
+  }
+  .app-shell .mw-repertoire-list.mw-repertoire-opening-groups .zh-selected-opening-board {
+    width: 80px;
+    height: 80px;
+  }
+}
+@media (max-width: 560px) {
+  .app-shell .mw-repertoire-list.mw-repertoire-opening-groups .zh-repertoire-opening-group {
+    grid-template-columns: 68px minmax(0, 1fr) 32px;
+    align-items: start;
+    gap: 10px;
+    padding: 11px;
+  }
+  .app-shell .mw-repertoire-list.mw-repertoire-opening-groups .zh-selected-opening-board {
+    width: 68px;
+    height: 68px;
+  }
+  .app-shell .mw-repertoire-list.mw-repertoire-opening-groups .mw-repertoire-row-copy {
+    align-self: center;
+  }
+  .app-shell .mw-repertoire-list.mw-repertoire-opening-groups .practice-btn {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: start;
+    margin-top: 2px;
+  }
+  .app-shell .mw-repertoire-list.mw-repertoire-opening-groups .mw-repertoire-delete {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}
