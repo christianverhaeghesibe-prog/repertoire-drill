@@ -3836,3 +3836,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .zh-home-topics{margin-top:26px}
 @media(max-width:850px){.zh-topic-card{flex-basis:260px;aspect-ratio:1/1;height:auto}}
 @media(max-width:520px){.zh-topic-card{flex-basis:78vw;max-width:310px;aspect-ratio:1/1;height:auto}}
+
+
+/* Separate Casual and Competitive play destinations */
+.mw-online-casual-intro{display:flex;align-items:center;gap:18px;margin:8px 0 20px;padding:24px;border:1px solid rgba(133,155,194,.24);border-radius:18px;background:radial-gradient(ellipse at 92% 10%,rgba(72,105,154,.2),transparent 40%),linear-gradient(135deg,#17233a,#10192b)}
+.mw-online-casual-intro>span{display:grid;place-items:center;flex:0 0 52px;width:52px;height:52px;border-radius:15px;background:rgba(105,144,195,.16);color:#a9c7ef}
+.mw-online-casual-intro small{display:block;margin-bottom:7px;color:#a8bdd9;font:800 9px "DM Mono",monospace;letter-spacing:1.6px}
+.mw-online-casual-intro h2{margin:0;color:#f4f7ff;font-size:clamp(22px,2.4vw,30px);letter-spacing:-.7px}
+.mw-online-casual-intro p{margin:7px 0 0;color:#aab8cf;font-size:12px;line-height:1.6}
+.mw-online-play-page:has(.mw-rank-overview) .mw-online-quick-card{margin-top:18px}
+.mw-online-play-page:has(.mw-rank-overview) .mw-online-play-title{margin-bottom:18px}
+@media(max-width:520px){.mw-online-casual-intro{align-items:flex-start;padding:18px;gap:13px}.mw-online-casual-intro>span{flex-basis:42px;width:42px;height:42px}}
