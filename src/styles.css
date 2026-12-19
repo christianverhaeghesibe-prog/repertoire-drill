@@ -4797,3 +4797,69 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     grid-row: 1;
   }
 }
+
+
+/* Community & Fair Play — shared ZeroHeroChess premium workspace language. */
+.app-shell .zh-community{display:grid;gap:18px;color:#f5f2eb}
+.app-shell .zh-community-hero{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:clamp(22px,3vw,34px);border:1px solid rgba(151,177,218,.2);border-radius:16px;background:linear-gradient(115deg,rgba(17,29,49,.97),rgba(25,34,58,.95));}
+.app-shell .zh-community-hero small,.app-shell .zh-community-card-head small{color:#a9c5ed;font-size:10px;font-weight:850;letter-spacing:1.5px}
+.app-shell .zh-community-hero h1{font-size:clamp(28px,4vw,42px);margin:8px 0}
+.app-shell .zh-community-hero p{max-width:720px;color:#c0cada;margin:0;line-height:1.65}
+.app-shell .zh-community-hero-mark{display:grid;place-items:center;gap:7px;min-width:94px;color:#b8d0f4}
+.app-shell .zh-community-hero-mark b{font-size:9px;letter-spacing:1.5px}
+.app-shell .zh-community-tabs{display:flex;flex-wrap:wrap;gap:8px;padding:7px;border:1px solid rgba(180,198,225,.14);border-radius:12px;background:rgba(13,20,33,.72)}
+.app-shell .zh-community-tab{display:flex;align-items:center;gap:8px;min-height:39px;padding:0 13px;border:1px solid transparent;border-radius:8px;background:transparent;color:#c4cede;font-weight:750;font-size:12px;cursor:pointer}
+.app-shell .zh-community-tab.active{color:#fff;background:rgba(130,165,216,.15);border-color:rgba(153,185,231,.28)}
+.app-shell .zh-community-tab b{display:grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:20px;background:#d17a4f;color:#fff;font-size:10px}
+.app-shell .zh-community-columns{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(270px,.8fr);gap:16px}
+.app-shell .zh-community-card{min-width:0;padding:20px;border:1px solid rgba(173,193,222,.16);border-radius:14px;background:rgba(18,26,40,.88)}
+.app-shell .zh-community-card-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:17px;color:#a9c5ed}
+.app-shell .zh-community-card-head h2{color:#f5f2eb;font-size:19px;margin:5px 0 0}
+.app-shell .zh-community-form{display:grid;gap:13px}
+.app-shell .zh-community-form label,.app-shell .zh-community-admin-controls label{display:grid;gap:6px;color:#dbe4f1;font-size:12px;font-weight:750}
+.app-shell .zh-community-form input,.app-shell .zh-community-form select,.app-shell .zh-community-form textarea,.app-shell .zh-community-admin-tools input,.app-shell .zh-community-admin-tools select,.app-shell .zh-community-admin-controls select,.app-shell .zh-community-notes input{width:100%;min-width:0;padding:11px 12px;border:1px solid rgba(170,190,220,.22);border-radius:8px;background:#111b2b;color:#f5f2eb;font:inherit;font-size:13px}
+.app-shell .zh-community-form textarea{resize:vertical;line-height:1.6}
+.app-shell .zh-community-form-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.app-shell .zh-community-form-foot small,.app-shell .zh-community-side p,.app-shell .zh-community-disclaimer{color:#9eacc0;font-size:11px;line-height:1.6}
+.app-shell .zh-community-side ol{display:grid;gap:15px;margin:0;padding-left:22px}
+.app-shell .zh-community-side li{padding-left:4px;color:#dce5f2}
+.app-shell .zh-community-side li b,.app-shell .zh-community-side li span{display:block}
+.app-shell .zh-community-side li span{margin-top:4px;color:#aebbd0;font-size:12px;line-height:1.55}
+.app-shell .zh-community-submission,.app-shell .zh-community-admin-item{padding:16px 0;border-top:1px solid rgba(173,193,222,.13)}
+.app-shell .zh-community-submission-top,.app-shell .zh-community-admin-item-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.app-shell .zh-community-kind,.app-shell .zh-community-status{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border-radius:6px;background:rgba(137,160,192,.13);color:#c6d6ec;font-size:10px;font-weight:850;text-transform:uppercase;letter-spacing:.5px}
+.app-shell .zh-community-kind.bug{color:#ffc19d;background:rgba(209,122,79,.14)}
+.app-shell .zh-community-kind.suggestion{color:#b9d1ff;background:rgba(104,143,205,.16)}
+.app-shell .zh-community-status.new{color:#ffc19d}.app-shell .zh-community-status.resolved{color:#9ed6b3}.app-shell .zh-community-status.in_progress{color:#b9d1ff}
+.app-shell .zh-community-submission h3,.app-shell .zh-community-admin-item h3{margin:12px 0 5px;color:#f6f7fa;font-size:15px}
+.app-shell .zh-community-submission p,.app-shell .zh-community-admin-item>p,.app-shell .zh-community-rules p{color:#bdc8d8;font-size:12px;line-height:1.7;white-space:pre-wrap}
+.app-shell .zh-community-submission>small,.app-shell .zh-community-admin-item-head>small,.app-shell .zh-community-meta{color:#95a5ba;font-size:10px}
+.app-shell .zh-community-empty,.app-shell .zh-community-loading{display:grid;place-items:center;gap:9px;padding:38px 12px;color:#9eacc0;text-align:center}
+.app-shell .zh-community-empty b{color:#eaf0f8}.app-shell .zh-community-empty span{font-size:12px}
+.app-shell .zh-community-alert{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid rgba(112,177,139,.25);border-radius:9px;background:rgba(54,116,79,.13);color:#bde4ca;font-size:12px}
+.app-shell .zh-community-alert.error{border-color:rgba(220,120,105,.3);background:rgba(150,55,50,.12);color:#ffc0b5}
+.app-shell .zh-community-alert button{border:0;background:transparent;color:inherit;font-size:18px}
+.app-shell .zh-community-rule-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.app-shell .zh-community-rule-grid article{padding:13px;border:1px solid rgba(173,193,222,.13);border-radius:9px;background:rgba(130,160,200,.045)}
+.app-shell .zh-community-rule-grid b,.app-shell .zh-community-rule-list b{color:#e8eff9;font-size:12px}
+.app-shell .zh-community-rule-grid p{margin:6px 0 0}
+.app-shell .zh-community-rule-list{display:grid;gap:3px}
+.app-shell .zh-community-rule-list p{margin:0;padding:9px 0;border-bottom:1px solid rgba(173,193,222,.1)}
+.app-shell .zh-community-disclaimer{margin-top:14px;padding-top:12px;border-top:1px solid rgba(173,193,222,.12)}
+.app-shell .zh-community-admin-count{display:flex;align-items:baseline;gap:5px;color:#9eacc0;font-size:10px}.app-shell .zh-community-admin-count b{color:#f5f2eb;font-size:19px;margin-left:9px}
+.app-shell .zh-community-admin-tools{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:8px}
+.app-shell .zh-community-search{display:flex;align-items:center;gap:8px;flex:1;min-width:210px;padding-left:10px;border:1px solid rgba(170,190,220,.2);border-radius:8px;color:#9fb4d0}
+.app-shell .zh-community-search input{border:0;background:transparent;outline:0}
+.app-shell .zh-community-admin-tools>select{width:auto;min-width:135px}
+.app-shell .zh-community-admin-item-head>small{margin-left:auto}
+.app-shell .zh-community-meta{margin:8px 0 12px}
+.app-shell .zh-community-admin-controls{max-width:220px}
+.app-shell .zh-community-notes{margin-top:13px;padding:12px;border-radius:9px;background:rgba(8,14,24,.55)}
+.app-shell .zh-community-notes>b{color:#dbe7f7;font-size:11px}
+.app-shell .zh-community-notes>p{margin:8px 0;color:#c0cada;font-size:11px;white-space:pre-wrap}
+.app-shell .zh-community-notes>p small{display:block;margin-top:3px;color:#8292a9;font-size:9px}
+.app-shell .zh-community-notes>div{display:flex;gap:8px;margin-top:10px}
+.app-shell .zh-community-footer{display:flex;align-items:center;gap:8px;color:#91a1b6;font-size:10px}
+.app-shell .zh-community-rules{display:grid;gap:14px}
+@media(max-width:850px){.app-shell .zh-community-columns{grid-template-columns:1fr}}
+@media(max-width:620px){.app-shell .zh-community-hero{align-items:flex-start;padding:20px}.app-shell .zh-community-hero-mark{min-width:55px}.app-shell .zh-community-hero-mark b{display:none}.app-shell .zh-community-card{padding:15px}.app-shell .zh-community-rule-grid{grid-template-columns:1fr}.app-shell .zh-community-form-foot{align-items:stretch}.app-shell .zh-community-form-foot button{width:100%}.app-shell .zh-community-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.app-shell .zh-community-tab{justify-content:center;padding:0 7px;font-size:11px}.app-shell .zh-community-admin-tools{align-items:stretch}.app-shell .zh-community-admin-tools>select{width:100%}.app-shell .zh-community-notes>div{flex-direction:column}}
