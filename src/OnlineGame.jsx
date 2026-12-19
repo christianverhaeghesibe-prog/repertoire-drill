@@ -43,7 +43,8 @@ export default function OnlineGame({roomId,user,onBack,gameInterface={}}){
  const [room,setRoom]=useState(null),[game,setGame]=useState(()=>new Chess()),[selected,setSelected]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState(""),[now,setNow]=useState(Date.now()),[ratingResult,setRatingResult]=useState(null),[ratingGames,setRatingGames]=useState(0),[showPromotion,setShowPromotion]=useState(true),[pieceStyle,setPieceStyle]=useState(()=>{try{const saved=localStorage.getItem("gm-lines-piece-style");return /^[a-z-]+$/.test(saved||"")?saved:"cburnett"}catch{return "cburnett"}});
  const [voiceState,setVoiceState]=useState("off"),[micReady,setMicReady]=useState(false),[opponentMuted,setOpponentMuted]=useState(false),[reportReason,setReportReason]=useState("suspected_smurfing"),[reportDetails,setReportDetails]=useState(""),[reportOpen,setReportOpen]=useState(false),[reportBusy,setReportBusy]=useState(false),[reportMessage,setReportMessage]=useState("");
  const audioRef=useRef(null),pcRef=useRef(null),streamRef=useRef(null),channelRef=useRef(null),queuedCandidates=useRef([]),clockExpiryAttempted=useRef(""),processedSignals=useRef(new Set());
- const focusStats=useRef({startedAt:0,awayStartedAt:0,departures:0,totalAwayMs:0,longestAwayMs:0});\n const behaviorFinalized=useRef(false);
+ const focusStats=useRef({startedAt:0,awayStartedAt:0,departures:0,totalAwayMs:0,longestAwayMs:0});
+ const behaviorFinalized=useRef(false);
  useEffect(()=>{if(room?.status!=="playing"){if(focusStats.current.awayStartedAt){const duration=Math.max(0,Date.now()-focusStats.current.awayStartedAt);focusStats.current.totalAwayMs+=duration;focusStats.current.longestAwayMs=Math.max(focusStats.current.longestAwayMs,duration);focusStats.current.awayStartedAt=0}return}if(!focusStats.current.startedAt)focusStats.current.startedAt=Date.now();const onVisibility=()=>{const stats=focusStats.current;if(document.visibilityState==="hidden"){if(!stats.awayStartedAt){stats.departures+=1;stats.awayStartedAt=Date.now()}}else if(stats.awayStartedAt){const duration=Math.max(0,Date.now()-stats.awayStartedAt);stats.totalAwayMs+=duration;stats.longestAwayMs=Math.max(stats.longestAwayMs,duration);stats.awayStartedAt=0}};document.addEventListener("visibilitychange",onVisibility);return()=>document.removeEventListener("visibilitychange",onVisibility)},[room?.status,roomId]);
  useEffect(()=>{const update=e=>setPieceStyle(e.detail||"cburnett");window.addEventListener("mw-piece-style",update);return()=>window.removeEventListener("mw-piece-style",update)},[]);
  const loadRoom=useCallback(async()=>{const {data,error}=await supabase.from("challenge_rooms").select("*").eq("id",roomId).single();if(error){setError(error.message);return}setRoom(data);try{const next=new Chess(data.fen);setGame(next)}catch{setError("This game position could not be loaded.")}},[roomId]);
@@ -60,6 +61,14 @@ export default function OnlineGame({roomId,user,onBack,gameInterface={}}){
   const {error}=await supabase.rpc("record_online_game_behavior",{p_game_id:roomId,p_tab_departures:stats.departures,p_total_away_seconds:Math.round((stats.totalAwayMs+away)/1000),p_longest_away_seconds:Math.round(Math.max(stats.longestAwayMs,away)/1000),p_tracked_game_seconds:Math.max(0,Math.round((Date.now()-(stats.startedAt||Date.now()))/1000)),p_move_count:Array.isArray(room.moves)?room.moves.length:0,p_engine_accuracy:accuracy?.accuracy??null,p_accuracy_sample_size:accuracy?.sampleSize??0,p_engine_depth:accuracy?.depth??null});
   if(error)console.warn("Fair-play telemetry could not be saved:",error.message);
  },[uid,roomId,room]);
+ useEffect(()=>{
+  if(room?.status!=="playing")return;
+  const flushWhenHidden=()=>{if(document.visibilityState==="hidden")persistBehavior()};
+  const flushOnPageExit=()=>persistBehavior();
+  document.addEventListener("visibilitychange",flushWhenHidden);
+  window.addEventListener("pagehide",flushOnPageExit);
+  return()=>{document.removeEventListener("visibilitychange",flushWhenHidden);window.removeEventListener("pagehide",flushOnPageExit)};
+ },[room?.status,persistBehavior]);
  useEffect(()=>{
   if(room?.status==="playing"){const timer=setInterval(()=>persistBehavior(),15000);return()=>clearInterval(timer)}
   if(room?.status==="finished"&&!behaviorFinalized.current){behaviorFinalized.current=true;(async()=>{const result=await estimateGameAccuracy(room.moves||[],myColor);await persistBehavior(result)})()}
