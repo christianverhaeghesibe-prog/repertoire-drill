@@ -81,8 +81,8 @@ const OnlinePlay=({user,onBack,lichessUsername,chessComUsername,gameInterface={}
   </>}
   {initialView==="play"&&<>
    <section className="mw-rank-overview mw-casual-overview">
-    <div className="mw-rank-overview-head"><div><small>ZEROHEROCHESS · FRIENDLY MATCHES</small><h2>Play your way.</h2><p>Enjoy relaxed games, invite friends and meet other players. Casual games are separate from your competitive rank.</p></div><div className="mw-casual-feature-card"><span><Users size={30}/></span><b>YOUR CASUAL ARENA</b><strong>Play without pressure.</strong><small>Choose a time control, find a player and enjoy the game.</small></div></div>
-    <div className="mw-rank-stat-strip mw-casual-stat-strip"><div><small>PLAYERS AVAILABLE</small><strong>{profiles.length}</strong></div><div><small>INCOMING INVITES</small><strong>{incoming.length}</strong></div><div><small>SENT INVITES</small><strong>{sent.length}</strong></div><div><small>GAME MODE</small><strong>CASUAL</strong></div></div>
+    <div className="mw-rank-overview-head"><div><small>ZEROHEROCHESS · FRIENDLY MATCHES</small><h2>Play your way.</h2><p>Enjoy relaxed games, invite friends and meet other players. Casual games are separate from your competitive rank.</p></div><div className="mw-casual-feature-card"><span><Users size={30}/></span><b>YOUR CASUAL ARENA</b><strong>Play without pressure.</strong><small>Choose a time control, invite someone and enjoy the game.</small></div></div>
+    <div className="mw-rank-stat-strip mw-casual-stat-strip"><div><small>COMMUNITY PLAYERS</small><strong>{profiles.length}</strong></div><div><small>INCOMING INVITES</small><strong>{incoming.length}</strong></div><div><small>SENT INVITES</small><strong>{sent.length}</strong></div><div><small>GAME MODE</small><strong>CASUAL</strong></div></div>
    </section>
    <section className="mw-online-quick-card mw-casual-settings-card">
     <div className="mw-online-card-top"><div><small>CASUAL MATCH SETTINGS</small><h2>Choose your game</h2><p>Select a time control before sending or accepting a friendly challenge.</p></div><span className="mw-online-live-pill"><i/> FRIENDLY PLAY</span></div>
