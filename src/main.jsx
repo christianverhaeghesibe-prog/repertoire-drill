@@ -387,7 +387,7 @@ useEffect(()=>{let active=true;let objectUrl="";const userId=authSession?.user?.
 useEffect(()=>storageSet(KEY,JSON.stringify({repertoire,games,solved,username,chessComUsername,chessComProfile,focusOpeningId,reviewSchedule,mistakeMemory,puzzleRating,gameReviewDays,coachLearning})),[repertoire,games,solved,username,chessComUsername,chessComProfile,focusOpeningId,reviewSchedule,mistakeMemory,puzzleRating,gameReviewDays,coachLearning]);
 useEffect(()=>{if(page==="middlegame"&&!middlePlanData&&!middlePlanBusy&&middlePlanId)loadMiddlePlan(middlePlanId)},[page]);
 
-const makeCloudWorkspace=()=>({repertoire,games,solved,username,chessComUsername,chessComProfile,focusOpeningId,reviewSchedule,mistakeMemory,dailyTasks,gameReviewDays,coachLearning,calendarTasks,puzzleRating,bestPuzzleRating,rushBest,profileAvatar,profileBio,favouriteOpening,trainingGoal,platformRatings,visualTheme,pieceStyle,boardPreset,customLight,customDark,customFrame,customBackground,customBackgroundActive,homeWidgets,workspaceNavHidden,workspaceNavOrder,trainingIntensity,trainingMinutes,trainingFocus,gameInterface});
+const makeCloudWorkspace=()=>({repertoire,games,solved,username,chessComUsername,chessComProfile,focusOpeningId,reviewSchedule,mistakeMemory,dailyTasks,gameReviewDays,coachLearning,calendarTasks,puzzleRating,bestPuzzleRating,rushBest,profileAvatar,profileBio,favouriteOpening,trainingGoal,platformRatings,visualTheme,pieceStyle,boardPreset,customLight,customDark,customFrame,customBackground,customBackgroundActive,homeWidgets,workspaceNavHidden,workspaceNavOrder,trainingIntensity,trainingMinutes,trainingFocus,gameInterface,accessibility});
 useEffect(()=>{
  let active=true;
  if(!authorized||!authSession?.user?.id){setCloudReady(false);setCloudSyncStatus("Waiting for sign-in");return()=>{active=false}};
@@ -432,6 +432,7 @@ useEffect(()=>{
     if(cloud.trainingMinutes)setTrainingMinutes(String(cloud.trainingMinutes));
     if(cloud.trainingFocus)setTrainingFocus(cloud.trainingFocus);
     if(cloud.gameInterface&&typeof cloud.gameInterface==="object")setGameInterface(old=>({...old,...cloud.gameInterface}));
+    if(cloud.accessibility&&typeof cloud.accessibility==="object")setAccessibility(old=>({...old,...cloud.accessibility}));
   }else{
    const{error:saveError}=await supabase.from("user_workspaces").upsert({user_id:authSession.user.id,workspace:makeCloudWorkspace(),updated_at:new Date().toISOString()},{onConflict:"user_id"});
    if(saveError)throw saveError;
