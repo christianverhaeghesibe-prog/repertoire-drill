@@ -1011,7 +1011,7 @@ return <div className={"app-shell "+(page!=="home"?"non-home-page ":"")+"anime-t
 <p className="mw-home-kicker">YOUR NEXT LEVEL STARTS HERE</p>
 <h1>ELEVATE YOUR GAME.<br/><em>PROVE YOUR PLACE.</em></h1>
 <p className="mw-home-description">Play, train, analyse and compete — everything you need to take your chess further, all in one place.</p>
-<div className="mw-home-actions"><button className="mw-home-primary" onClick={()=>document.getElementById("zh-home-topics")?.scrollIntoView({behavior:"smooth",block:"start"})}>Enter Workspace <ArrowRight size={17}/></button></div>
+<div className="mw-home-actions"><button className="mw-home-primary" onClick={()=>document.getElementById("zh-home-topics")?.scrollIntoView({behavior:"smooth",block:"start"})}>Explore Workspace <ArrowRight size={17}/></button></div>
 </div>
 </div></section>
 <section className="zh-home-topics" id="zh-home-topics" aria-label="All ZeroHeroChess pages">
