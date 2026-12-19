@@ -4984,3 +4984,25 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  .app-shell .zh-quick-control-picker>div{grid-template-columns:repeat(2,minmax(0,1fr))}
  .app-shell .zh-quick-tabs span{font-size:8px}
 }
+
+
+/* Match the shared chessboard piece artwork used throughout the study workspace. */
+.app-shell .zh-quick-board .chess-piece-svg{
+ width:88%;
+ height:88%;
+ max-width:88%;
+ max-height:88%;
+ object-fit:contain;
+ display:block;
+ pointer-events:none;
+ filter:none;
+}
+.app-shell .zh-quick-board .white-piece{filter:drop-shadow(0 1px 1px rgba(0,0,0,.2))}
+.app-shell .zh-quick-board .black-piece{filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.app-shell .zh-quick-board .zh-quick-square{position:relative}
+.app-shell .zh-quick-ranked-info{padding:13px;border:1px solid rgba(148,179,215,.17);border-radius:8px;background:rgba(7,15,26,.25)}
+.app-shell .zh-quick-ranked-info>div{display:flex;align-items:center;gap:8px;color:#eaf2fc}
+.app-shell .zh-quick-ranked-info>div>span{display:grid;place-items:center;width:25px;height:25px;border-radius:6px;background:rgba(121,170,93,.17);color:#b4d894;font-size:15px}
+.app-shell .zh-quick-ranked-info>div>b{font-size:11px}
+.app-shell .zh-quick-ranked-info p{margin:8px 0 10px;color:#9eb2ca;font-size:10px;line-height:1.55}
+.app-shell .zh-quick-ranked-info button{display:inline-flex;align-items:center;gap:6px;padding:0;border:0;background:transparent;color:#b8d89a;font-size:10px;font-weight:800;cursor:pointer}
