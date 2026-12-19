@@ -3512,3 +3512,28 @@ body:has(.app-shell.opening-drill-mode){background:#10131b!important;overflow-x:
 .opening-detail-actions .primary{background:#a7c58e!important;color:#142017!important}
 .mw-repertoire-row-copy>b,.mw-repertoire-row-copy>span{color:#f1f5f8!important}
 .mw-repertoire-row-copy .chip{margin-top:8px}
+
+
+/* Original Coach Zero character and conversational explanation panel. */
+.zh-coach-avatar{display:grid;place-items:center;flex:0 0 auto;border-radius:50%;overflow:hidden;background:#17251f;box-shadow:0 8px 24px #0005;border:1px solid #9bbd8c}
+.zh-coach-avatar svg{display:block;width:100%;height:100%}
+.zh-coach-chat{margin:14px 0;padding:clamp(16px,3vw,24px);background:#192630!important;border:1px solid #526574!important;color:#f1f5f8!important}
+.zh-coach-chat-head{display:flex;align-items:center;gap:14px;min-width:0}
+.zh-coach-chat-head>div:nth-child(2){min-width:0;flex:1}
+.zh-coach-chat-head small{font-size:10px;font-weight:850;letter-spacing:.13em;color:#a9c5a1}
+.zh-coach-chat-head h3{margin:3px 0;color:#fff;font-size:21px}
+.zh-coach-chat-head span:not(.zh-coach-online){font-size:12px;color:#c4d0d9}
+.zh-coach-online{padding:5px 8px;border:1px solid #557a62;border-radius:20px;color:#b9d9b2;font-size:9px;font-weight:850;letter-spacing:.1em}
+.zh-coach-speech{margin:18px 0 12px;padding:16px 18px;border:1px solid #465b68;border-radius:5px 15px 15px 15px;background:#23333f}
+.zh-coach-speech>b{color:#b8d5a9;font-size:11px;letter-spacing:.06em}
+.zh-coach-speech p{margin:8px 0 0;color:#f0f4f7;font-size:14px;line-height:1.75}
+.zh-coach-quick-prompts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.zh-coach-quick-prompts button{padding:8px 11px;border:1px solid #536775;border-radius:20px;background:#202f3a;color:#dce7ef;font-size:11px;cursor:pointer}
+.zh-coach-quick-prompts button:hover{border-color:#a2c28e;background:#2c4035}
+.zh-coach-ask{display:flex;gap:9px;margin-top:12px}
+.zh-coach-ask input{flex:1;min-width:0;padding:12px 14px;border:1px solid #526574;border-radius:10px;background:#101b24;color:#f4f7fa;outline:none}
+.zh-coach-ask input:focus{border-color:#a2c28e;box-shadow:0 0 0 3px #a2c28e22}
+.zh-coach-ask .primary{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.zh-coach-ask .primary:disabled{opacity:.45;cursor:not-allowed}
+.zh-coach-chat-note{display:block;margin-top:11px;color:#aebdc8;font-size:10px;line-height:1.5}
+@media(max-width:480px){.zh-coach-chat-head{gap:10px}.zh-coach-chat-head .zh-coach-online{display:none}.zh-coach-ask{flex-direction:column}.zh-coach-ask .primary{justify-content:center}}
