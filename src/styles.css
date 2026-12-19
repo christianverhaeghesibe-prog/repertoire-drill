@@ -4255,3 +4255,79 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  .app-shell .mw-home-competitive-points{gap:7px}
  .app-shell .mw-home-competitive-points span{font-size:8px;padding:7px 8px}
 }
+
+
+/* Clean centered homepage hero; preserve the user's page background and sidebar. */
+.app-shell .mw-home-hero{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  min-height:390px;
+  padding:clamp(28px,4vw,52px);
+  margin:8px 0 18px;
+  background:linear-gradient(112deg,rgba(13,23,43,.96),rgba(20,25,53,.94) 58%,rgba(27,25,57,.92));
+  border:1px solid rgba(151,170,219,.22);
+  border-left:1px solid rgba(151,170,219,.22);
+  border-radius:14px;
+  box-shadow:none;
+}
+.app-shell .mw-home-hero:before{
+  right:50%;
+  top:50%;
+  bottom:auto;
+  width:auto;
+  height:auto;
+  font-size:clamp(250px,32vw,410px);
+  opacity:.055;
+  transform:translate(50%,-50%) rotate(-8deg);
+  mask-image:none;
+}
+.app-shell .mw-home-hero:after{
+  background:none;
+  box-shadow:none;
+}
+.app-shell .mw-home-eyebrow{
+  align-self:center;
+  text-align:center;
+  justify-content:center;
+  width:100%;
+  margin:0 auto;
+}
+.app-shell .mw-home-content{
+  width:100%;
+  display:flex;
+  justify-content:center;
+  padding:26px 0 8px;
+  text-align:center;
+}
+.app-shell .mw-home-copy{
+  width:min(100%,920px);
+  max-width:920px;
+  margin:0 auto;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+.app-shell .mw-home-wordmark{justify-content:center}
+.app-shell .mw-home-kicker{text-align:center}
+.app-shell .mw-home-copy h1{
+  max-width:100%;
+  text-align:center;
+  font-size:clamp(40px,5.3vw,70px);
+  letter-spacing:-2.6px;
+}
+.app-shell .mw-home-description{
+  max-width:720px;
+  margin:18px auto 22px;
+  text-align:center;
+}
+.app-shell .mw-home-actions{justify-content:center}
+.app-shell .mw-home-competitive-points{justify-content:center}
+@media(max-width:620px){
+  .app-shell .mw-home-hero{min-height:0;padding:24px 16px;margin:6px 0 14px;box-shadow:none}
+  .app-shell .mw-home-eyebrow{font-size:8px;letter-spacing:1px}
+  .app-shell .mw-home-content{padding:24px 0 8px}
+  .app-shell .mw-home-copy h1{font-size:clamp(32px,9vw,48px);letter-spacing:-1.5px}
+  .app-shell .mw-home-description{font-size:12px}
+  .app-shell .mw-home-hero:before{font-size:220px;opacity:.045}
+}
