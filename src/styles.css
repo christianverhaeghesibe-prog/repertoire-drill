@@ -3562,3 +3562,24 @@ body:has(.app-shell.opening-drill-mode){background:#10131b!important;overflow-x:
 .zh-opening-board-added{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;pointer-events:none;color:#fff;background:rgba(13,91,43,.48);text-shadow:0 2px 5px rgba(0,0,0,.7)}
 .zh-opening-board-added svg{width:clamp(28px,4vw,46px);height:clamp(28px,4vw,46px);padding:7px;border-radius:50%;background:#16803c;border:3px solid #fff;stroke-width:4;filter:drop-shadow(0 2px 5px rgba(0,0,0,.55))}
 .zh-opening-board-added b{font-size:clamp(10px,1.3vw,14px);font-weight:900;letter-spacing:1.2px;padding:3px 8px;border-radius:5px;background:#126b35;border:1px solid rgba(255,255,255,.9)}
+
+
+/* Keep the user's custom page background fixed behind the entire scrolling workspace. */
+.app-shell.custom-background-active{position:relative;isolation:isolate;background:transparent!important}
+.app-shell.custom-background-active::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  background-image:var(--custom-page-bg-image,none);
+  background-position:center center;
+  background-size:cover;
+  background-repeat:no-repeat;
+}
+.app-shell.custom-background-active .main-area,
+.app-shell.custom-background-active .page-content{
+  background-color:transparent!important;
+  background-image:none!important;
+}
+.app-shell.custom-background-active .topbar{background:rgba(17,24,32,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
