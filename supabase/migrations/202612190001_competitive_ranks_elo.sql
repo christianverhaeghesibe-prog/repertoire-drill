@@ -1,7 +1,7 @@
 -- Independent Elo ratings and rank progression for every exact time control.
 alter table public.challenge_rooms add column if not exists initial_ms integer;
 update public.challenge_rooms set initial_ms=coalesce(initial_ms,white_time_ms,300000) where initial_ms is null;
-alter table public.challenge_rooms alter column initial_ms set default 300000;
+alter table public.challenge_rooms alter column initial_ms drop default;
 
 create or replace function public.set_challenge_initial_time()
 returns trigger language plpgsql set search_path=public as $$
