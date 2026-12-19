@@ -20,7 +20,7 @@ export default function CommunityHub({user}){
    if(admin){
     const all=await supabase.from("community_submissions").select("id,user_id,kind,title,description,area,status,created_at,updated_at").order("created_at",{ascending:false}).limit(200);
     if(all.error)throw all.error;setInbox(all.data||[]);
-    const ids=[...new Set((all.data||[]).map(x=>x.user_id))];
+    const ids=[...new Set([...(all.data||[]).map(x=>x.user_id),...(reportsResult.data||[]).flatMap(x=>[x.reporter_id,x.reported_player_id]),...(behaviorResult.data||[]).map(x=>x.player_id)])];
     if(ids.length){const p=await supabase.from("social_profiles").select("user_id,handle,display_name").in("user_id",ids);if(p.error)throw p.error;setPeople(Object.fromEntries((p.data||[]).map(x=>[x.user_id,x])))}else setPeople({});
     const n=await supabase.from("community_submission_notes").select("id,submission_id,admin_id,note,created_at").order("created_at",{ascending:false}).limit(500);
     if(n.error)throw n.error;setNotes(Object.groupBy?Object.groupBy(n.data||[],x=>x.submission_id):(n.data||[]).reduce((a,x)=>({...a,[x.submission_id]:[...(a[x.submission_id]||[]),x]}),{}));
