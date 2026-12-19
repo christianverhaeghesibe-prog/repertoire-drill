@@ -3537,3 +3537,20 @@ body:has(.app-shell.opening-drill-mode){background:#10131b!important;overflow-x:
 .zh-coach-ask .primary:disabled{opacity:.45;cursor:not-allowed}
 .zh-coach-chat-note{display:block;margin-top:11px;color:#aebdc8;font-size:10px;line-height:1.5}
 @media(max-width:480px){.zh-coach-chat-head{gap:10px}.zh-coach-chat-head .zh-coach-online{display:none}.zh-coach-ask{flex-direction:column}.zh-coach-ask .primary{justify-content:center}}
+
+
+/* Opening Library: visual line cards with board previews and clear save state. */
+.zh-opening-line-card{display:grid;grid-template-columns:minmax(104px,150px) minmax(0,1fr) 76px;align-items:center;gap:14px;padding:12px;border:1px solid rgba(148,163,184,.2);border-radius:14px;background:rgba(15,23,42,.78);margin:10px 0;transition:border-color .18s,background .18s}
+.zh-opening-line-card.selected{border-color:rgba(125,190,135,.8);background:rgba(38,76,51,.24)}
+.zh-opening-line-preview,.zh-opening-line-copy,.zh-opening-line-add{min-width:0;border:0;background:transparent;color:inherit;text-align:left;padding:0}
+.zh-opening-line-preview{overflow:hidden;border-radius:9px;cursor:pointer}
+.zh-opening-line-preview .board{width:100%;aspect-ratio:1}
+.zh-opening-line-copy{display:flex;flex-direction:column;gap:7px;cursor:pointer}
+.zh-opening-line-copy strong{font-size:14px;line-height:1.35;color:#f4f7fb}
+.zh-opening-line-copy small{font-size:11px;color:#b9c5d3}
+.zh-opening-line-copy span{font-size:12px;line-height:1.55;color:#d9e2ec;overflow-wrap:anywhere}
+.zh-opening-line-add{min-height:64px;border:1px solid rgba(148,163,184,.28);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#dbe5ef;background:rgba(255,255,255,.035);cursor:pointer}
+.zh-opening-line-add b{font-size:11px}
+.zh-opening-line-add.added{color:#8fe0a1;border-color:rgba(91,190,116,.65);background:rgba(43,119,65,.2)}
+.zh-opening-line-add.added svg{stroke-width:3.5}
+@media(max-width:680px){.zh-opening-line-card{grid-template-columns:92px minmax(0,1fr) 58px;gap:9px;padding:9px}.zh-opening-line-copy span{font-size:10px}.zh-opening-line-add{min-height:54px}}
