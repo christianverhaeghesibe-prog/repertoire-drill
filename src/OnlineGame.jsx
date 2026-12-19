@@ -6,12 +6,44 @@ import {supabase} from "./lib/supabase.js";
 const files="abcdefgh";
 const RANKS=[{name:"Iron",min:0,max:799},{name:"Bronze",min:800,max:999},{name:"Silver",min:1000,max:1199},{name:"Gold",min:1200,max:1399},{name:"Platinum",min:1400,max:1599},{name:"Diamond",min:1600,max:1799},{name:"Ascendant",min:1800,max:1999},{name:"Immortal",min:2000,max:2999},{name:"Immortality",min:3000,max:5000}];
 const rankForRating=value=>RANKS.find(r=>value>=r.min&&value<=r.max)||RANKS[RANKS.length-1];
+
+const stockfishEval=worker=>fen=>new Promise((resolve,reject)=>{
+ let score=0,settled=false;
+ const finish=(err)=>{if(settled)return;settled=true;worker.removeEventListener("message",onMessage);clearTimeout(timer);err?reject(err):resolve(score)};
+ const onMessage=event=>{const line=typeof event.data==="string"?event.data:String(event.data??"");const match=line.match(/\bscore (cp|mate) (-?\d+)/);if(match)score=match[1]==="mate"?(Number(match[2])>0?10000:-10000):Number(match[2]);if(line.startsWith("bestmove"))finish()};
+ const timer=setTimeout(()=>finish(new Error("Stockfish analysis timed out")),12000);
+ worker.addEventListener("message",onMessage);worker.postMessage("position fen "+fen);worker.postMessage("go depth 8");
+});
+async function estimateGameAccuracy(moves,playerColor){
+ if(typeof Worker==="undefined"||!Array.isArray(moves)||!moves.length)return null;
+ let worker;
+ try{
+  worker=new Worker("/engine/stockfish-19-lite-single.js");
+  const send=message=>worker.postMessage(message);
+  await new Promise((resolve,reject)=>{let ready=false;const timer=setTimeout(()=>reject(new Error("Engine did not initialise")),12000);const listener=e=>{const line=typeof e.data==="string"?e.data:String(e.data??"");if(line.includes("uciok")){send("isready")}if(line.includes("readyok")&&!ready){ready=true;clearTimeout(timer);worker.removeEventListener("message",listener);resolve()}};worker.addEventListener("message",listener);send("uci")});
+  const evaluate=stockfishEval(worker),chess=new Chess(),losses=[];
+  const selected=[];
+  for(let i=0;i<moves.length;i++){const m=moves[i];const color=m.color||(i%2===0?"w":"b");if(color===playerColor&&selected.length<24)selected.push(i)}
+  for(const index of selected){
+   const replay=new Chess();let moveBefore=null;
+   for(let i=0;i<=index;i++){const m=moves[i];if(i===index)moveBefore=replay.fen();const played=replay.move(m.san||{from:m.from,to:m.to,promotion:m.promotion||"q"});if(!played)throw new Error("Could not replay game moves")}
+   const before=await evaluate(moveBefore),after=await evaluate(replay.fen());
+   const moverAfter=-after;
+   const winPct=cp=>100/(1+Math.exp(-0.00368208*Math.max(-10000,Math.min(10000,cp))));
+   losses.push(Math.max(0,winPct(before)-winPct(moverAfter)));
+  }
+  if(!losses.length)return null;
+  const avgLoss=losses.reduce((a,b)=>a+b,0)/losses.length;
+  const accuracy=Math.max(0,Math.min(100,103.1668*Math.exp(-0.04354*avgLoss)-3.1669));
+  return {accuracy:Number(accuracy.toFixed(2)),sampleSize:losses.length,depth:8};
+ }catch{return null}finally{try{worker?.terminate()}catch{}}
+}
 export default function OnlineGame({roomId,user,onBack,gameInterface={}}){
  const uid=user?.id;
  const [room,setRoom]=useState(null),[game,setGame]=useState(()=>new Chess()),[selected,setSelected]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState(""),[now,setNow]=useState(Date.now()),[ratingResult,setRatingResult]=useState(null),[ratingGames,setRatingGames]=useState(0),[showPromotion,setShowPromotion]=useState(true),[pieceStyle,setPieceStyle]=useState(()=>{try{const saved=localStorage.getItem("gm-lines-piece-style");return /^[a-z-]+$/.test(saved||"")?saved:"cburnett"}catch{return "cburnett"}});
  const [voiceState,setVoiceState]=useState("off"),[micReady,setMicReady]=useState(false),[opponentMuted,setOpponentMuted]=useState(false),[reportReason,setReportReason]=useState("suspected_smurfing"),[reportDetails,setReportDetails]=useState(""),[reportOpen,setReportOpen]=useState(false),[reportBusy,setReportBusy]=useState(false),[reportMessage,setReportMessage]=useState("");
  const audioRef=useRef(null),pcRef=useRef(null),streamRef=useRef(null),channelRef=useRef(null),queuedCandidates=useRef([]),clockExpiryAttempted=useRef(""),processedSignals=useRef(new Set());
- const focusStats=useRef({startedAt:0,awayStartedAt:0,departures:0,totalAwayMs:0,longestAwayMs:0});
+ const focusStats=useRef({startedAt:0,awayStartedAt:0,departures:0,totalAwayMs:0,longestAwayMs:0});\n const behaviorFinalized=useRef(false);
  useEffect(()=>{if(room?.status!=="playing"){if(focusStats.current.awayStartedAt){const duration=Math.max(0,Date.now()-focusStats.current.awayStartedAt);focusStats.current.totalAwayMs+=duration;focusStats.current.longestAwayMs=Math.max(focusStats.current.longestAwayMs,duration);focusStats.current.awayStartedAt=0}return}if(!focusStats.current.startedAt)focusStats.current.startedAt=Date.now();const onVisibility=()=>{const stats=focusStats.current;if(document.visibilityState==="hidden"){if(!stats.awayStartedAt){stats.departures+=1;stats.awayStartedAt=Date.now()}}else if(stats.awayStartedAt){const duration=Math.max(0,Date.now()-stats.awayStartedAt);stats.totalAwayMs+=duration;stats.longestAwayMs=Math.max(stats.longestAwayMs,duration);stats.awayStartedAt=0}};document.addEventListener("visibilitychange",onVisibility);return()=>document.removeEventListener("visibilitychange",onVisibility)},[room?.status,roomId]);
  useEffect(()=>{const update=e=>setPieceStyle(e.detail||"cburnett");window.addEventListener("mw-piece-style",update);return()=>window.removeEventListener("mw-piece-style",update)},[]);
  const loadRoom=useCallback(async()=>{const {data,error}=await supabase.from("challenge_rooms").select("*").eq("id",roomId).single();if(error){setError(error.message);return}setRoom(data);try{const next=new Chess(data.fen);setGame(next)}catch{setError("This game position could not be loaded.")}},[roomId]);
@@ -22,6 +54,17 @@ export default function OnlineGame({roomId,user,onBack,gameInterface={}}){
 
  useEffect(()=>{if(room?.status!=="playing"){clockExpiryAttempted.current="";return}const turnKey=room.side_to_move+"-"+room.turn_started_at;const expired=(room.side_to_move==="w"&&whiteMs<=0)||(room.side_to_move==="b"&&blackMs<=0);if(expired&&clockExpiryAttempted.current!==turnKey){clockExpiryAttempted.current=turnKey;supabase.rpc("expire_challenge_clock",{p_room_id:roomId}).then(({error})=>{if(error)setError(error.message);loadRoom()})}},[room?.status,room?.side_to_move,room?.turn_started_at,whiteMs,blackMs,roomId,loadRoom]);
  const isWhite=room?.white_player_id===uid, myColor=isWhite?"w":"b", opponentId=room?(isWhite?room.black_player_id:room.white_player_id):null;
+ const persistBehavior=useCallback(async(accuracy=null)=>{
+  if(!uid||!roomId||!room||room.status==="waiting")return;
+  const stats=focusStats.current,away=stats.awayStartedAt?Math.max(0,Date.now()-stats.awayStartedAt):0;
+  const {error}=await supabase.rpc("record_online_game_behavior",{p_game_id:roomId,p_tab_departures:stats.departures,p_total_away_seconds:Math.round((stats.totalAwayMs+away)/1000),p_longest_away_seconds:Math.round(Math.max(stats.longestAwayMs,away)/1000),p_tracked_game_seconds:Math.max(0,Math.round((Date.now()-(stats.startedAt||Date.now()))/1000)),p_move_count:Array.isArray(room.moves)?room.moves.length:0,p_engine_accuracy:accuracy?.accuracy??null,p_accuracy_sample_size:accuracy?.sampleSize??0,p_engine_depth:accuracy?.depth??null});
+  if(error)console.warn("Fair-play telemetry could not be saved:",error.message);
+ },[uid,roomId,room]);
+ useEffect(()=>{
+  if(room?.status==="playing"){const timer=setInterval(()=>persistBehavior(),15000);return()=>clearInterval(timer)}
+  if(room?.status==="finished"&&!behaviorFinalized.current){behaviorFinalized.current=true;(async()=>{const result=await estimateGameAccuracy(room.moves||[],myColor);await persistBehavior(result)})()}
+ },[room?.status,room?.moves,roomId,myColor,persistBehavior]);
+
  const myTurn=room?.status==="playing"&&room.side_to_move===myColor;
  const clock=useCallback((ms,active)=>{const elapsed=active&&room?.turn_started_at?Math.max(0,now-new Date(room.turn_started_at).getTime()):0;return Math.max(0,ms-elapsed)},[now,room?.turn_started_at]);
  const whiteMs=clock(Number(room?.white_time_ms||0),room?.side_to_move==="w"&&room?.status==="playing"),blackMs=clock(Number(room?.black_time_ms||0),room?.side_to_move==="b"&&room?.status==="playing");
@@ -56,7 +99,7 @@ export default function OnlineGame({roomId,user,onBack,gameInterface={}}){
  const endGame=async()=>{if(!room||room.status!=="playing")return;const result=window.confirm("Resign this game?")?(myColor==="w"?"0-1":"1-0"):null;if(!result)return;const {error}=await supabase.rpc("finish_challenge_game",{p_room_id:roomId,p_result:result});if(error)setError(error.message);else await loadRoom()};
  if(!room)return <div className="mw-online-game"><button onClick={onBack}><ArrowLeft/> Back</button><p>Loading game…</p></div>;
  const opponent=opponentId?(isWhite?"Black":"White"):"Waiting for opponent";
- const submitPlayerReport=async()=>{if(!uid||!opponentId||!room)return;setReportBusy(true);setReportMessage("");try{const stats=focusStats.current;const currentAway=stats.awayStartedAt?Math.max(0,Date.now()-stats.awayStartedAt):0;const focusSummary={tab_departures:stats.departures,total_away_seconds:Math.round((stats.totalAwayMs+currentAway)/1000),longest_away_seconds:Math.round(Math.max(stats.longestAwayMs,currentAway)/1000),tracked_game_seconds:Math.max(0,Math.round((Date.now()-(stats.startedAt||Date.now()))/1000)),measurement:"browser_tab_visibility_only"};const {error}=await supabase.rpc("report_online_player",{p_target_id:opponentId,p_game_id:roomId,p_reason:reportReason,p_details:reportDetails.trim()||null,p_focus_summary:focusSummary});if(error)throw error;setReportOpen(false);setReportDetails("");setReportMessage("Report submitted for review. Reports are confidential and do not automatically penalise a player.")}catch(e){setReportMessage(e.message||"Could not submit report.")}finally{setReportBusy(false)}};
+ const submitPlayerReport=async()=>{if(!uid||!opponentId||!room)return;setReportBusy(true);setReportMessage("");try{const {error}=await supabase.rpc("report_online_player",{p_target_id:opponentId,p_game_id:roomId,p_reason:reportReason,p_details:reportDetails.trim()||null});if(error)throw error;setReportOpen(false);setReportDetails("");setReportMessage("Report submitted for review. Reports are confidential and do not automatically penalise a player.")}catch(e){setReportMessage(e.message||"Could not submit report.")}finally{setReportBusy(false)}};
 
  const timeControl=(Math.floor(Number(room.initial_ms||300000)/60000))+"+"+(Math.floor(Number(room.increment_ms||0)/1000));
  const oldRank=ratingResult?rankForRating(ratingResult.old_rating):null;
