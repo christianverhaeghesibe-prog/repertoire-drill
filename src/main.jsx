@@ -1012,7 +1012,7 @@ return <div className={"app-shell "+(page!=="home"?"non-home-page ":"")+"anime-t
 <h1>ELEVATE YOUR GAME.<br/><em>PROVE YOUR PLACE.</em></h1>
 <p className="mw-home-description">Challenge real players, climb the competitive ranks and fight for your place on the leaderboard. Then sharpen your edge with focused training, opening preparation and game analysis.</p>
 <div className="mw-home-actions"><button className="mw-home-primary" onClick={()=>setPage("ranked")}>Enter Competitive <ArrowRight size={17}/></button><button className="mw-home-secondary" onClick={()=>setPage("opening-study")}>Build your game</button></div>
-<div className="mw-home-trust mw-home-competitive-points"><span><Trophy size={15}/> Ranked competition</span><span><TrendingUp size={15}/> Separate time-control ranks</span><span><Swords size={15}/> Tournaments & challenges</span></div>
+<div className="mw-home-trust mw-home-competitive-points"><span><Trophy size={15}/> Ranked competition</span><span><Target size={15}/> Separate time-control ranks</span><span><Activity size={15}/> Tournaments & challenges</span></div>
 </div>
 </div></section>
 <section className="zh-home-topics" aria-label="All ZeroHeroChess pages">
