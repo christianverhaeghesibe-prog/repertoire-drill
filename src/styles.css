@@ -5068,3 +5068,45 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .app-shell .mw-online-focus-mode .mw-online-moves{max-height:180px;overflow:auto}
 .app-shell .mw-online-focus-mode .mw-online-footnote{display:none}
 @media(max-width:760px){.app-shell .mw-online-game.mw-online-focus-mode{padding:8px}.app-shell .mw-online-focus-mode .mw-online-layout{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;gap:8px}.app-shell .mw-online-focus-mode .mw-online-board{width:min(100%,calc(100vw - 24px),calc(100dvh - 290px));max-width:none}.app-shell .mw-online-focus-mode .mw-online-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:8px}.app-shell .mw-online-focus-mode .mw-focus-opponent{grid-column:1/-1}.app-shell .mw-online-focus-mode .mw-online-moves,.app-shell .mw-online-focus-mode .mw-online-actions,.app-shell .mw-online-focus-mode .mw-online-voice{grid-column:1/-1}.app-shell .mw-online-focus-mode .mw-focus-clock{padding:9px}.app-shell .mw-online-focus-mode .mw-focus-clock b{font-size:22px}.app-shell .mw-online-focus-toggle span{display:none}}
+
+
+/* Full-screen focus arena shared by Casual and Competitive games */
+.app-shell .mw-online-game.mw-online-focus-mode{position:fixed;inset:0;z-index:1200;width:100vw;height:100dvh;max-width:none;margin:0;padding:12px 18px 16px;overflow:hidden;background:#0b1420;display:flex;flex-direction:column}
+.app-shell .mw-online-focus-mode .mw-online-game-head{flex:0 0 auto;min-height:48px;margin-bottom:10px}
+.app-shell .mw-online-focus-mode .mw-online-game-head h1{font-size:18px}
+.app-shell .mw-online-focus-mode .mw-online-layout{flex:1;min-height:0;grid-template-columns:minmax(0,1fr) 280px;gap:16px;align-items:stretch}
+.app-shell .mw-online-focus-mode .mw-online-board-panel{display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;padding:0;border:0;background:transparent}
+.app-shell .mw-online-focus-mode .mw-online-board-panel>.mw-online-clock{display:none}
+.app-shell .mw-online-focus-mode .mw-online-board{width:min(100%,calc(100dvh - 92px),calc(100vw - 340px));max-width:none;height:auto;flex:0 1 auto;aspect-ratio:1;box-shadow:0 18px 55px rgba(0,0,0,.4)}
+.app-shell .mw-online-focus-mode .mw-online-square .chess-piece-svg{width:90%;height:90%;object-fit:contain}
+.app-shell .mw-online-focus-mode .mw-online-side{display:flex;flex-direction:column;gap:10px;overflow:auto;align-self:stretch;min-height:0;padding:12px;border:1px solid rgba(151,177,218,.18);border-radius:12px;background:#142235}
+.app-shell .mw-focus-opponent{display:grid;gap:6px;padding:15px;border:1px solid rgba(151,177,218,.2);border-radius:9px;background:#1b2b40}
+.app-shell .mw-focus-opponent small{font-size:9px;letter-spacing:1.4px;color:#93a9c2;font-weight:900}
+.app-shell .mw-focus-opponent b{font-size:19px;color:#f4f7fb;overflow-wrap:anywhere}
+.app-shell .mw-focus-opponent span{font-size:11px;color:#a8bdd2}
+.app-shell .mw-focus-player-clock{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 8px;padding:13px 14px;border:1px solid #344858;border-radius:9px;background:#101b25;color:#a8bac9}
+.app-shell .mw-focus-player-clock>span{font-size:12px;font-weight:800;color:#e5edf5}
+.app-shell .mw-focus-player-clock>small{grid-column:1;font-size:8px;letter-spacing:1.1px;color:#91a5b8}
+.app-shell .mw-focus-player-clock>b{grid-column:2;grid-row:1/3;font:700 29px "DM Mono",monospace;color:#e6edf3;font-variant-numeric:tabular-nums}
+.app-shell .mw-focus-player-clock.active{border-color:#9bbf74;background:#263a2b}
+.app-shell .mw-focus-player-clock.active>b{color:#e0f2c5}
+.app-shell .mw-online-focus-mode .mw-online-player{display:none}
+.app-shell .mw-online-focus-mode .mw-online-moves{max-height:190px;overflow:auto}
+.app-shell .mw-online-focus-mode .mw-online-footnote{display:none}
+.app-shell .mw-online-focus-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 13px;border:1px solid #43586b;border-radius:8px;background:#1a2938;color:#e4edf5;font-size:12px;font-weight:800;cursor:pointer}
+.app-shell .mw-online-focus-toggle:hover{background:#263a4d;border-color:#7894ad}
+@media(max-width:760px){
+ .app-shell .mw-online-game.mw-online-focus-mode{padding:8px;overflow:auto}
+ .app-shell .mw-online-focus-mode .mw-online-game-head{gap:8px}
+ .app-shell .mw-online-focus-mode .mw-online-game-head>div{min-width:0}
+ .app-shell .mw-online-focus-mode .mw-online-game-head code{display:none}
+ .app-shell .mw-online-focus-mode .mw-online-layout{grid-template-columns:1fr;grid-template-rows:auto auto;gap:8px}
+ .app-shell .mw-online-focus-mode .mw-online-board{width:min(100%,calc(100vw - 24px),calc(100dvh - 270px));max-width:none}
+ .app-shell .mw-online-focus-mode .mw-online-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:8px}
+ .app-shell .mw-online-focus-mode .mw-focus-opponent{grid-column:1/-1}
+ .app-shell .mw-online-focus-mode .mw-focus-player-clock{padding:9px}
+ .app-shell .mw-online-focus-mode .mw-focus-player-clock>b{font-size:20px}
+ .app-shell .mw-online-focus-mode .mw-online-moves,.app-shell .mw-online-focus-mode .mw-online-actions,.app-shell .mw-online-focus-mode .mw-online-voice{grid-column:1/-1}
+ .app-shell .mw-online-focus-toggle{padding:9px}
+ .app-shell .mw-online-focus-toggle span{display:none}
+}
