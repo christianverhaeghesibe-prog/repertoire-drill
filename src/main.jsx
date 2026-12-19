@@ -1000,6 +1000,7 @@ const boardColors=boardPreset==="custom"?[customLight,customDark,customFrame]:(B
 return <div className={"app-shell "+(page!=="home"?"non-home-page ":"")+"anime-theme-"+visualTheme+" piece-style-"+pieceStyle+(customBackgroundActive?" custom-background-active":"")+(page==="opening-drill"?" opening-drill-mode":"")} style={{"--board-light":boardColors[0],"--board-dark":boardColors[1],"--board-frame":boardColors[2],"--custom-page-bg":customBackground,"--custom-page-bg-image":customBackgroundImage?`url("${customBackgroundImage}")`:"none"}}><aside className={"sidebar "+(mobile?"sidebar-open":"")}><div className="brand"><div className="brand-mark"><Crown/></div><div><b>ZEROHERO<span>CHESS</span></b><small>PLAY · TRAIN · COMPETE</small></div><button className="mobile-close" onClick={()=>setMobile(false)}><X/></button></div><div className="player-card"><div className="player-avatar"><Crown size={18}/></div><div><b>Your chess workspace</b><small>One place to play and improve</small></div></div><div className="mw-sidebar-groups">{[
 ["HOME",["home"]],
 ["COMPETE",["online-play","ranked","world-championship","friends"]],
+["COMMUNITY",["community"]],
 ["STUDY & TRAIN",["openings","repertoire","explorer","opening-study","puzzles","endgames","middlegame","blunder-replay","games"]],
 ["IMPROVE",["coach-hub","training-calendar","progress"]],
 ["ACCOUNT",["profile","settings"]]
