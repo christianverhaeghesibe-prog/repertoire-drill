@@ -3980,3 +3980,106 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .mw-online-play-page .mw-online-invite-card{border-radius:4px 14px 4px 14px;border-color:rgba(113,151,203,.2);background:linear-gradient(145deg,#14213a,#0d1629)}
 @media(max-width:760px){.mw-online-play-page .mw-casual-overview .mw-rank-overview-head{grid-template-columns:1fr;min-height:0}.mw-online-play-page .mw-casual-feature-card{min-height:140px}}
 @media(max-width:520px){.mw-online-play-page:has(.mw-casual-overview) .mw-online-play-title{min-height:0;padding:16px}.mw-online-play-page .mw-casual-feature-card{grid-template-columns:46px 1fr;padding:16px}.mw-online-play-page .mw-casual-feature-card>span{width:44px;height:44px}}
+
+
+/* Shared page-title system: one clear, premium header across every workspace section. */
+.app-shell .page-content .mw-page-hero,
+.app-shell .mw-online-play-page .mw-online-play-title,
+.app-shell .page-content .mw-world-hero,
+.app-shell .page-content .mw-social-hero,
+.app-shell .page-content .puzzle-hub-hero {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:22px;
+  min-height:132px;
+  margin:0 0 26px;
+  padding:clamp(22px,3vw,32px);
+  border:1px solid rgba(126,165,255,.25);
+  border-left:3px solid #78aaff;
+  border-radius:4px 18px 4px 18px;
+  background:
+    radial-gradient(ellipse at 88% 12%,rgba(83,137,231,.18),transparent 38%),
+    repeating-linear-gradient(115deg,transparent 0 42px,rgba(132,177,255,.025) 43px 44px),
+    linear-gradient(105deg,#10192e 0%,#111d36 58%,#17294a 100%);
+  box-shadow:0 14px 36px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.035);
+}
+.app-shell .page-content .mw-page-hero:after,
+.app-shell .mw-online-play-page .mw-online-play-title:after,
+.app-shell .page-content .mw-world-hero:after,
+.app-shell .page-content .mw-social-hero:after,
+.app-shell .page-content .puzzle-hub-hero:after {
+  content:"ZEROHEROCHESS";
+  position:absolute;
+  z-index:-1;
+  right:clamp(16px,3vw,30px);
+  bottom:12px;
+  color:rgba(151,192,255,.13);
+  font:900 clamp(16px,2vw,24px) "DM Mono",monospace;
+  letter-spacing:2px;
+  pointer-events:none;
+}
+.app-shell .page-content .mw-page-hero>div,
+.app-shell .mw-online-play-page .mw-online-play-title>div,
+.app-shell .page-content .mw-world-hero>div,
+.app-shell .page-content .mw-social-hero>div,
+.app-shell .page-content .puzzle-hub-hero>div { position:relative;z-index:1;min-width:0; }
+.app-shell .page-content .mw-page-hero h1,
+.app-shell .mw-online-play-page .mw-online-play-title h1,
+.app-shell .page-content .mw-world-hero h1,
+.app-shell .page-content .mw-social-hero h1,
+.app-shell .page-content .puzzle-hub-hero h1 {
+  margin:7px 0 8px;
+  color:#f5f7ff!important;
+  font-size:clamp(30px,4vw,46px);
+  font-weight:950;
+  line-height:1.04;
+  letter-spacing:-1.7px;
+  text-transform:uppercase;
+  text-shadow:0 3px 24px rgba(94,147,255,.12);
+}
+.app-shell .page-content .mw-page-hero small,
+.app-shell .mw-online-play-page .mw-online-play-title small,
+.app-shell .page-content .mw-world-hero small,
+.app-shell .page-content .mw-social-hero small,
+.app-shell .page-content .puzzle-hub-hero small {
+  color:#8fc2ff;
+  font:800 9px "DM Mono",monospace;
+  letter-spacing:1.8px;
+}
+.app-shell .page-content .mw-page-hero p,
+.app-shell .mw-online-play-page .mw-online-play-title p,
+.app-shell .page-content .mw-world-hero p,
+.app-shell .page-content .mw-social-hero p,
+.app-shell .page-content .puzzle-hub-hero p {
+  max-width:760px;
+  margin:0;
+  color:#aebed8;
+  font-size:12px;
+  line-height:1.7;
+}
+.app-shell .mw-online-play-page .mw-online-play-title { margin:0 0 26px;padding:clamp(22px,3vw,32px); }
+.app-shell .mw-online-play-page .mw-online-play-title .mw-online-play-icon { position:relative;z-index:1;flex:0 0 54px;width:54px;height:54px; }
+.app-shell .page-content .mw-world-hero { display:block; }
+.app-shell .page-content .mw-social-hero { display:flex; }
+.app-shell .page-content .puzzle-hub-hero { display:flex; }
+@media(max-width:680px) {
+  .app-shell .page-content .mw-page-hero,
+  .app-shell .mw-online-play-page .mw-online-play-title,
+  .app-shell .page-content .mw-world-hero,
+  .app-shell .page-content .mw-social-hero,
+  .app-shell .page-content .puzzle-hub-hero { min-height:0;padding:19px 17px;margin-bottom:20px; }
+  .app-shell .page-content .mw-page-hero h1,
+  .app-shell .mw-online-play-page .mw-online-play-title h1,
+  .app-shell .page-content .mw-world-hero h1,
+  .app-shell .page-content .mw-social-hero h1,
+  .app-shell .page-content .puzzle-hub-hero h1 { font-size:clamp(26px,8vw,34px);letter-spacing:-1px; }
+  .app-shell .page-content .mw-page-hero:after,
+  .app-shell .mw-online-play-page .mw-online-play-title:after,
+  .app-shell .page-content .mw-world-hero:after,
+  .app-shell .page-content .mw-social-hero:after,
+  .app-shell .page-content .puzzle-hub-hero:after { display:none; }
+}
