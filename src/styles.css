@@ -3930,3 +3930,23 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .mw-online-play-page .mw-online-find-button svg:first-child{width:20px;height:20px}
 @media(max-width:760px){.mw-online-play-page .mw-rank-overview-head{grid-template-columns:1fr;min-height:0}.mw-online-play-page .mw-rank-current{min-height:140px;max-width:none;grid-template-columns:85px 1fr}.mw-online-play-page .mw-rank-emblem{width:78px;height:78px;font-size:43px}.mw-online-play-page .mw-rank-stat-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.mw-online-play-page:has(.mw-rank-overview) .mw-online-play-title{min-height:0;padding:16px}.mw-online-play-page .mw-rank-placement-note{grid-template-columns:1fr;gap:10px}.mw-online-play-page .mw-rank-placement-note>b{grid-column:1;grid-row:auto}.mw-online-play-page .mw-rank-stat-strip>div{padding:12px}.mw-online-play-page .mw-rank-stat-strip strong{font-size:21px}.mw-online-play-page .mw-rank-tier{min-height:118px}}
+
+
+/* Repertoire: one clean overview card per opening, with lines on its detail page */
+.mw-repertoire-opening-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px;align-items:stretch}
+.mw-repertoire-opening-groups .zh-repertoire-opening-group{display:grid;grid-template-columns:104px minmax(0,1fr) auto;align-items:center;gap:14px;min-width:0;padding:13px;border:1px solid rgba(139,158,192,.2);border-radius:15px;background:linear-gradient(145deg,rgba(22,31,49,.96),rgba(14,21,36,.96));cursor:pointer;transition:border-color .18s,transform .18s,background .18s}
+.mw-repertoire-opening-groups .zh-repertoire-opening-group:hover{transform:translateY(-2px);border-color:rgba(143,174,225,.55);background:linear-gradient(145deg,rgba(29,43,66,.98),rgba(16,26,44,.98))}
+.mw-repertoire-opening-groups .zh-selected-opening-board{width:104px;height:104px;overflow:hidden;border-radius:9px}
+.mw-repertoire-opening-groups .mw-repertoire-row-copy{display:grid;gap:6px;min-width:0}
+.mw-repertoire-opening-groups .mw-repertoire-row-copy>b{font-size:15px;line-height:1.25;color:#f2f5fc}
+.mw-repertoire-opening-groups .mw-repertoire-row-copy>span,.mw-repertoire-opening-groups .mw-repertoire-row-copy>small{font-size:10px;color:#9eacc2;line-height:1.4}
+.mw-repertoire-opening-groups .mw-repertoire-row-copy .zh-opening-group-hint{display:flex;align-items:center;gap:4px;margin-top:3px;color:#a9c7ef;font-weight:800}
+.mw-repertoire-opening-groups .practice-btn{white-space:nowrap;align-self:end}
+.mw-repertoire-opening-groups .mw-repertoire-delete{align-self:start}
+.zh-repertoire-detail{margin-top:18px}
+.zh-repertoire-detail-lines{display:grid;gap:13px;margin-top:24px}
+.zh-repertoire-detail-lines>article{display:grid;grid-template-columns:126px minmax(0,1fr);gap:16px;align-items:center;padding:14px;border:1px solid rgba(139,158,192,.2);border-radius:14px;background:rgba(12,19,33,.72)}
+.zh-repertoire-line-board{width:126px;overflow:hidden;border-radius:9px}
+.zh-repertoire-line-copy{min-width:0}
+.zh-repertoire-line-copy>p{overflow-wrap:anywhere;line-height:1.6}
+@media(max-width:620px){.mw-repertoire-opening-groups{grid-template-columns:1fr}.mw-repertoire-opening-groups .zh-repertoire-opening-group{grid-template-columns:82px minmax(0,1fr);gap:11px}.mw-repertoire-opening-groups .zh-selected-opening-board{width:82px;height:82px}.mw-repertoire-opening-groups .practice-btn{grid-column:2;justify-self:start}.mw-repertoire-opening-groups .mw-repertoire-delete{position:absolute;right:12px;top:12px}.mw-repertoire-opening-groups .zh-repertoire-opening-group{position:relative;padding-right:42px}.zh-repertoire-detail-lines>article{grid-template-columns:1fr}.zh-repertoire-line-board{width:min(100%,220px)}}
