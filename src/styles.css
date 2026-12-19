@@ -4331,3 +4331,204 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   .app-shell .mw-home-description{font-size:12px}
   .app-shell .mw-home-hero:before{font-size:220px;opacity:.045}
 }
+
+
+/* ZEROHEROCHESS GLOBAL READABILITY SYSTEM — consistent type, contrast and icon weight. */
+.app-shell {
+  --zh-text-primary: #f5f2eb;
+  --zh-text-secondary: #c1c8d4;
+  --zh-text-muted: #a0aabc;
+  --zh-accent: #f08a58;
+  --zh-accent-cool: #91b9f4;
+  --zh-icon-muted: #aab6c8;
+  --zh-border-soft: rgba(191,205,231,.18);
+  font-family: "DM Sans", Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--zh-text-primary);
+}
+.app-shell .page-content {
+  color: var(--zh-text-primary);
+}
+.app-shell .page-content h1,
+.app-shell .page-content h2,
+.app-shell .page-content h3,
+.app-shell .page-content h4 {
+  color: #f5f2eb;
+  text-wrap: pretty;
+}
+.app-shell .page-content h1 {
+  font-weight: 900;
+  letter-spacing: -.045em;
+}
+.app-shell .page-content h2 {
+  font-weight: 850;
+  letter-spacing: -.025em;
+}
+.app-shell .page-content h3,
+.app-shell .page-content h4 {
+  font-weight: 760;
+  letter-spacing: -.015em;
+}
+.app-shell .page-content p,
+.app-shell .page-content .muted,
+.app-shell .page-content .micro,
+.app-shell .page-content small {
+  color: var(--zh-text-secondary);
+}
+.app-shell .page-content p {
+  line-height: 1.7;
+}
+.app-shell .page-content .micro,
+.app-shell .page-content .muted,
+.app-shell .page-content .card-title>small,
+.app-shell .page-content .section-title>small,
+.app-shell .page-content .eyebrow {
+  font-size: 11px;
+  line-height: 1.55;
+}
+.app-shell .page-content .card-title>small,
+.app-shell .page-content .section-title>small,
+.app-shell .page-content .eyebrow,
+.app-shell .page-content .page-heading>div>small {
+  color: #b6c8e4;
+  font-weight: 800;
+  letter-spacing: 1.45px;
+}
+.app-shell .page-content .card,
+.app-shell .page-content .stat {
+  color: var(--zh-text-primary);
+}
+.app-shell .page-content .card p,
+.app-shell .page-content .stat>small,
+.app-shell .page-content .rep-row small,
+.app-shell .page-content .game-row small,
+.app-shell .page-content .quick-row small,
+.app-shell .page-content .opening-card-copy>small,
+.app-shell .page-content .opening-card-copy p {
+  color: #b5c0d0;
+}
+.app-shell .page-content .stat>div,
+.app-shell .page-content .section-title>small {
+  color: #c0cada;
+}
+.app-shell .page-content .stat strong {
+  color: #fffaf1;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+}
+.app-shell .page-content button,
+.app-shell .page-content input,
+.app-shell .page-content select,
+.app-shell .page-content textarea {
+  font-family: inherit;
+}
+.app-shell .page-content button {
+  font-weight: 700;
+}
+.app-shell .page-content button svg,
+.app-shell .sidebar nav button svg,
+.app-shell .topbar svg {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.15;
+}
+.app-shell .page-content .card-title svg,
+.app-shell .page-content .section-title svg,
+.app-shell .page-content .stat svg {
+  color: var(--zh-accent-cool);
+  stroke-width: 2.1;
+}
+.app-shell .page-content .empty>svg,
+.app-shell .page-content .quick-icon svg,
+.app-shell .page-content .rep-icon svg {
+  color: #f0a16f;
+  stroke-width: 2.15;
+}
+.app-shell .page-content .quick-icon,
+.app-shell .page-content .rep-icon {
+  background: rgba(240,138,88,.12);
+  border: 1px solid rgba(240,138,88,.22);
+  color: #ffc09a;
+}
+.app-shell .page-content .quick-row b,
+.app-shell .page-content .rep-row b,
+.app-shell .page-content .game-row b {
+  color: #f5f2eb;
+  font-size: 13px;
+  font-weight: 760;
+}
+.app-shell .page-content .quick-row small,
+.app-shell .page-content .rep-row small,
+.app-shell .page-content .game-row small {
+  font-size: 11px;
+  line-height: 1.5;
+}
+.app-shell .page-content .primary,
+.app-shell .page-content .btn-light {
+  min-height: 40px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .01em;
+}
+.app-shell .page-content .chip,
+.app-shell .page-content .upload-btn {
+  min-height: 34px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.app-shell .page-content .chip {
+  color: #dce5f2;
+  background: #252d3b;
+  border-color: rgba(191,205,231,.24);
+}
+.app-shell .page-content .chip:hover,
+.app-shell .page-content .chip.active {
+  color: #fff;
+  border-color: rgba(240,138,88,.65);
+  background: rgba(240,138,88,.16);
+}
+.app-shell .page-content .empty b {
+  color: #f5f2eb;
+  font-size: 14px;
+}
+.app-shell .page-content .empty p {
+  color: #b5c0d0;
+  font-size: 12px;
+}
+.app-shell .sidebar nav button {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 680;
+  letter-spacing: .005em;
+}
+.app-shell .sidebar nav button svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2;
+  color: #aebbd0;
+}
+.app-shell .sidebar nav button.nav-active svg,
+.app-shell .sidebar nav button:hover svg {
+  color: var(--anime-accent, #f08a58);
+}
+.app-shell .breadcrumbs {
+  font-size: 11px;
+  letter-spacing: .65px;
+}
+.app-shell .breadcrumbs b {
+  font-size: 12px;
+  font-weight: 750;
+}
+.app-shell :focus-visible {
+  outline: 2px solid #f3a16f;
+  outline-offset: 3px;
+}
+@media (max-width: 760px) {
+  .app-shell .page-content .micro,
+  .app-shell .page-content .muted,
+  .app-shell .page-content .card-title>small,
+  .app-shell .page-content .section-title>small {
+    font-size: 11px;
+  }
+  .app-shell .sidebar nav button { font-size: 13px; }
+}
