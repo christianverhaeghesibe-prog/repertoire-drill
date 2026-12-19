@@ -13,7 +13,7 @@ const CONTROLS=[
  {id:"15+10",label:"15 + 10",mode:"rapid",initial:900000,increment:10000,group:"Rapid"}
 ];
 const RANKS=[{name:"Iron",min:200,max:799},{name:"Bronze",min:800,max:999},{name:"Silver",min:1000,max:1199},{name:"Gold",min:1200,max:1399},{name:"Platinum",min:1400,max:1599},{name:"Diamond",min:1600,max:1799},{name:"Ascendant",min:1800,max:1999},{name:"Immortal",min:2000,max:2999},{name:"Immortality",min:3000,max:5000}];
-const rankForRating=value=>RANKS.find(r=>value>=r.min&&value<=r.max)||RANKS[RANKS.length-1];
+const rankForRating=value=>{const safe=Math.max(200,Number(value)||200);return RANKS.find(r=>safe>=r.min&&safe<=r.max)||RANKS[RANKS.length-1]};
 const OnlinePlay=({user,onBack,lichessUsername,chessComUsername,gameInterface={},initialView="play"})=>{
  const uid=user?.id;
  const [control,setControl]=useState("5+0"),[rankings,setRankings]=useState([]),[rankHistory,setRankHistory]=useState([]),[leaders,setLeaders]=useState([]),[queue,setQueue]=useState("idle"),[search,setSearch]=useState(""),[profiles,setProfiles]=useState([]),[incoming,setIncoming]=useState([]),[sent,setSent]=useState([]),[selectedRoomId,setSelectedRoomId]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
