@@ -26,7 +26,7 @@ function QuickPairingBoard({control,setControl,selected,competitive,queue,busy,o
    <div className="zh-quick-board-bottom"><span><i/> YOU</span><b>{competitive?(isPlaced?currentRank.name:"PLACEMENT"):"CASUAL"}</b><strong>{selected.id}</strong></div>
   </div>
   <aside className="zh-quick-side-panel">
-   <div className="zh-quick-tabs">
+   <div className={"zh-quick-tabs "+(competitive?"is-competitive":"")}>
     <button className={activeTab==="new"?"active":""} onClick={()=>onTabChange("new")}>♟ &nbsp; New Game</button>
     <button className={activeTab==="games"?"active":""} onClick={()=>onTabChange("games")}>▦ &nbsp; Games</button>
     {!competitive&&<button className={activeTab==="players"?"active":""} onClick={()=>onTabChange("players")}>♙ &nbsp; Players</button>}
@@ -48,6 +48,7 @@ const OnlinePlay=({user,onBack,lichessUsername,chessComUsername,gameInterface={}
  const uid=user?.id;
  const [control,setControl]=useState("5+0"),[rankings,setRankings]=useState([]),[rankHistory,setRankHistory]=useState([]),[leaders,setLeaders]=useState([]),[queue,setQueue]=useState("idle"),[search,setSearch]=useState(""),[profiles,setProfiles]=useState([]),[incoming,setIncoming]=useState([]),[sent,setSent]=useState([]),[selectedRoomId,setSelectedRoomId]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState(""),[activeTab,setActiveTab]=useState("new"),[recentGames,setRecentGames]=useState([]),[gamesBusy,setGamesBusy]=useState(false),[playersBusy,setPlayersBusy]=useState(false),[selectedPlayer,setSelectedPlayer]=useState(null);
  const selected=CONTROLS.find(x=>x.id===control)||CONTROLS[3];
+ useEffect(()=>{if(initialView==="ranked"&&activeTab==="players")setActiveTab("new")},[initialView,activeTab]);
  const ratingRow=rankings.find(x=>x.time_control===selected.id);
  const rating=Number(ratingRow?.rating??200);
  const currentRank=rankForRating(rating);
@@ -63,7 +64,7 @@ const OnlinePlay=({user,onBack,lichessUsername,chessComUsername,gameInterface={}
    supabase.from("social_challenge_invites").select("id,sender_id,recipient_id,room_id,mode,created_at,status").eq("recipient_id",uid).eq("status","pending").order("created_at",{ascending:false}).limit(30),
    supabase.from("social_challenge_invites").select("id,sender_id,recipient_id,room_id,mode,created_at,status").eq("sender_id",uid).eq("status","pending").order("created_at",{ascending:false}).limit(30)
   ]);
-  if(p.error||i.error||s.error){setError((p.error||i.error||s.error).message);return}
+  if(p.error||i.error||s.error){setError((p.error||i.error||s.error).message);setPlayersBusy(false);return}
   setProfiles(p.data||[]);setIncoming(i.data||[]);setSent(s.data||[]);setPlayersBusy(false);
  },[uid]);
  useEffect(()=>{refresh()},[refresh]);
