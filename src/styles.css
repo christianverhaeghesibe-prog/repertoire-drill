@@ -3847,3 +3847,45 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .mw-online-play-page:has(.mw-rank-overview) .mw-online-quick-card{margin-top:18px}
 .mw-online-play-page:has(.mw-rank-overview) .mw-online-play-title{margin-bottom:18px}
 @media(max-width:520px){.mw-online-casual-intro{align-items:flex-start;padding:18px;gap:13px}.mw-online-casual-intro>span{flex-basis:42px;width:42px;height:42px}}
+
+
+/* COMPETITIVE ARENA — futuristic rank presentation */
+.mw-online-play-page:has(.mw-rank-overview){max-width:1480px}
+.mw-online-play-page:has(.mw-rank-overview) .mw-online-play-title{position:relative;display:flex;align-items:center;gap:18px;margin:6px 0 25px;padding:20px 22px;border:1px solid rgba(115,155,255,.2);border-radius:16px;background:linear-gradient(105deg,rgba(18,31,57,.95),rgba(12,18,35,.76));overflow:hidden}
+.mw-online-play-page:has(.mw-rank-overview) .mw-online-play-title:after{content:"RANKED // ZEROHERO";position:absolute;right:22px;bottom:15px;color:rgba(143,174,230,.12);font:900 20px "DM Mono",monospace;letter-spacing:3px;pointer-events:none}
+.mw-online-play-page:has(.mw-rank-overview) .mw-online-play-icon{display:grid;place-items:center;width:54px;height:54px;flex:0 0 54px;border:1px solid rgba(117,166,255,.45);border-radius:14px;background:linear-gradient(145deg,#203f69,#17203b);color:#a9d2ff;box-shadow:0 0 28px rgba(62,137,255,.17)}
+.mw-online-play-page:has(.mw-rank-overview) .mw-online-play-title small{color:#7dbbff;font-size:9px;letter-spacing:2px}
+.mw-online-play-page:has(.mw-rank-overview) .mw-online-play-title h1{font-size:clamp(30px,4vw,46px);font-weight:950;letter-spacing:-1.8px;text-transform:uppercase}
+.mw-online-play-page:has(.mw-rank-overview) .mw-online-play-title p{color:#9eafc9}
+.mw-online-play-page .mw-rank-overview{position:relative;isolation:isolate;overflow:hidden;padding:clamp(20px,3vw,34px);border:1px solid rgba(94,151,232,.42);border-radius:20px;background:radial-gradient(ellipse at 82% 10%,rgba(35,120,207,.24),transparent 34%),radial-gradient(ellipse at 5% 100%,rgba(111,55,204,.16),transparent 38%),linear-gradient(135deg,#101b31 0%,#0b1325 52%,#11152c 100%);box-shadow:0 24px 70px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.04)}
+.mw-online-play-page .mw-rank-overview:before{content:"";position:absolute;z-index:-1;inset:0;opacity:.22;background-image:linear-gradient(rgba(128,169,224,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(128,169,224,.13) 1px,transparent 1px);background-size:38px 38px;mask-image:linear-gradient(120deg,#000,transparent 75%);pointer-events:none}
+.mw-online-play-page .mw-rank-overview-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,330px);align-items:center;gap:25px}
+.mw-online-play-page .mw-rank-overview-head>div:first-child>small{font:900 9px "DM Mono",monospace;letter-spacing:2px;color:#75b9ff}
+.mw-online-play-page .mw-rank-overview-head>div:first-child>h2{margin:8px 0;color:#f4f8ff;font-size:clamp(23px,3vw,34px);font-weight:900;letter-spacing:-1px}
+.mw-online-play-page .mw-rank-overview-head>div:first-child>p{color:#9daec8;font-size:12px}
+.mw-online-play-page .mw-rank-current{position:relative;display:grid;grid-template-columns:74px minmax(0,1fr);column-gap:15px;align-items:center;padding:19px;border:1px solid rgba(116,173,255,.48);border-radius:16px;background:linear-gradient(135deg,rgba(30,67,111,.65),rgba(23,29,59,.85));box-shadow:0 12px 35px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.08)}
+.mw-online-play-page .mw-rank-emblem{grid-row:1/5;display:grid;place-items:center;width:70px;height:70px;border-radius:18px;font-family:Georgia,serif;font-size:37px;font-weight:900;background:linear-gradient(145deg,#315c8d,#182747);border:1px solid rgba(151,205,255,.7);color:#d9efff;text-shadow:0 0 20px currentColor;box-shadow:0 0 30px rgba(66,151,255,.2),inset 0 0 18px rgba(255,255,255,.08)}
+.mw-online-play-page .mw-rank-current>b{font-size:15px;color:#fff;text-transform:uppercase;letter-spacing:1.5px}
+.mw-online-play-page .mw-rank-current>strong{font-size:clamp(30px,4vw,42px);line-height:1;color:#fff;font-weight:950;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.mw-online-play-page .mw-rank-current>small{font-size:9px;color:#9eb8d8;letter-spacing:.7px;text-transform:uppercase}
+.mw-online-play-page .mw-rank-placement-note{margin-top:22px;padding:15px 17px;border:1px solid rgba(111,155,213,.2);border-radius:12px;background:rgba(5,12,25,.68);color:#b6c7df;font-size:11px}
+.mw-online-play-page .mw-rank-placement-note>b{display:block;margin-top:8px;color:#d9eaff;font:800 10px "DM Mono",monospace;letter-spacing:1px}
+.mw-online-play-page .mw-rank-placement-track{height:6px;margin-top:13px;border-radius:20px;background:#1e2b43;overflow:hidden}
+.mw-online-play-page .mw-rank-placement-track i{height:100%;display:block;border-radius:inherit;background:linear-gradient(90deg,#3989ff,#8b68ff);box-shadow:0 0 14px #4c9aff}
+.mw-online-play-page .mw-rank-ladder{display:grid;grid-template-columns:repeat(9,minmax(96px,1fr));gap:8px;margin:19px 0 0;padding:0 0 7px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#42618b transparent}
+.mw-online-play-page .mw-rank-tier{position:relative;display:flex;min-height:112px;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px 7px;border:1px solid rgba(124,155,199,.19);border-radius:11px;background:linear-gradient(155deg,rgba(31,45,68,.75),rgba(13,22,39,.8));text-align:center;transition:transform .2s,border-color .2s,background .2s}
+.mw-online-play-page .mw-rank-tier:hover{transform:translateY(-3px);border-color:rgba(126,182,255,.48)}
+.mw-online-play-page .mw-rank-tier-icon{display:grid;place-items:center;width:45px;height:45px;border:1px solid currentColor;border-radius:13px;background:linear-gradient(145deg,rgba(255,255,255,.11),rgba(255,255,255,.025));font:900 25px Georgia,serif;text-shadow:0 0 14px currentColor;box-shadow:inset 0 0 14px rgba(255,255,255,.04)}
+.mw-online-play-page .mw-rank-tier>b{font-size:10px;color:#e6efff;letter-spacing:.5px}
+.mw-online-play-page .mw-rank-tier>small{font:700 8px "DM Mono",monospace;color:#879ab8}
+.mw-online-play-page .mw-rank-tier.active{border-color:#72b8ff;background:linear-gradient(155deg,rgba(42,105,168,.38),rgba(24,38,69,.9));box-shadow:0 0 25px rgba(57,146,255,.18),inset 0 0 22px rgba(76,149,255,.07)}
+.mw-online-play-page .mw-rank-tier.active:after{content:"CURRENT";position:absolute;top:6px;right:7px;color:#9fd4ff;font:800 6px "DM Mono",monospace;letter-spacing:.8px}
+.mw-online-play-page .mw-rank-tier.passed{border-color:rgba(75,197,158,.28)}
+.mw-online-play-page .mw-rank-icon-iron{color:#9ba9bd}.mw-online-play-page .mw-rank-icon-bronze{color:#d58d62}.mw-online-play-page .mw-rank-icon-silver{color:#c6d5e5}.mw-online-play-page .mw-rank-icon-gold{color:#f4c96b}.mw-online-play-page .mw-rank-icon-platinum{color:#77e1d1}.mw-online-play-page .mw-rank-icon-diamond{color:#81caff}.mw-online-play-page .mw-rank-icon-ascendant{color:#85d99c}.mw-online-play-page .mw-rank-icon-immortal{color:#ed7898}.mw-online-play-page .mw-rank-icon-immortality{color:#c2a0ff}
+.mw-online-play-page .mw-rank-lower{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:20px}
+.mw-online-play-page .mw-rank-lower>div{min-width:0;padding:17px;border:1px solid rgba(113,151,203,.2);border-radius:13px;background:rgba(7,14,28,.62)}
+.mw-online-play-page .mw-rank-lower h3{margin:0 0 12px;color:#cfe3ff;font-size:12px;letter-spacing:.3px}
+.mw-online-play-page .mw-online-quick-card{margin-top:18px;border-color:rgba(84,137,208,.26);background:linear-gradient(145deg,#14213a,#0d1629)}
+.mw-online-play-page .mw-online-find-button{background:linear-gradient(100deg,#236ac0,#6650d8);border-color:#79b9ff;box-shadow:0 8px 24px rgba(46,111,205,.2)}
+@media(max-width:760px){.mw-online-play-page .mw-rank-overview-head{grid-template-columns:1fr}.mw-online-play-page .mw-rank-current{max-width:420px}.mw-online-play-page .mw-rank-lower{grid-template-columns:1fr}}
+@media(max-width:520px){.mw-online-play-page:has(.mw-rank-overview) .mw-online-play-title{padding:16px}.mw-online-play-page:has(.mw-rank-overview) .mw-online-play-title:after{display:none}.mw-online-play-page .mw-rank-overview{padding:16px}.mw-online-play-page .mw-rank-current{grid-template-columns:58px minmax(0,1fr);padding:14px}.mw-online-play-page .mw-rank-emblem{width:55px;height:55px;font-size:29px}}
