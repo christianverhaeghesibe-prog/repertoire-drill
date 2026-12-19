@@ -17,7 +17,7 @@ revoke all on public.community_submissions from anon;
 grant select,insert,update on public.community_submissions to authenticated;
 drop policy if exists "Members can submit community feedback" on public.community_submissions;
 create policy "Members can submit community feedback" on public.community_submissions
-for insert to authenticated with check (user_id=auth.uid());
+for insert to authenticated with check (user_id=auth.uid() and status='new');
 drop policy if exists "Members and admins can read community submissions" on public.community_submissions;
 create policy "Members and admins can read community submissions" on public.community_submissions
 for select to authenticated using (user_id=auth.uid() or public.social_is_admin());
