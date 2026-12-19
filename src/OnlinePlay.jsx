@@ -12,7 +12,7 @@ const CONTROLS=[
  {id:"10+0",label:"10 + 0",mode:"rapid",initial:600000,increment:0,group:"Rapid"},
  {id:"15+10",label:"15 + 10",mode:"rapid",initial:900000,increment:10000,group:"Rapid"}
 ];
-const OnlinePlay=({user,onBack,lichessUsername,chessComUsername})=>{
+const OnlinePlay=({user,onBack,lichessUsername,chessComUsername,gameInterface={}})=>{
  const uid=user?.id;
  const [control,setControl]=useState("5+0"),[rating,setRating]=useState("1200"),[ratingsByMode,setRatingsByMode]=useState({}),[queue,setQueue]=useState("idle"),[search,setSearch]=useState(""),[profiles,setProfiles]=useState([]),[incoming,setIncoming]=useState([]),[sent,setSent]=useState([]),[selectedRoomId,setSelectedRoomId]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
  const selected=CONTROLS.find(x=>x.id===control)||CONTROLS[3];
@@ -65,7 +65,7 @@ const OnlinePlay=({user,onBack,lichessUsername,chessComUsername})=>{
   try{const {data,error}=await supabase.rpc("social_respond_challenge",{p_invite_id:invite.id,p_decision:decision});if(error)throw error;await refresh();if(decision==="accepted"&&data?.room_id)setSelectedRoomId(data.room_id);else setNotice("Challenge declined.")}
   catch(e){setError(e.message||"Could not respond to challenge.")}finally{setBusy(false)}
  };
- if(selectedRoomId)return <OnlineGame roomId={selectedRoomId} user={user} onBack={()=>{setSelectedRoomId(null);refresh()}}/>;
+ if(selectedRoomId)return <OnlineGame roomId={selectedRoomId} user={user} gameInterface={gameInterface} onBack={()=>{setSelectedRoomId(null);refresh()}}/>;
  return <main className="mw-online-play-page">
   <header className="mw-online-play-header"><button className="mw-online-back-link" onClick={onBack}><ArrowLeft size={16}/> Workplace</button><div className="mw-online-play-title"><span className="mw-online-play-icon"><Swords size={23}/></span><div><small>ZEROHEROCHESS · LIVE MATCHMAKING</small><h1>Play online</h1><p>Find a fair match or challenge someone directly.</p></div></div></header>
   {(error||notice)&&<div className={"mw-online-feedback "+(error?"is-error":"")}>{error||notice}<button onClick={()=>{setError("");setNotice("")}}><X size={14}/></button></div>}
