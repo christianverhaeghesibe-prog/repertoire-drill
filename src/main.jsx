@@ -1014,7 +1014,7 @@ return <div className={"app-shell "+(page!=="home"?"non-home-page ":"")+"anime-t
 <div className="mw-home-actions"><button className="mw-home-primary" onClick={()=>setPage("opening-study")}>Continue training <ArrowRight size={17}/></button><button className="mw-home-secondary" onClick={()=>setPage("puzzles")}>Solve puzzles</button></div>
 <div className="mw-home-trust"><span><ShieldCheck size={15}/> Personal progress tracking</span><span><Activity size={15}/> Smart practice recommendations</span></div>
 </div>
-</div></div>
+</div></div></section>
 <section className="zh-home-topics" aria-label="All ZeroHeroChess pages">
 <div className="zh-home-topics-heading"><div><small>YOUR CHESS WORKSPACE</small><h2>Choose where you want to go.</h2></div><div className="zh-carousel-controls"><p>Swipe or drag to explore all pages.</p><button type="button" aria-label="Scroll pages left" onClick={()=>document.getElementById("zh-topic-carousel")?.scrollBy({left:-380,behavior:"smooth"})}>‹</button><button type="button" aria-label="Scroll pages right" onClick={()=>document.getElementById("zh-topic-carousel")?.scrollBy({left:380,behavior:"smooth"})}>›</button></div></div>
 <div className="zh-topic-carousel" id="zh-topic-carousel" tabIndex="0" aria-label="Swipeable page cards">
