@@ -8,7 +8,8 @@ export default function CommunityHub({user}){
  const uid=user?.id;
  const [tab,setTab]=useState("submit"),[isAdmin,setIsAdmin]=useState(false),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
  const [kind,setKind]=useState("suggestion"),[title,setTitle]=useState(""),[description,setDescription]=useState(""),[area,setArea]=useState("General");
- const [own,setOwn]=useState([]),[inbox,setInbox]=useState([]),[people,setPeople]=useState({}),[notes,setNotes]=useState({}),[draftNotes,setDraftNotes]=useState({}),[filter,setFilter]=useState("all"),[query,setQuery]=useState("");\n const [fairReports,setFairReports]=useState([]),[behaviorRows,setBehaviorRows]=useState([]),[fairFilter,setFairFilter]=useState("all");
+ const [own,setOwn]=useState([]),[inbox,setInbox]=useState([]),[people,setPeople]=useState({}),[notes,setNotes]=useState({}),[draftNotes,setDraftNotes]=useState({}),[filter,setFilter]=useState("all"),[query,setQuery]=useState("");
+ const [fairReports,setFairReports]=useState([]),[behaviorRows,setBehaviorRows]=useState([]),[fairFilter,setFairFilter]=useState("all");
  const load=useCallback(async()=>{
   if(!uid)return;
   setLoading(true);setError("");
@@ -20,6 +21,10 @@ export default function CommunityHub({user}){
    if(admin){
     const all=await supabase.from("community_submissions").select("id,user_id,kind,title,description,area,status,created_at,updated_at").order("created_at",{ascending:false}).limit(200);
     if(all.error)throw all.error;setInbox(all.data||[]);
+    const reportsResult=await supabase.from("online_fair_play_reports").select("id,reporter_id,reported_player_id,game_id,reason,details,status,created_at").order("created_at",{ascending:false}).limit(200);
+    if(reportsResult.error)throw reportsResult.error;setFairReports(reportsResult.data||[]);
+    const behaviorResult=await supabase.from("online_game_behavior").select("id,game_id,player_id,tab_departures,total_away_seconds,longest_away_seconds,tracked_game_seconds,move_count,engine_accuracy,accuracy_sample_size,engine_depth,updated_at").order("updated_at",{ascending:false}).limit(300);
+    if(behaviorResult.error)throw behaviorResult.error;setBehaviorRows(behaviorResult.data||[]);
     const ids=[...new Set([...(all.data||[]).map(x=>x.user_id),...(reportsResult.data||[]).flatMap(x=>[x.reporter_id,x.reported_player_id]),...(behaviorResult.data||[]).map(x=>x.player_id)])];
     if(ids.length){const p=await supabase.from("social_profiles").select("user_id,handle,display_name").in("user_id",ids);if(p.error)throw p.error;setPeople(Object.fromEntries((p.data||[]).map(x=>[x.user_id,x])))}else setPeople({});
     const n=await supabase.from("community_submission_notes").select("id,submission_id,admin_id,note,created_at").order("created_at",{ascending:false}).limit(500);
