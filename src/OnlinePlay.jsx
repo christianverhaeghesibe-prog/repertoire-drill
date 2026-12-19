@@ -12,21 +12,17 @@ const CONTROLS=[
  {id:"10+0",label:"10 + 0",mode:"rapid",initial:600000,increment:0,group:"Rapid"},
  {id:"15+10",label:"15 + 10",mode:"rapid",initial:900000,increment:10000,group:"Rapid"}
 ];
+const RANKS=[{name:"Iron",min:0,max:799},{name:"Bronze",min:800,max:999},{name:"Silver",min:1000,max:1199},{name:"Gold",min:1200,max:1399},{name:"Platinum",min:1400,max:1599},{name:"Diamond",min:1600,max:1799},{name:"Ascendant",min:1800,max:1999},{name:"Immortal",min:2000,max:2999},{name:"Immortality",min:3000,max:5000}];
+const rankForRating=value=>RANKS.find(r=>value>=r.min&&value<=r.max)||RANKS[RANKS.length-1];
 const OnlinePlay=({user,onBack,lichessUsername,chessComUsername,gameInterface={}})=>{
  const uid=user?.id;
- const [control,setControl]=useState("5+0"),[rating,setRating]=useState("1200"),[ratingsByMode,setRatingsByMode]=useState({}),[queue,setQueue]=useState("idle"),[search,setSearch]=useState(""),[profiles,setProfiles]=useState([]),[incoming,setIncoming]=useState([]),[sent,setSent]=useState([]),[selectedRoomId,setSelectedRoomId]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
+ const [control,setControl]=useState("5+0"),[rankings,setRankings]=useState([]),[rankHistory,setRankHistory]=useState([]),[leaders,setLeaders]=useState([]),[queue,setQueue]=useState("idle"),[search,setSearch]=useState(""),[profiles,setProfiles]=useState([]),[incoming,setIncoming]=useState([]),[sent,setSent]=useState([]),[selectedRoomId,setSelectedRoomId]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
  const selected=CONTROLS.find(x=>x.id===control)||CONTROLS[3];
- useEffect(()=>{let active=true;(async()=>{
-  const values={};
-  if(lichessUsername?.trim()){
-   try{const r=await fetch("https://lichess.org/api/user/"+encodeURIComponent(lichessUsername.trim()),{headers:{Accept:"application/json"}});if(r.ok){const d=await r.json();for(const mode of ["bullet","blitz","rapid"])if(Number(d.perfs?.[mode]?.rating)>0)values[mode]=Math.round(d.perfs[mode].rating)}}catch{}
-  }
-  if(chessComUsername?.trim()){
-   try{const r=await fetch("https://api.chess.com/pub/player/"+encodeURIComponent(chessComUsername.trim())+"/stats");if(r.ok){const d=await r.json();for(const [mode,key] of [["bullet","chess_bullet"],["blitz","chess_blitz"],["rapid","chess_rapid"]]){const n=Number(d[key]?.last?.rating);if(!values[mode]&&n>0)values[mode]=Math.round(n)}}}catch{}
-  }
-  if(active&&Object.keys(values).length)setRatingsByMode(values);
- })();return()=>{active=false}},[lichessUsername,chessComUsername]);
- useEffect(()=>{const v=ratingsByMode[selected.mode];if(v){setRating(String(v))}},[selected.mode,ratingsByMode,lichessUsername]);
+ const ratingRow=rankings.find(x=>x.time_control===selected.id);
+ const rating=Number(ratingRow?.rating||1200);
+ const currentRank=rankForRating(rating);
+ const loadCompetitive=useCallback(async()=>{if(!uid)return;const [r,h,l]=await Promise.all([supabase.from("online_ratings").select("user_id,time_control,rating,games,wins,draws,losses").eq("user_id",uid),supabase.from("online_rating_history").select("id,game_id,time_control,old_rating,new_rating,rating_change,score,created_at").eq("user_id",uid).order("created_at",{ascending:false}).limit(20),supabase.from("online_ratings").select("user_id,time_control,rating,games").eq("time_control",selected.id).order("rating",{ascending:false}).limit(10)]);if(!r.error)setRankings(r.data||[]);if(!h.error)setRankHistory(h.data||[]);if(!l.error)setLeaders(l.data||[])},[uid,selected.id]);
+ useEffect(()=>{loadCompetitive()},[loadCompetitive]);
  const refresh=useCallback(async()=>{
   if(!uid)return;
   const [p,i,s]=await Promise.all([
@@ -49,7 +45,7 @@ const OnlinePlay=({user,onBack,lichessUsername,chessComUsername,gameInterface={}
  const filtered=profiles.filter(p=>(p.handle+" "+p.display_name).toLowerCase().includes(search.trim().toLowerCase()));
  const quickMatch=async()=>{
   setBusy(true);setError("");setNotice("");
-  try{const {data,error}=await supabase.rpc("online_quick_match",{p_mode:selected.mode,p_initial_ms:selected.initial,p_increment_ms:selected.increment,p_rating:Number(rating)});if(error)throw error;
+  try{const {data,error}=await supabase.rpc("online_quick_match",{p_mode:selected.mode,p_initial_ms:selected.initial,p_increment_ms:selected.increment,p_rating:rating});if(error)throw error;
    if(data?.status==="matched"&&data.room_id){setSelectedRoomId(data.room_id);setQueue("idle");setNotice("Opponent found — game ready!")}
    else{setQueue("waiting");setNotice("Searching for a player near your rating…")}
   }catch(e){setError(e.message||"Could not start matchmaking.")}finally{setBusy(false)}
@@ -65,14 +61,19 @@ const OnlinePlay=({user,onBack,lichessUsername,chessComUsername,gameInterface={}
   try{const {data,error}=await supabase.rpc("social_respond_challenge",{p_invite_id:invite.id,p_decision:decision});if(error)throw error;await refresh();if(decision==="accepted"&&data?.room_id)setSelectedRoomId(data.room_id);else setNotice("Challenge declined.")}
   catch(e){setError(e.message||"Could not respond to challenge.")}finally{setBusy(false)}
  };
- if(selectedRoomId)return <OnlineGame roomId={selectedRoomId} user={user} gameInterface={gameInterface} onBack={()=>{setSelectedRoomId(null);refresh()}}/>;
+ if(selectedRoomId)return <OnlineGame roomId={selectedRoomId} user={user} gameInterface={gameInterface} onBack={()=>{setSelectedRoomId(null);refresh();loadCompetitive()}}/>;
  return <main className="mw-online-play-page">
   <header className="mw-online-play-header"><button className="mw-online-back-link" onClick={onBack}><ArrowLeft size={16}/> Workplace</button><div className="mw-online-play-title"><span className="mw-online-play-icon"><Swords size={23}/></span><div><small>ZEROHEROCHESS · LIVE MATCHMAKING</small><h1>Play online</h1><p>Find a fair match or challenge someone directly.</p></div></div></header>
   {(error||notice)&&<div className={"mw-online-feedback "+(error?"is-error":"")}>{error||notice}<button onClick={()=>{setError("");setNotice("")}}><X size={14}/></button></div>}
+  <section className="mw-rank-overview">
+   <div className="mw-rank-overview-head"><div><small>ZEROHERO RANKED · {selected.id}</small><h2>Your competitive rank</h2><p>Every time control has its own rating, rank and progression.</p></div><div className="mw-rank-current"><span className="mw-rank-emblem">{currentRank.name==="Immortality"?"✦":currentRank.name==="Immortal"?"♛":currentRank.name==="Ascendant"?"◆":currentRank.name==="Diamond"?"◇":"♟"}</span><b>{currentRank.name}</b><strong>{rating}</strong><small>{rating>=3000?"IMMORTALITY ACHIEVED":Math.max(0,currentRank.max-rating+1)+" points to "+(RANKS[RANKS.indexOf(currentRank)+1]?.name||"next milestone")}</small></div></div>
+   <div className="mw-rank-ladder">{RANKS.map(r=><div key={r.name} className={"mw-rank-tier "+(r.name===currentRank.name?"active":rating>r.max?"passed":"")}><span>{r.name==="Immortality"?"✦":r.name==="Immortal"?"♛":r.name==="Ascendant"?"◆":"◇"}</span><b>{r.name}</b><small>{r.min}–{r.max===5000?"3000+":r.max}</small></div>)}</div>
+   <div className="mw-rank-lower"><div><h3>{selected.id} · Recent rating changes</h3>{rankHistory.filter(x=>x.time_control===selected.id).slice(0,4).map(x=><div className="mw-rank-history-row" key={x.id}><span>{new Date(x.created_at).toLocaleDateString()}</span><b>{x.old_rating} → {x.new_rating}</b><strong className={x.rating_change>=0?"positive":"negative"}>{x.rating_change>=0?"+":""}{x.rating_change}</strong></div>)||<p className="mw-online-empty">Your rating history will appear after your first ranked game.</p>}{!rankHistory.some(x=>x.time_control===selected.id)&&<p className="mw-online-empty">Your rating history will appear after your first ranked game.</p>}</div><div><h3>{selected.id} · Leaderboard</h3>{leaders.map((x,i)=><div className="mw-rank-leader-row" key={x.user_id}><span>#{i+1}</span><b>{profiles.find(p=>p.user_id===x.user_id)?.display_name||profiles.find(p=>p.user_id===x.user_id)?.handle||"Player"}</b><strong>{x.rating}</strong></div>)}{!leaders.length&&<p className="mw-online-empty">No ranked players yet in this time control.</p>}</div></div>
+  </section>
   <section className="mw-online-quick-card">
    <div className="mw-online-card-top"><div><small>QUICK PAIRING</small><h2>Find an opponent</h2><p>We’ll find the same time control first, then gradually widen the rating range while you wait.</p></div><span className="mw-online-live-pill"><i/> LIVE QUEUE</span></div>
-   <div className="mw-online-settings-grid"><div className="mw-online-setting"><label>TIME CONTROL</label><div className="mw-online-control-grid">{CONTROLS.map(c=><button key={c.id} className={control===c.id?"selected":""} onClick={()=>{setControl(c.id);setQueue("idle")}} disabled={queue==="waiting"}><b>{c.label}</b><small>{c.group}</small></button>)}</div></div><div className="mw-online-setting mw-online-rating-setting"><label htmlFor="mw-online-rating">YOUR MATCHMAKING RATING</label><input id="mw-online-rating" type="number" min="100" max="4000" step="25" value={rating} onChange={e=>setRating(e.target.value)} disabled={queue==="waiting"}/><small>{ratingsByMode[selected.mode]?"Linked account rating loaded when available.":"Use your approximate chess rating if no linked rating is available."} Pairing starts within ±200 points.</small></div></div>
-   {queue==="waiting"?<div className="mw-online-queue-status"><span className="mw-online-spinner"><Loader2 size={18}/></span><div><b>Looking for an opponent…</b><small>{selected.group} · {selected.id} · rating {rating}</small></div><button onClick={cancelQueue} disabled={busy}>Cancel search</button></div>:<button className="mw-online-find-button" onClick={quickMatch} disabled={busy||!rating||Number(rating)<100||Number(rating)>4000}><Zap size={18}/>{busy?"Starting search…":"Find a match"}<ArrowRight size={17}/></button>}
+   <div className="mw-online-settings-grid"><div className="mw-online-setting"><label>TIME CONTROL</label><div className="mw-online-control-grid">{CONTROLS.map(c=><button key={c.id} className={control===c.id?"selected":""} onClick={()=>{setControl(c.id);setQueue("idle")}} disabled={queue==="waiting"}><b>{c.label}</b><small>{c.group}</small></button>)}</div></div><div className="mw-online-setting mw-online-rating-setting"><label>YOUR {selected.id} RATING</label><div className="mw-online-current-rating"><strong>{rating}</strong><span>{currentRank.name}</span></div><small>Your ZeroHeroChess rating is used automatically for fair matchmaking. New time controls start at 1200.</small></div></div>
+   {queue==="waiting"?<div className="mw-online-queue-status"><span className="mw-online-spinner"><Loader2 size={18}/></span><div><b>Looking for an opponent…</b><small>{selected.group} · {selected.id} · rating {rating} · {currentRank.name}</small></div><button onClick={cancelQueue} disabled={busy}>Cancel search</button></div>:<button className="mw-online-find-button" onClick={quickMatch} disabled={busy||!rating||rating<100||rating>4000}><Zap size={18}/>{busy?"Starting search…":"Find a match"}<ArrowRight size={17}/></button>}
    <div className="mw-online-queue-foot"><Clock size={14}/> Matchmaking may take longer when fewer players are online.</div>
   </section>
   <section className="mw-online-challenge-card"><div className="mw-online-section-heading"><div><small>DIRECT CHALLENGE</small><h2>Challenge a player</h2><p>Send an invitation to anyone in the ZeroHeroChess community.</p></div><Users size={20}/></div><div className="mw-online-search"><Search size={17}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search players by username…"/></div><div className="mw-online-player-list">{filtered.map(p=><article key={p.user_id}><span className="mw-online-player-avatar">{(p.display_name||p.handle||"P").slice(0,1).toUpperCase()}</span><div><b>{p.display_name}</b><small>@{p.handle}</small></div><button onClick={()=>challenge(p.user_id)} disabled={busy}><Swords size={14}/> Challenge</button></article>)}{!filtered.length&&<div className="mw-online-empty">No players found. Try another name.</div>}</div><div className="mw-online-selected-control">Selected time control: <b>{selected.group} · {selected.id}</b></div></section>
