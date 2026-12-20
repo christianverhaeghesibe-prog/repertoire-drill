@@ -23,6 +23,17 @@ npm run dev
 
 Create a production build with `npm run build`.
 
+## Lichess puzzle feed setup
+
+Classic puzzles, tactical themes and the timed Rush modes use Lichess's `/api/puzzle/next` endpoint. That endpoint requires a server-side Lichess API token with the `puzzle:read` permission. The token must stay private:
+
+1. Create a Lichess API token with only the `puzzle:read` permission.
+2. In Vercel, open the ZeroHeroChess project → **Settings → Environment Variables**.
+3. Add `LICHESS_API_TOKEN` with the token value, for Production and Preview.
+4. Redeploy the project.
+
+Do not name it `VITE_LICHESS_API_TOKEN`, do not put it in React code, and do not commit the value. The Vercel API route keeps it on the server. Today's public daily puzzle does not need this token; Classic, themes and Rush do.
+
 ## Data and privacy
 
 The app uses public Lichess and Chess.com endpoints for supported public chess data. Private account access requires a separate authorisation flow; never put account passwords or private API tokens in frontend code.
