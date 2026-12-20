@@ -562,9 +562,9 @@ const EXTRA_MIDDLEGAME_PLANS=[
 ];
 
 const RECENT_PUZZLE_IDS=new Set((()=>{try{const ids=JSON.parse(storageGet("mw-puzzle-rush-seen")||"[]");return Array.isArray(ids)?ids.filter(x=>typeof x==="string").slice(-500):[]}catch{return[]}})());
-async function fetchPuzzleResponse(url){
+async function fetchPuzzleResponse(url,timeoutMs=12000){
  const controller=new AbortController();
- const timeout=window.setTimeout(()=>controller.abort(),12000);
+ const timeout=window.setTimeout(()=>controller.abort(),timeoutMs);
  try{
   return await fetch(url,{method:"GET",headers:{Accept:"application/json"},cache:"no-store",signal:controller.signal});
  }catch(error){
@@ -615,7 +615,7 @@ function startTrainingPreset(){const difficulty=trainingIntensity==="casual"?"ea
 async function fetchRushPuzzleBatch(){
  const requestUrl="/api/lichess-puzzle?mode=storm&_="+encodeURIComponent(String(Date.now())+"-"+String(puzzleLoadSequence.current));
  const readBatch=async()=>{
-  const response=await fetchPuzzleResponse(requestUrl);
+  const response=await fetchPuzzleResponse(requestUrl,25000);
   let payload=null;try{payload=await response.json()}catch{}
   if(response.status===429)throw Error(payload?.error||"Lichess is temporarily rate-limiting Storm. Wait a minute before starting another run.");
   if(!response.ok)throw Error(payload?.error||"Lichess Storm returned "+response.status+".");
