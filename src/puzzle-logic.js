@@ -34,22 +34,15 @@ export function validateLichessPuzzle(data) {
   }
 
   let start;
-  if (typeof puzzle.fen === "string" && puzzle.fen.trim()) {
-    try {
-      start = new Chess(puzzle.fen);
-    } catch {
-      throw new Error("Lichess returned an invalid puzzle position.");
-    }
-    if (typeof puzzle.lastMove !== "string" || !UCI.test(puzzle.lastMove)) {
-      throw new Error("Lichess puzzle is missing its opponent's last move.");
-    }
-    // Never flip the board based on a guessed colour: reconstruct the
-    // solver's turn from the source game's actual final opponent move.
-    playUci(start, puzzle.lastMove);
-  } else {
-    if (!data?.game?.pgn || !Number.isInteger(puzzle.initialPly) || puzzle.initialPly < 0) {
-      throw new Error("Puzzle is missing its starting position.");
-    }
+  // Prefer the full source-game PGN whenever Lichess supplies it. Some
+  // responses also include a FEN/lastMove pair; the PGN + initialPly is the
+  // canonical reconstruction and avoids mixing position formats.
+  const hasGameHistory =
+    typeof data?.game?.pgn === "string" &&
+    Number.isInteger(puzzle.initialPly) &&
+    puzzle.initialPly >= 0;
+
+  if (hasGameHistory) {
     const game = new Chess();
     try {
       game.loadPgn(data.game.pgn);
@@ -57,9 +50,12 @@ export function validateLichessPuzzle(data) {
       throw new Error("Puzzle game history could not be read.");
     }
     const history = game.history({ verbose: true });
+    if (puzzle.initialPly >= history.length) {
+      throw new Error("Puzzle start position is incomplete.");
+    }
     start = new Chess();
-    // initialPly is the zero-based index of the opponent's last move.
-    // Replay through it, inclusive, to reach the solver's position.
+    // initialPly identifies the opponent move that must be played before
+    // presenting the position to the solver, so replay it inclusively.
     for (let i = 0; i <= puzzle.initialPly; i += 1) {
       const move = history[i];
       if (!move) throw new Error("Puzzle start position is incomplete.");
@@ -73,6 +69,19 @@ export function validateLichessPuzzle(data) {
         throw new Error("Puzzle game history contains an illegal move.");
       }
     }
+  } else if (typeof puzzle.fen === "string" && puzzle.fen.trim()) {
+    try {
+      start = new Chess(puzzle.fen);
+    } catch {
+      throw new Error("Lichess returned an invalid puzzle position.");
+    }
+    if (typeof puzzle.lastMove !== "string" || !UCI.test(puzzle.lastMove)) {
+      throw new Error("Lichess puzzle is missing its opponent's last move.");
+    }
+    // Legacy format: FEN is before the opponent's move.
+    playUci(start, puzzle.lastMove);
+  } else {
+    throw new Error("Puzzle is missing its starting position.");
   }
 
   // Verify the complete solution from the exact position the player sees.
