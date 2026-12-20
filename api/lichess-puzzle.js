@@ -18,14 +18,14 @@ export default async function handler(req, res) {
   const mode = url.searchParams.get("mode") || "next";
   const angle = url.searchParams.get("angle") || "mix";
   const difficulty = url.searchParams.get("difficulty") || "normal";
-  if (!["next", "storm"].includes(mode)) return send(res, 400, { error: "Unsupported puzzle feed." });
+  if (!["next", "storm", "daily"].includes(mode)) return send(res, 400, { error: "Unsupported puzzle feed." });
   if (mode === "next" && !ALLOWED_THEMES.has(angle)) return send(res, 400, { error: "That tactical theme is not supported by the puzzle library." });
   if (mode === "next" && !["easiest", "easier", "normal", "harder", "hardest"].includes(difficulty)) return send(res, 400, { error: "Invalid puzzle difficulty." });
   const token = process.env.LICHESS_API_TOKEN;
-  if (!token) return send(res, 503, { error: "The ZeroHero puzzle service is not configured yet. The site administrator must configure its puzzle data connection." });
-  const upstream = new URL(mode === "storm" ? "https://lichess.org/api/puzzle/batch/mix" : "https://lichess.org/api/puzzle/next");
+  if (!token && mode !== "daily") return send(res, 503, { error: "The ZeroHero puzzle service is not configured yet. The site administrator must configure its puzzle data connection." });
+  const upstream = new URL(mode === "storm" ? "https://lichess.org/api/puzzle/batch/mix" : mode === "daily" ? "https://lichess.org/api/puzzle/daily" : "https://lichess.org/api/puzzle/next");
   if (mode === "storm") {
-    // Lichess /api/storm is not a puzzle-set endpoint. The documented batch
+    // The timed challenge uses the documented batch selection endpoint. The documented batch
     // endpoint returns { puzzles: [{ game, puzzle }] } and supports up to 50.
     upstream.searchParams.set("nb", "50");
   } else {
@@ -39,7 +39,7 @@ export default async function handler(req, res) {
   const timeout = setTimeout(() => controller.abort(), mode === "storm" ? 20000 : 10000);
   try {
     const response = await fetch(upstream, {
-      headers: { Accept: "application/json", Authorization: "Bearer " + token, "User-Agent": "ZeroHeroChess (https://repertoire-drill.vercel.app)" },
+      headers: { Accept: "application/json", ...(token ? { Authorization: "Bearer " + token } : {}), "User-Agent": "ZeroHeroChess (https://repertoire-drill.vercel.app)" },
       signal: controller.signal,
       cache: "no-store"
     });
