@@ -54,9 +54,13 @@ export default async function handler(req, res) {
     if (mode === "storm") {
       const puzzles = Array.isArray(data?.puzzles) ? data.puzzles.filter(item => {
         const p = item?.puzzle;
+        const hasGameHistory = typeof item?.game?.pgn === "string" &&
+          Number.isInteger(p?.initialPly) && p.initialPly >= 0;
+        const hasPositionFallback = typeof p?.fen === "string" &&
+          typeof p?.lastMove === "string";
         return !!p?.id && Array.isArray(p.solution) && p.solution.length > 0 &&
           Number.isFinite(Number(p.rating)) && Number(p.rating) > 0 &&
-          typeof item?.game?.pgn === "string" && Number.isInteger(p.initialPly) && p.initialPly >= 0;
+          (hasGameHistory || hasPositionFallback);
       }) : [];
       if (!puzzles.length) return send(res, 502, { error: "The puzzle service returned no complete puzzles. Please try again." });
       return send(res, 200, { puzzles, glicko: data?.glicko || null });
