@@ -5492,3 +5492,8 @@ html body #root .app-shell .mw-online-board {
   border: 5px solid var(--board-frame, #4d6540) !important;
   background: var(--board-frame, #4d6540) !important;
 }
+
+/* Lichess-style Puzzle Rush combo readout */
+.app-shell .page-content-puzzle-solve .mw-rush-side-mistakes>div{align-items:baseline;gap:8px}
+.app-shell .page-content-puzzle-solve .mw-rush-side-mistakes b{font:800 30px "DM Mono",monospace;color:#f5f4ff}
+.app-shell .page-content-puzzle-solve .mw-rush-side-mistakes span{font:800 9px "DM Mono",monospace;letter-spacing:.5px;color:#9eabc9}
