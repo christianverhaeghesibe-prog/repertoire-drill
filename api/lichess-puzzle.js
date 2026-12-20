@@ -1,0 +1,52 @@
+const ALLOWED_THEMES = new Set([
+  "mix","opening","middlegame","endgame","rookEndgame","bishopEndgame","pawnEndgame","knightEndgame","queenEndgame","queenRookEndgame",
+  "advancedPawn","attackingF2F7","capturingDefender","discoveredAttack","doubleCheck","exposedKing","fork","hangingPiece","kingsideAttack","pin","queensideAttack","sacrifice","skewer","trappedPiece",
+  "attraction","clearance","collinearMove","discoveredCheck","defensiveMove","deflection","interference","intermezzo","quietMove","xRayAttack","zugzwang",
+  "mate","mateIn1","mateIn2","mateIn3","mateIn4","mateIn5","anastasiaMate","arabianMate","backRankMate","balestraMate","blindSwineMate","bodenMate","cornerMate","doubleBishopMate","dovetailMate","epauletteMate","hookMate","killBoxMate","pillsburysMate","morphysMate","operaMate","swallowstailMate","triangleMate","vukovicMate","smotheredMate",
+  "castling","enPassant","promotion","underPromotion","equality","advantage","crushing","oneMove","short","long","veryLong","master","masterVsMaster","superGM"
+]);
+function send(res, status, body, headers = {}) {
+  res.statusCode = status;
+  res.setHeader("Content-Type", "application/json; charset=utf-8");
+  res.setHeader("Cache-Control", "no-store");
+  for (const [key, value] of Object.entries(headers)) res.setHeader(key, value);
+  res.end(JSON.stringify(body));
+}
+export default async function handler(req, res) {
+  if (req.method !== "GET") return send(res, 405, { error: "Method not allowed." }, { Allow: "GET" });
+  const url = new URL(req.url || "/", "http://localhost");
+  const angle = url.searchParams.get("angle") || "mix";
+  const difficulty = url.searchParams.get("difficulty") || "normal";
+  if (!ALLOWED_THEMES.has(angle)) return send(res, 400, { error: "That tactical theme is not supported by the Lichess puzzle database." });
+  if (!["easiest", "easier", "normal", "harder", "hardest"].includes(difficulty)) return send(res, 400, { error: "Invalid puzzle difficulty." });
+  const token = process.env.LICHESS_API_TOKEN;
+  if (!token) return send(res, 503, { error: "The Lichess puzzle feed is not configured yet. The site administrator must add LICHESS_API_TOKEN in Vercel with the puzzle:read permission." });
+  const upstream = new URL("https://lichess.org/api/puzzle/next");
+  upstream.searchParams.set("angle", angle);
+  upstream.searchParams.set("difficulty", difficulty);
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 10000);
+  try {
+    const response = await fetch(upstream, {
+      headers: { Accept: "application/json", Authorization: "Bearer " + token },
+      signal: controller.signal,
+      cache: "no-store"
+    });
+    const text = await response.text();
+    if (!response.ok) {
+      if (response.status === 429) return send(res, 429, { error: "Lichess is rate-limiting puzzle requests. Please wait before loading another puzzle." }, { "Retry-After": response.headers.get("Retry-After") || "60" });
+      if (response.status === 401 || response.status === 403) return send(res, 502, { error: "The site's Lichess token is invalid or is missing the puzzle:read permission." });
+      return send(res, 502, { error: "Lichess could not provide a puzzle right now. Please try again shortly." });
+    }
+    let data;
+    try { data = JSON.parse(text); } catch { return send(res, 502, { error: "Lichess returned an unreadable puzzle response." }); }
+    if (!data?.puzzle?.id || !Array.isArray(data.puzzle.solution) || !data.puzzle.solution.length || !data.puzzle.fen || !data.puzzle.lastMove) {
+      return send(res, 502, { error: "Lichess returned an incomplete puzzle. Please request another one." });
+    }
+    return send(res, 200, data);
+  } catch (error) {
+    return send(res, 502, { error: error?.name === "AbortError" ? "Lichess puzzle service timed out. Please try again." : "Could not connect to Lichess." });
+  } finally {
+    clearTimeout(timeout);
+  }
+}
