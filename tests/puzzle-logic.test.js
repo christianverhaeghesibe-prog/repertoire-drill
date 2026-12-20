@@ -37,6 +37,19 @@ test("reconstructs the solve position from PGN through initialPly inclusive", ()
   assert.equal(fen, afterE5);
 });
 
+test("prefers canonical PGN reconstruction when legacy FEN fields are also present", () => {
+  const fen = validateLichessPuzzle({
+    game: { pgn: "1. e4 e5 2. Nf3 Nc6" },
+    puzzle: {
+      initialPly: 1,
+      fen: beforeE5,
+      lastMove: "a1a8",
+      solution: ["g1f3", "b8c6"],
+    },
+  });
+  assert.equal(fen, afterE5);
+});
+
 test("rejects illegal solution moves", () => {
   assert.throws(
     () => validateLichessPuzzle({ puzzle: { fen: beforeE5, lastMove: "e7e5", solution: ["a1a8"] } }),
