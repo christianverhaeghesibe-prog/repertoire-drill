@@ -5506,3 +5506,111 @@ html body #root .app-shell .mw-online-board {
 .app-shell .page-content-puzzle-solve .mw-rush-combo-readout>div{display:flex;align-items:baseline;gap:12px}
 .app-shell .page-content-puzzle-solve .mw-rush-combo-readout b{color:#f5f4ff;font:800 30px "DM Mono",monospace}
 .app-shell .page-content-puzzle-solve .mw-rush-combo-readout span{color:#9eabc9;font:800 9px "DM Mono",monospace;letter-spacing:.5px}
+
+
+/* Puzzle Rush refresh: compact hierarchy, less dead space, consistent ZeroHeroChess panels. */
+.app-shell .page-content-puzzle-solve .mw-unlimited-page:has(.mw-rush-heading){
+  gap:14px;
+}
+.app-shell .page-content-puzzle-solve .mw-unlimited-toolbar:has(.mw-rush-status){
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;
+  padding:0 0 12px;border-bottom:1px solid rgba(151,165,216,.14);
+}
+.app-shell .page-content-puzzle-solve .mw-unlimited-toolbar:has(.mw-rush-status)>button.chip{
+  grid-column:2;grid-row:2;align-self:center;
+}
+.app-shell .page-content-puzzle-solve .mw-rush-status{
+  grid-column:1/-1;position:static;display:grid;
+  grid-template-columns:minmax(180px,1.4fr) repeat(3,minmax(90px,.7fr)) auto;
+  align-items:center;gap:10px;width:100%;padding:11px 14px;
+  border:1px solid rgba(151,165,216,.18);border-radius:13px;
+  background:linear-gradient(115deg,rgba(20,29,53,.98),rgba(13,20,38,.98));
+  box-shadow:0 10px 24px rgba(0,0,0,.14);backdrop-filter:none;
+}
+.app-shell .page-content-puzzle-solve .mw-rush-status-title,
+.app-shell .page-content-puzzle-solve .mw-rush-status-stat{
+  display:grid;gap:4px;min-width:0;padding:3px 8px;
+}
+.app-shell .page-content-puzzle-solve .mw-rush-status-title small,
+.app-shell .page-content-puzzle-solve .mw-rush-status-stat small{
+  color:#8997b8;font:800 8px "DM Mono",monospace;letter-spacing:1px;
+}
+.app-shell .page-content-puzzle-solve .mw-rush-status-title b{
+  color:#f3f2ff;font:800 13px "DM Mono",monospace;letter-spacing:.5px;
+}
+.app-shell .page-content-puzzle-solve .mw-rush-status-stat b{
+  color:#f5f4ff;font:800 19px "DM Mono",monospace;font-variant-numeric:tabular-nums;
+}
+.app-shell .page-content-puzzle-solve .mw-rush-status>button{
+  justify-self:end;min-width:76px;
+}
+.app-shell .page-content-puzzle-solve .mw-rush-heading{
+  padding:0 0 2px;display:grid;gap:5px;
+}
+.app-shell .page-content-puzzle-solve .mw-rush-heading>small{
+  color:#b292ef;font:800 9px "DM Mono",monospace;letter-spacing:1.35px;
+}
+.app-shell .page-content-puzzle-solve .mw-rush-heading h1{
+  margin:0;color:#f5f4ff;font-size:clamp(20px,2vw,25px);
+  line-height:1.2;letter-spacing:-.45px;font-weight:750;
+}
+.app-shell .page-content-puzzle-solve .mw-rush-heading p{
+  max-width:760px;margin:0;color:#aab5d1;font-size:12px;line-height:1.5;
+}
+.app-shell .page-content-puzzle-solve .mw-unlimited-layout:has(.mw-rush-dedicated-panel){
+  max-width:1220px;gap:16px;align-items:stretch;
+}
+.app-shell .page-content-puzzle-solve .mw-rush-dedicated-panel{
+  min-height:0;gap:12px;
+}
+.app-shell .page-content-puzzle-solve .mw-rush-dedicated-panel .mw-rush-side-panel{
+  gap:10px;
+}
+.app-shell .page-content-puzzle-solve .mw-rush-dedicated-panel .mw-rush-side-clock,
+.app-shell .page-content-puzzle-solve .mw-rush-dedicated-panel .mw-rush-side-mistakes{
+  padding:14px 15px;background:rgba(7,12,26,.42);
+}
+.app-shell .page-content-puzzle-solve .mw-rush-dedicated-panel .mw-rush-side-clock b{
+  font-size:clamp(30px,3vw,40px);
+}
+.app-shell .page-content-puzzle-solve .mw-rush-dedicated-panel .mw-rush-side-mistakes i{
+  width:32px;height:32px;font-size:23px;
+}
+.app-shell .page-content-puzzle-solve .mw-rush-side-score{
+  padding:12px 15px;
+}
+.app-shell .page-content-puzzle-solve .mw-rush-side-score strong{
+  font-size:25px;
+}
+.app-shell .page-content-puzzle-solve .mw-rush-dedicated-panel>p{
+  font-size:12px;line-height:1.5;
+}
+.app-shell .page-content-puzzle-solve .mw-rush-panel-actions{
+  display:grid;gap:8px;margin-top:2px;
+}
+.app-shell .page-content-puzzle-solve .mw-rush-panel-actions .primary{
+  min-height:43px;justify-content:center;
+}
+.app-shell .page-content-puzzle-solve .mw-rush-panel-actions .chip{
+  min-height:38px;justify-content:center;
+}
+@media(max-width:900px){
+  .app-shell .page-content-puzzle-solve .mw-rush-status{
+    grid-template-columns:minmax(150px,1fr) repeat(3,minmax(75px,.65fr)) auto;
+    gap:6px;padding:10px;
+  }
+}
+@media(max-width:680px){
+  .app-shell .page-content-puzzle-solve .mw-unlimited-toolbar:has(.mw-rush-status){
+    grid-template-columns:1fr;gap:9px;
+  }
+  .app-shell .page-content-puzzle-solve .mw-rush-status{
+    grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+  }
+  .app-shell .page-content-puzzle-solve .mw-rush-status-title{grid-column:1/-1}
+  .app-shell .page-content-puzzle-solve .mw-rush-status>button{grid-column:1/-1;width:100%}
+  .app-shell .page-content-puzzle-solve .mw-unlimited-toolbar:has(.mw-rush-status)>button.chip{
+    grid-column:1;grid-row:auto;justify-self:start;
+  }
+  .app-shell .page-content-puzzle-solve .mw-rush-heading h1{font-size:21px}
+}
