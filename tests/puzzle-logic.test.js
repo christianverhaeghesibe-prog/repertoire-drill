@@ -101,3 +101,17 @@ test("accepts the supplied Lichess response when its PGN history is malformed bu
   const firstMove = new Chess(actual).move({ from: "e4", to: "b1" });
   assert.equal(firstMove.san, "Qb1");
 });
+
+
+test("normalizes a compact Lichess Storm puzzle and removes its setup move", async () => {
+  const { normalizeLichessStormPuzzle } = await import("../src/puzzle-logic.js");
+  const result = normalizeLichessStormPuzzle({ id: "storm-test", fen: beforeE5, line: "e7e5 g1f3 b8c6", rating: 1150 });
+  assert.equal(result.puzzle.id, "storm-test");
+  assert.deepEqual(result.puzzle.solution, ["g1f3", "b8c6"]);
+  assert.equal(result.position, new Chess(afterE5).fen());
+});
+
+test("rejects incomplete compact Lichess Storm puzzles", async () => {
+  const { normalizeLichessStormPuzzle } = await import("../src/puzzle-logic.js");
+  assert.throws(() => normalizeLichessStormPuzzle({ id: "broken", fen: beforeE5, line: "e7e5", rating: 1100 }), /complete solution/i);
+});
