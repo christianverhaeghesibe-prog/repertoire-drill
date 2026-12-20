@@ -956,19 +956,23 @@ function tryPuzzleMove(from,to){
  if(result.status==="incorrect"){
   recordCoachEvent("tactics",false,puzzle?.themes?.[0]||puzzleTheme);
   if(rushActive){
-   setRushMistakes(value=>value+1);
+   const attemptsUsed=rushMistakes+1;
+   setRushMistakes(attemptsUsed);
    setRushCombo(0);
    rushDeadlineRef.current-=10000;
    const remaining=Math.max(0,Math.ceil((rushDeadlineRef.current-Date.now())/1000));
    setRushRemaining(remaining);
-   if(rushDeadlineRef.current<=Date.now()){
+   if(attemptsUsed>=3){
     finishPuzzleRush();
-    setPuzzleMessage("Time penalty ended the run. Your score: "+rushScore);
+    setPuzzleMessage("Run over — all 3 attempts used. Your score: "+rushScore);
+   }else if(rushDeadlineRef.current<=Date.now()){
+    finishPuzzleRush();
+    setPuzzleMessage("Time is up after the 10-second penalty. Your score: "+rushScore);
    }else{
-    setPuzzleMessage("Incorrect — 10 seconds removed. Combo reset. Moving to the next puzzle…");
+    setPuzzleMessage("Incorrect — attempt "+attemptsUsed+" of 3 used. 10 seconds removed. Combo reset. Moving to the next puzzle…");
     loadNextRushPuzzle();
    }
-  }else setPuzzleMessage("Not quite. Try again — look for checks, captures and threats.");
+  }elselse setPuzzleMessage("Not quite. Try again — look for checks, captures and threats.");
   return;
  }
  if(result.status==="invalid-line"){
@@ -1331,7 +1335,7 @@ return <div className={"app-shell "+(sidebarCollapsed?"sidebar-collapsed ":"")+(
   <div><small>{puzzleMode==="rush"?"PUZZLE RUSH":puzzleMode==="daily"?"DAILY CHALLENGE":puzzleMode==="classic"?"CLASSIC TRAINING":"TACTICAL THEME"}</small><b>{PUZZLE_THEMES.find(x=>x[0]===puzzleTheme)?.[1]||"Mixed tactics"}</b></div>
   <label>THEME<select value={puzzleTheme==="daily"?"mix":puzzleTheme} onChange={e=>startUnlimitedPuzzle(e.target.value)} disabled={busy}><option value="mix">Mixed tactics</option>{PUZZLE_THEMES.filter(([v])=>v!=="daily"&&v!=="mix").map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
  </div>
- <div className="mw-unlimited-heading"><small>{puzzleMode==="rush"?"PUZZLE RUSH · "+rushMode+" MINUTES":puzzleMode==="daily"?"DAILY CHALLENGE":"PUZZLE ELO · "+puzzleRating}</small><h1>{puzzleDone?"Position solved":puzzle?"Find the best move":"Your next puzzle"}</h1><p>{puzzleDone?"Great calculation. Load another position whenever you're ready.":puzzle?"Take your time. Look for checks, captures and threats.":"Loading a fresh position from the Lichess puzzle database…"}</p></div>
+ <div className="mw-unlimited-heading"><small>{puzzleMode==="rush"?"PUZZLE RUSH · "+rushMode+" MINUTES":puzzleMode==="daily"?"DAILY CHALLENGE":"PUZZLE ELO · "+puzzleRating}</small><h1>{puzzleDone?(puzzleMode==="rush"?"Puzzle Rush complete":"Position solved"):puzzle?"Find the best move":"Your next puzzle"}</h1><p>{puzzleDone?"Great calculation. Load another position whenever you're ready.":puzzle?"Take your time. Look for checks, captures and threats.":"Loading a fresh position from the Lichess puzzle database…"}</p></div>
  <div className="mw-unlimited-layout">
   <section className="mw-unlimited-board-card">
    <div className="mw-unlimited-board-head"><b>{puzzleDone?"Solved":puzzle?"Your move":"Preparing board"}</b><span>RATING {puzzle?.rating??"—"}</span></div>
@@ -1341,7 +1345,8 @@ return <div className={"app-shell "+(sidebarCollapsed?"sidebar-collapsed ":"")+(
    {puzzleMode==="rush"&&rushMode>0?<div className="mw-rush-dedicated-panel">
     <div className="mw-rush-side-panel">
      <div className="mw-rush-side-clock"><small>TIME REMAINING</small><b className={rushRemaining<=30?"urgent":""}>{Math.floor(rushRemaining/60)}:{String(rushRemaining%60).padStart(2,"0")}</b></div>
-     <div className="mw-rush-side-mistakes"><small>COMBO</small><div><b>{rushCombo}</b><span>BEST {rushBestCombo} · ERRORS {rushMistakes}</span></div></div>
+     <div className="mw-rush-side-mistakes"><small>ATTEMPTS</small><div className="mw-rush-attempts" aria-label={rushMistakes+" of 3 attempts used"}>{[0,1,2].map(index=><i key={index} className={index<rushMistakes?"used":""} aria-label={index<rushMistakes?"Attempt used":"Attempt available"}>×</i>)}</div><span className="mw-rush-attempt-count">{3-rushMistakes} remaining</span></div>
+      <div className="mw-rush-combo-readout"><small>COMBO</small><div><b>{rushCombo}</b><span>BEST {rushBestCombo}</span></div></div>
     </div>
     <div className="mw-rush-side-score"><small>PUZZLES SOLVED</small><strong>{rushScore}</strong></div>
     <p>{rushActive?"Solve each puzzle to move straight to the next one.":"Your Puzzle Rush result is ready."}</p>
@@ -1365,8 +1370,8 @@ return <div className={"app-shell "+(sidebarCollapsed?"sidebar-collapsed ":"")+(
 <section className="puzzle-mode-grid">
   <button className="puzzle-mode-card mode-classic" onClick={()=>startUnlimitedPuzzle("mix")} disabled={busy}><span className="puzzle-mode-icon"><Puzzle/></span><small>UNLIMITED PRACTICE</small><b>Classic puzzles</b><p>Train with mixed tactical positions and keep building your pattern recognition.</p><strong>Start solving <ArrowRight size={15}/></strong></button>
   <button className="puzzle-mode-card mode-daily" onClick={()=>startUnlimitedPuzzle("daily")} disabled={busy}><span className="puzzle-mode-icon"><Trophy/></span><small>DAILY CHALLENGE</small><b>Today's puzzle</b><p>Take on the daily position and add a focused session to your routine.</p><strong>Play daily puzzle <ArrowRight size={15}/></strong></button>
-  <button className="puzzle-mode-card mode-rush-3" onClick={()=>startPuzzleRush(3)} disabled={busy||rushActive}><span className="puzzle-mode-icon"><Trophy/></span><small>ARCADE CHALLENGE</small><b>Puzzle Rush · 3 min</b><p>Solve as many Lichess Storm puzzles as you can. The puzzle set rises in difficulty, with combo time bonuses and a 10-second penalty for an incorrect move.</p><strong>Start 3-minute rush <ArrowRight size={15}/></strong></button>
-  <button className="puzzle-mode-card mode-rush-5" onClick={()=>startPuzzleRush(5)} disabled={busy||rushActive}><span className="puzzle-mode-icon"><Target/></span><small>ENDURANCE CHALLENGE</small><b>Puzzle Rush · 5 min</b><p>A longer Storm challenge using the same rising difficulty sequence, combo bonuses and 10-second mistake penalties.</p><strong>Start 5-minute rush <ArrowRight size={15}/></strong></button>
+  <button className="puzzle-mode-card mode-rush-3" onClick={()=>startPuzzleRush(3)} disabled={busy||rushActive}><span className="puzzle-mode-icon"><Trophy/></span><small>ARCADE CHALLENGE</small><b>Puzzle Rush · 3 min</b><p>Solve as many Lichess Storm puzzles as you can. You have three attempts; each mistake costs 10 seconds and resets your combo. The puzzle set rises in difficulty.</p><strong>Start 3-minute rush <ArrowRight size={15}/></strong></button>
+  <button className="puzzle-mode-card mode-rush-5" onClick={()=>startPuzzleRush(5)} disabled={busy||rushActive}><span className="puzzle-mode-icon"><Target/></span><small>ENDURANCE CHALLENGE</small><b>Puzzle Rush · 5 min</b><p>A longer Storm challenge with three attempts, rising difficulty, combo bonuses and a 10-second penalty per mistake.</p><strong>Start 5-minute rush <ArrowRight size={15}/></strong></button>
   <button className="puzzle-mode-card mode-themes" onClick={()=>document.getElementById("mw-puzzle-themes")?.scrollIntoView({behavior:"smooth",block:"start"})}><span className="puzzle-mode-icon"><Brain/></span><small>TRAIN A WEAKNESS</small><b>Tactical themes</b><p>Choose forks, pins, endgames, mating patterns and other skills to practise.</p><strong>Explore themes <ArrowRight size={15}/></strong></button>
 </section>
 <div className="puzzle-stats-row">
