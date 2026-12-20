@@ -5815,3 +5815,125 @@ html body #root .app-shell .sidebar nav button:hover{
     border-color:#d7c4ff;
   }
 }
+
+
+/* ZEROHEROCHESS PURPLE SYSTEM — final cross-site consistency and contrast pass.
+   Uses the same violet accent as the navigation and primary actions. */
+:root{
+  --zh-purple:#a66bff;
+  --zh-purple-bright:#bd91ff;
+  --zh-purple-soft:rgba(166,107,255,.16);
+  --zh-purple-border:rgba(183,145,255,.36);
+  --zh-text-strong:#f7f4ff;
+  --zh-text-body:#d9d7ea;
+  --zh-text-muted:#c0c3dc;
+}
+html body #root .app-shell{
+  --zh-readable-primary:var(--zh-text-strong);
+  --zh-readable-secondary:var(--zh-text-body);
+  --zh-readable-muted:var(--zh-text-muted);
+  color:var(--zh-text-strong);
+}
+html body #root .app-shell .page-content{
+  color:var(--zh-text-strong);
+}
+html body #root .app-shell .page-content :where(p,li,dd,dt,figcaption,blockquote,summary){
+  color:var(--zh-text-body)!important;
+  line-height:1.62;
+}
+html body #root .app-shell .page-content :where(small,.micro,.muted,.hint,.helper-text,.description,.subtext,.caption,.empty-state,.form-hint,.stat>small,.card small){
+  color:var(--zh-text-muted)!important;
+  opacity:1;
+}
+html body #root .app-shell .page-content :where(h1,h2,h3,h4,h5,h6,.card-title b,.section-title b){
+  color:var(--zh-text-strong)!important;
+}
+html body #root .app-shell .page-content :where(.eyebrow,.card-title>small,.section-title>small,.page-heading>div>small,.mw-section-kicker,.mw-kicker){
+  color:#c9a8ff!important;
+}
+html body #root .app-shell .page-content :where(label,legend,.field-label,.form-label){
+  color:#eee8ff!important;
+}
+html body #root .app-shell .page-content :where(a:not(.primary):not(.mw-home-primary)){
+  color:#c9a8ff;
+}
+html body #root .app-shell .page-content :where(input,select,textarea){
+  color:#f7f4ff!important;
+  background:#151a30!important;
+  border:1px solid rgba(183,145,255,.42)!important;
+}
+html body #root .app-shell .page-content :where(input,select,textarea)::placeholder{
+  color:#b9bfd8!important;
+  opacity:1!important;
+}
+html body #root .app-shell .page-content :where(input,select,textarea):focus-visible{
+  outline:2px solid #bd91ff!important;
+  outline-offset:2px;
+}
+html body #root .app-shell .page-content :where(.card,.stat,.panel,.mw-panel,.mw-section,.mw-feature-card,.mw-info-card,.mw-profile-panel,.mw-customisation-card,.puzzle-section-card,.opening-card,.opening-line,.side-preview){
+  color:var(--zh-text-strong);
+  border-color:var(--zh-purple-border)!important;
+  box-shadow:0 12px 32px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.025);
+}
+html body #root .app-shell .page-content :where(.card,.panel,.mw-panel,.mw-section,.mw-feature-card,.mw-info-card,.mw-profile-panel,.mw-customisation-card,.puzzle-section-card,.opening-card,.opening-line,.side-preview){
+  background:linear-gradient(145deg,rgba(42,31,76,.78),rgba(15,21,42,.97))!important;
+}
+html body #root .app-shell .page-content :where(.stat){
+  background:linear-gradient(145deg,rgba(54,39,91,.76),rgba(18,23,45,.98))!important;
+}
+html body #root .app-shell .page-content :where(.chip,.tab,.filter-chip,.text-btn,.secondary-btn){
+  color:#eee7ff!important;
+  border-color:rgba(183,145,255,.46)!important;
+}
+html body #root .app-shell .page-content :where(.notice,.callout,.status-message,.feedback,.empty-state){
+  color:#f1eaff!important;
+  border-color:rgba(183,145,255,.48)!important;
+  background:linear-gradient(120deg,rgba(105,70,173,.28),rgba(31,29,65,.82))!important;
+}
+html body #root .app-shell .page-content :where(.feedback.good,.success,.status-success){
+  color:#d9ffed!important;
+  border-color:rgba(105,220,172,.48)!important;
+}
+html body #root .app-shell .page-content :where(.feedback.error,.error,.status-error,.validation-error){
+  color:#ffe3eb!important;
+  border-color:rgba(255,130,165,.5)!important;
+}
+html body #root .app-shell .page-content :where(table th){
+  color:#d8c3ff!important;
+}
+html body #root .app-shell .page-content :where(table td){
+  color:#e4e3f2!important;
+}
+html body #root .app-shell .page-content :where(.page-heading p,.mw-page-hero p,.mw-online-play-title p,.mw-world-hero p,.mw-social-hero p,.puzzle-hub-hero p){
+  color:#d7d4e9!important;
+}
+html body #root .app-shell .page-content :where(.mw-page-hero,.mw-online-play-title,.mw-world-hero,.mw-social-hero,.puzzle-hub-hero){
+  border-color:rgba(183,145,255,.42)!important;
+  border-left-color:#bd91ff!important;
+  background:
+    radial-gradient(ellipse at 88% 12%,rgba(166,107,255,.23),transparent 40%),
+    linear-gradient(110deg,#17132b 0%,#171a36 60%,#24204a 100%)!important;
+}
+html body #root .app-shell .sidebar .mw-sidebar-group>small{
+  color:#b8a4df!important;
+}
+html body #root .app-shell .sidebar .mw-sidebar-group>button{
+  color:#d5d2e8!important;
+}
+html body #root .app-shell .sidebar .mw-sidebar-group>button.nav-active{
+  color:#fff!important;
+  background:linear-gradient(100deg,rgba(126,79,207,.38),rgba(71,53,117,.34))!important;
+  border-color:rgba(190,153,255,.48)!important;
+}
+html body #root .app-shell .sidebar .mw-sidebar-group>button.nav-active>svg{
+  color:#d4b8ff!important;
+}
+html body #root .app-shell .page-content :where(button,a,[role="button"]):focus-visible{
+  outline:2px solid #c8a7ff!important;
+  outline-offset:3px;
+}
+@media(prefers-contrast:more){
+  html body #root .app-shell .page-content :where(p,li,small,label,.micro,.muted,.hint){
+    color:#fff!important;
+  }
+}
