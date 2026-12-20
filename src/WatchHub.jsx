@@ -1,5 +1,6 @@
 import React,{useMemo} from "react";
 import {ExternalLink,Radio,Trophy,Users,CalendarDays} from "lucide-react";
+import "./WatchHub.css";
 
 export default function WatchHub(){
  const parent=useMemo(()=>typeof window!=="undefined"?window.location.hostname:"localhost",[]);
