@@ -186,8 +186,12 @@ export function normalizeLichessBatchPuzzle(item) {
   if (!source?.id || !Array.isArray(source.solution) || !source.solution.length) {
     throw new Error("The puzzle is missing its ID or solution.");
   }
-  if (typeof item?.game?.pgn !== "string" || !Number.isInteger(source.initialPly) || source.initialPly < 0) {
-    throw new Error("The puzzle is missing its game history or starting position.");
+  const hasGameHistory = typeof item?.game?.pgn === "string" &&
+    Number.isInteger(source.initialPly) && source.initialPly >= 0;
+  const hasPositionFallback = typeof source.fen === "string" &&
+    typeof source.lastMove === "string";
+  if (!hasGameHistory && !hasPositionFallback) {
+    throw new Error("The puzzle is missing usable game history and FEN data.");
   }
   const puzzle = {
     id: String(source.id),
@@ -195,6 +199,9 @@ export function normalizeLichessBatchPuzzle(item) {
     plays: Number(source.plays) || 0,
     themes: Array.isArray(source.themes) ? source.themes : ["mix"],
     solution: source.solution,
+    ...(typeof source.fen === "string" ? { fen: source.fen } : {}),
+    ...(typeof source.lastMove === "string" ? { lastMove: source.lastMove } : {}),
+    ...(Number.isInteger(source.initialPly) ? { initialPly: source.initialPly } : {}),
   };
   if (!Number.isFinite(puzzle.rating) || puzzle.rating <= 0) {
     throw new Error("The puzzle has an invalid rating.");
