@@ -40,8 +40,10 @@ export default async function handler(req, res) {
     }
     let data;
     try { data = JSON.parse(text); } catch { return send(res, 502, { error: "Lichess returned an unreadable puzzle response." }); }
-    if (!data?.puzzle?.id || !Array.isArray(data.puzzle.solution) || !data.puzzle.solution.length || !data.puzzle.fen || !data.puzzle.lastMove) {
-      return send(res, 502, { error: "Lichess returned an incomplete puzzle. Please request another one." });
+    const hasLegacyPosition = typeof data?.puzzle?.fen === "string" && typeof data?.puzzle?.lastMove === "string";
+    const hasStandardLichessPosition = typeof data?.game?.pgn === "string" && Number.isInteger(data?.puzzle?.initialPly) && data.puzzle.initialPly >= 0;
+    if (!data?.puzzle?.id || !Array.isArray(data.puzzle.solution) || !data.puzzle.solution.length || (!hasLegacyPosition && !hasStandardLichessPosition)) {
+      return send(res, 502, { error: "Lichess sent a puzzle without a usable game position. Please try another puzzle." });
     }
     return send(res, 200, data);
   } catch (error) {
