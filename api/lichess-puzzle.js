@@ -52,9 +52,14 @@ export default async function handler(req, res) {
     let data;
     try { data = JSON.parse(text); } catch { return send(res, 502, { error: "Lichess returned an unreadable puzzle response." }); }
     if (mode === "storm") {
-      const puzzles = Array.isArray(data?.puzzles) ? data.puzzles.filter(p => p?.id && typeof p.fen === "string" && typeof p.line === "string" && p.line.trim().split(/\s+/).length >= 2 && Number.isFinite(Number(p.rating))) : [];
-      if (!puzzles.length) return send(res, 502, { error: "Lichess Storm returned an empty or incomplete puzzle set. Please try again." });
-      return send(res, 200, { puzzles, key: data?.key || null });
+      const puzzles = Array.isArray(data?.puzzles) ? data.puzzles.filter(item => {
+        const p = item?.puzzle;
+        return !!p?.id && Array.isArray(p.solution) && p.solution.length > 0 &&
+          Number.isFinite(Number(p.rating)) && Number(p.rating) > 0 &&
+          typeof item?.game?.pgn === "string" && Number.isInteger(p.initialPly) && p.initialPly >= 0;
+      }) : [];
+      if (!puzzles.length) return send(res, 502, { error: "Lichess returned no complete puzzles in its batch. Please try again." });
+      return send(res, 200, { puzzles, glicko: data?.glicko || null });
     }
     const hasLegacyPosition = typeof data?.puzzle?.fen === "string" && typeof data?.puzzle?.lastMove === "string";
     const hasStandardLichessPosition = typeof data?.game?.pgn === "string" && Number.isInteger(data?.puzzle?.initialPly) && data.puzzle.initialPly >= 0;
