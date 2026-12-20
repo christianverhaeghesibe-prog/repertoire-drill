@@ -78,7 +78,7 @@ export function validateLichessPuzzle(data) {
     try {
       base = new Chess(puzzle.fen);
     } catch {
-      throw new Error("Lichess returned an invalid puzzle position.");
+      throw new Error("The puzzle has an invalid position.");
     }
 
     // First test the supplied FEN exactly as returned. If its side to move
@@ -157,10 +157,10 @@ export function playLichessPuzzleMove(fen, solution, index, from, to) {
  */
 export function normalizeLichessStormPuzzle(item) {
   if (!item?.id || typeof item.fen !== "string" || typeof item.line !== "string") {
-    throw new Error("Lichess Storm puzzle is missing required fields.");
+    throw new Error("The puzzle is missing required fields.");
   }
   const line = item.line.trim().split(/\s+/).filter(Boolean);
-  if (line.length < 2) throw new Error("Lichess Storm puzzle has no complete solution.");
+  if (line.length < 2) throw new Error("The puzzle has no complete solution.");
   const puzzle = {
     id: String(item.id),
     rating: Number(item.rating) || 0,
@@ -184,10 +184,10 @@ export function normalizeLichessStormPuzzle(item) {
 export function normalizeLichessBatchPuzzle(item) {
   const source = item?.puzzle;
   if (!source?.id || !Array.isArray(source.solution) || !source.solution.length) {
-    throw new Error("Lichess batch puzzle is missing its ID or solution.");
+    throw new Error("The puzzle is missing its ID or solution.");
   }
   if (typeof item?.game?.pgn !== "string" || !Number.isInteger(source.initialPly) || source.initialPly < 0) {
-    throw new Error("Lichess batch puzzle is missing its game history or starting ply.");
+    throw new Error("The puzzle is missing its game history or starting position.");
   }
   const puzzle = {
     id: String(source.id),
@@ -197,7 +197,7 @@ export function normalizeLichessBatchPuzzle(item) {
     solution: source.solution,
   };
   if (!Number.isFinite(puzzle.rating) || puzzle.rating <= 0) {
-    throw new Error("Lichess batch puzzle has an invalid rating.");
+    throw new Error("The puzzle has an invalid rating.");
   }
   const position = validateLichessPuzzle({ game: item.game, puzzle });
   puzzle.fen = position;
