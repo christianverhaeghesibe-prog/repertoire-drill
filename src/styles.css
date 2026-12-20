@@ -5312,3 +5312,35 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   .app-shell .page-content-puzzle-solve .mw-rush-status{justify-content:space-between;gap:10px}
   .app-shell .page-content-puzzle-solve .mw-rush-status>span{min-width:64px}
 }
+
+
+/* Puzzle Rush: keep the timer and remaining mistakes immediately visible. */
+.app-shell .page-content-puzzle-solve .mw-rush-status{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  position:sticky;top:8px;z-index:5;width:100%;padding:13px 16px;
+  border:1px solid rgba(169,127,255,.3);border-radius:14px;
+  background:linear-gradient(110deg,rgba(49,34,87,.98),rgba(15,24,46,.98));
+  box-shadow:0 10px 28px rgba(0,0,0,.2);backdrop-filter:blur(12px)
+}
+.app-shell .page-content-puzzle-solve .mw-rush-status .mw-rush-clock{
+  min-width:112px;padding:5px 13px;border:1px solid rgba(169,127,255,.3);
+  border-radius:10px;background:rgba(10,14,29,.55)
+}
+.app-shell .page-content-puzzle-solve .mw-rush-status .mw-rush-clock b{
+  font-size:clamp(23px,3vw,30px);letter-spacing:1px;font-variant-numeric:tabular-nums
+}
+.app-shell .page-content-puzzle-solve .mw-rush-status .mw-rush-mistakes b{
+  display:flex;align-items:center;gap:5px
+}
+.app-shell .page-content-puzzle-solve .mw-rush-status .mw-rush-mistakes i{
+  display:grid;place-items:center;width:22px;height:22px;border:1px solid rgba(255,103,116,.45);
+  border-radius:6px;color:rgba(255,130,140,.38);font:900 19px/1 system-ui;font-style:normal
+}
+.app-shell .page-content-puzzle-solve .mw-rush-status .mw-rush-mistakes i.used{
+  color:#fff;background:#d83d55;border-color:#ff7182;box-shadow:0 0 12px rgba(216,61,85,.28)
+}
+@media(max-width:560px){
+  .app-shell .page-content-puzzle-solve .mw-rush-status{position:relative;top:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:12px}
+  .app-shell .page-content-puzzle-solve .mw-rush-status .mw-rush-clock{grid-column:span 2}
+  .app-shell .page-content-puzzle-solve .mw-rush-status>button{grid-column:1/-1;width:100%}
+}
