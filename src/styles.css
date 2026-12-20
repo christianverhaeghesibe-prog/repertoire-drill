@@ -5497,3 +5497,12 @@ html body #root .app-shell .mw-online-board {
 .app-shell .page-content-puzzle-solve .mw-rush-side-mistakes>div{align-items:baseline;gap:8px}
 .app-shell .page-content-puzzle-solve .mw-rush-side-mistakes b{font:800 30px "DM Mono",monospace;color:#f5f4ff}
 .app-shell .page-content-puzzle-solve .mw-rush-side-mistakes span{font:800 9px "DM Mono",monospace;letter-spacing:.5px;color:#9eabc9}
+
+/* Three-attempt Puzzle Rush display and separate combo readout. */
+.app-shell .page-content-puzzle-solve .mw-rush-side-mistakes .mw-rush-attempts{display:flex;align-items:center;gap:8px}
+.app-shell .page-content-puzzle-solve .mw-rush-side-mistakes .mw-rush-attempt-count{display:block;margin-top:8px;color:#aab5d0;font:700 10px "DM Mono",monospace;letter-spacing:.4px}
+.app-shell .page-content-puzzle-solve .mw-rush-combo-readout{padding:14px 18px;border:1px solid rgba(169,127,255,.2);border-radius:11px;background:rgba(7,12,26,.42)}
+.app-shell .page-content-puzzle-solve .mw-rush-combo-readout small{display:block;margin-bottom:8px;color:#aab5d0;font:800 9px "DM Mono",monospace;letter-spacing:1px}
+.app-shell .page-content-puzzle-solve .mw-rush-combo-readout>div{display:flex;align-items:baseline;gap:12px}
+.app-shell .page-content-puzzle-solve .mw-rush-combo-readout b{color:#f5f4ff;font:800 30px "DM Mono",monospace}
+.app-shell .page-content-puzzle-solve .mw-rush-combo-readout span{color:#9eabc9;font:800 9px "DM Mono",monospace;letter-spacing:.5px}
