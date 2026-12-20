@@ -342,6 +342,7 @@ function ratingFromPgn(pgn,side){if(!pgn)return null;const key=side==="white"?"W
 function normalizeGameRatings(games){return (Array.isArray(games)?games:[]).map(g=>({...g,whiteRating:Number(g.whiteRating)||ratingFromPgn(g.pgn,"white")||null,blackRating:Number(g.blackRating)||ratingFromPgn(g.pgn,"black")||null}))}
 function preferredEnglishVoice(){if(!("speechSynthesis" in window))return null;const voices=window.speechSynthesis.getVoices()||[];const english=voices.filter(v=>/^en(-|_)/i.test(v.lang||""));const preferred=english.find(v=>/natural|neural|google.*english|samantha|aria|jenny|ava|emma/i.test(v.name||""));return preferred||english.find(v=>/microsoft|google/i.test(v.name||""))||english[0]||null}
 function App(){
+const puzzleLoadSequence=useRef(0),endgameLoadSequence=useRef(0);
 const[authSession,setAuthSession]=useState(null),[authReady,setAuthReady]=useState(false),[authorized,setAuthorized]=useState(false),[authEmail,setAuthEmail]=useState(""),[authPassword,setAuthPassword]=useState(""),[authBusy,setAuthBusy]=useState(false),[authMode,setAuthMode]=useState("signin"),[authMessage,setAuthMessage]=useState(""),[showWhatsNew,setShowWhatsNew]=useState(false),[showAdminLogin,setShowAdminLogin]=useState(false);
 const[cloudReady,setCloudReady]=useState(false),[cloudSyncStatus,setCloudSyncStatus]=useState("Waiting for sign-in");
 const[communityNewCount,setCommunityNewCount]=useState(0);
