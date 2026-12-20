@@ -2,7 +2,7 @@ import React,{useEffect,useId,useMemo,useRef,useState} from "react";
 import{createKokoroTts,createWebSpeechTts,DEFAULT_KOKORO_MODEL}from"@superactive/inbrowser-ai";
 import{createRoot}from"react-dom/client";
 import{Chess}from"chess.js";
-import{validateLichessPuzzle,playLichessPuzzleMove}from"./puzzle-logic.js";
+import{validateLichessPuzzle,playLichessPuzzleMove,normalizeLichessStormPuzzle}from"./puzzle-logic.js";
 import{supabase}from"./lib/supabase.js";
 import SocialHub from "./SocialHub.jsx";
 import CommunityHub from "./CommunityHub.jsx";
@@ -368,8 +368,8 @@ useEffect(()=>{if(!authorized)return;const release="mw-release-2026-12-18-openin
 useEffect(()=>{if(!authorized||!authSession?.user?.id){setCommunityNewCount(0);return}let active=true;const refreshCommunityCount=async()=>{try{const status=await supabase.rpc("social_account_status");if(!active||status.error||!status.data?.is_admin){if(active)setCommunityNewCount(0);return}const result=await supabase.from("community_submissions").select("id",{count:"exact",head:true}).eq("status","new");if(active&&!result.error)setCommunityNewCount(result.count||0)}catch{}};refreshCommunityCount();const channel=supabase.channel("mw-community-admin-badge-"+authSession.user.id).on("postgres_changes",{event:"*",schema:"public",table:"community_submissions"},refreshCommunityCount).subscribe();return()=>{active=false;supabase.removeChannel(channel)}},[authorized,authSession?.user?.id]);
 
 const signIn=async e=>{e.preventDefault();setAuthBusy(true);setAuthMessage("");try{const{error}=await supabase.auth.signInWithPassword({email:authEmail.trim(),password:authPassword});if(error)throw error;const{data:status,error:statusError}=await supabase.rpc("social_account_status");if(statusError)throw statusError;if(!status?.is_admin){await supabase.auth.signOut();setAuthMessage("This login is reserved for the site administrator.");return}setShowAdminLogin(false);setAuthMessage("")}catch(error){setAuthMessage(error?.message||"Administrator sign-in failed. Please try again.")}finally{setAuthBusy(false)}};const resendConfirmation=async()=>{const email=authEmail.trim();if(!email){setAuthMessage("Enter your email address first.");return}setAuthBusy(true);setAuthMessage("");try{const{error}=await supabase.auth.resend({type:"signup",email,options:{emailRedirectTo:"https://repertoire-drill.vercel.app/"}});if(error)throw error;setAuthMessage("If this address has an unconfirmed account, a new confirmation email has been sent. Check your inbox and spam folder.")}catch(error){setAuthMessage(error?.message||"Could not resend the confirmation email. Please try again later.")}finally{setAuthBusy(false)}};const signUp=async e=>{e.preventDefault();if(authPassword.length<8){setAuthMessage("Choose a password with at least 8 characters.");return}setAuthBusy(true);setAuthMessage("");try{const{data,error}=await supabase.auth.signUp({email:authEmail.trim(),password:authPassword,options:{emailRedirectTo:"https://repertoire-drill.vercel.app/"}});if(error)throw error;if(data?.session){setAuthMessage("Your account is created. Welcome to ZeroHeroChess!")}else{setAuthMode("signin");setAuthMessage("Account created. Check your email for a confirmation link, then sign in.")}}catch(error){setAuthMessage(error?.message||"Could not create your account. Please try again.")}finally{setAuthBusy(false)}};
-const rushDeadlineRef=useRef(0),rushSessionActiveRef=useRef(false),rushSeenPuzzleIdsRef=useRef(new Set());
-const signOut=async()=>{await supabase.auth.signOut();setAuthorized(false)};const[puzzleRating,setPuzzleRating]=useState(()=>Number(saved.puzzleRating)||1200),[leaderboard,setLeaderboard]=useState([]),[leaderboardStatus,setLeaderboardStatus]=useState("Loading leaderboard…"),[ratedPuzzle,setRatedPuzzle]=useState(false),[page,setPage]=useState("home"),[mobile,setMobile]=useState(false),[sidebarCollapsed,setSidebarCollapsed]=useState(()=>storageGet("mw-sidebar-collapsed")==="true"),[notice,setNotice]=useState(""),[busy,setBusy]=useState(false),[puzzleThemeSearch,setPuzzleThemeSearch]=useState(""), [expandedPuzzleSections,setExpandedPuzzleSections]=useState(()=>new Set(["Recommended"])),[repertoire,setRep]=useState(saved.repertoire||[]),[games,setGames]=useState(()=>normalizeGameRatings(saved.games||[])),[siteGames,setSiteGames]=useState([]),[siteGamesBusy,setSiteGamesBusy]=useState(false),[siteGamesError,setSiteGamesError]=useState(""),[gameArchiveTab,setGameArchiveTab]=useState("site"),[solved,setSolved]=useState(saved.solved||0),[username,setUsername]=useState(saved.username||""),[puzzle,setPuzzle]=useState(null),[puzzleFen,setPuzzleFen]=useState(START),[puzzleOrientation,setPuzzleOrientation]=useState("White"),[puzzleIndex,setPuzzleIndex]=useState(0),[puzzleDone,setPuzzleDone]=useState(false),[puzzleMessage,setPuzzleMessage]=useState(""),[puzzleTheme,setPuzzleTheme]=useState("daily"),[puzzleMode,setPuzzleMode]=useState("daily"),[puzzleDifficulty,setPuzzleDifficulty]=useState("normal"),[rushMode,setRushMode]=useState(0),[rushActive,setRushActive]=useState(false),[rushRemaining,setRushRemaining]=useState(0),[rushScore,setRushScore]=useState(0),[rushMistakes,setRushMistakes]=useState(0),[rushBest,setRushBest]=useState(()=>Number(storageGet("mw-puzzle-rush-best"))||0),[focusOpeningId,setFocusOpeningId]=useState(saved.focusOpeningId||""),[endgameTheme,setEndgameTheme]=useState("rookEndgame"),[endgamePuzzle,setEndgamePuzzle]=useState(null),[endgameFen,setEndgameFen]=useState(START),[endgameIndex,setEndgameIndex]=useState(0),[endgameDone,setEndgameDone]=useState(false),[endgameMessage,setEndgameMessage]=useState("Choose an endgame theme and load a Lichess exercise."),[endgameBusy,setEndgameBusy]=useState(false),[middlePlanId,setMiddlePlanId]=useState(saved.focusOpeningId?"rep:"+saved.focusOpeningId:"lib:italian"),[middlePlanData,setMiddlePlanData]=useState(null),[middlePlanBusy,setMiddlePlanBusy]=useState(false),[middlePlanAnswer,setMiddlePlanAnswer]=useState(""),[middlePlanFeedback,setMiddlePlanFeedback]=useState(""),[openingStudyId,setOpeningStudyId]=useState(saved.focusOpeningId||""),[openingStudyData,setOpeningStudyData]=useState(null),[openingStudyFen,setOpeningStudyFen]=useState(START),[openingStudyBusy,setOpeningStudyBusy]=useState(false),[dailyTasks,setDailyTasks]=useState(()=>{const d=new Date(),today=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");try{const v=JSON.parse(storageGet("gm-lines-daily-tasks")||"{}");return v.date===today?v:{date:today,puzzles:0,drills:0}}catch{return{date:today,puzzles:0,drills:0}}}),[activeDays,setActiveDays]=useState(()=>{try{return JSON.parse(storageGet("mw-active-days")||"[]")}catch{return[]}}),[calendarTasks,setCalendarTasks]=useState(()=>{try{return JSON.parse(storageGet("mw-calendar-tasks")||"[]")}catch{return[]}}),[calendarSelectedDate,setCalendarSelectedDate]=useState(()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}),[calendarTaskType,setCalendarTaskType]=useState("puzzles"),[calendarTaskTime,setCalendarTaskTime]=useState("17:00"),[calendarTaskTitle,setCalendarTaskTitle]=useState(""),[calendarTaskNotes,setCalendarTaskNotes]=useState(""),[calendarView,setCalendarView]=useState("week"),[calendarNotification,setCalendarNotification]=useState(()=>storageGet("mw-calendar-notifications")==="true"),[addOpen,setAddOpen]=useState(false),[opening,setOpening]=useState(""),[colour,setColour]=useState("White"),[line,setLine]=useState(""),[fen,setFen]=useState(START),[explorer,setExplorer]=useState(null),[filter,setFilter]=useState("All"),[query,setQuery]=useState(""),[drill,setDrill]=useState(null),[drillFen,setDrillFen]=useState(START),[drillIndex,setDrillIndex]=useState(0),[drillMessage,setDrillMessage]=useState(""),[drillHint,setDrillHint]=useState(false),[chessComUsername,setChessComUsername]=useState(saved.chessComUsername||""),[chessComProfile,setChessComProfile]=useState(saved.chessComProfile||null),[selectedGame,setSelectedGame]=useState(null),[reviewPly,setReviewPly]=useState(0),[reviewSelectedMovePly,setReviewSelectedMovePly]=useState(null),[reviewAnalysis,setReviewAnalysis]=useState(null),[reviewBusy,setReviewBusy]=useState(false),[reviewProgress,setReviewProgress]=useState(0),[blunderReport,setBlunderReport]=useState(null),[blunderBusy,setBlunderBusy]=useState(false),[blunderProgress,setBlunderProgress]=useState(0),[blunderExerciseIndex,setBlunderExerciseIndex]=useState(0),[blunderExerciseFen,setBlunderExerciseFen]=useState(START),[blunderFeedback,setBlunderFeedback]=useState(""),[blunderSolved,setBlunderSolved]=useState(false),[timeFilter,setTimeFilter]=useState("All"),[selectedOpening,setSelectedOpening]=useState(null),[selectedRepertoireOpening,setSelectedRepertoireOpening]=useState(null), [selectedPersonalOpening,setSelectedPersonalOpening]=useState(null),[openingDetailReturn,setOpeningDetailReturn]=useState(false),[openingStats,setOpeningStats]=useState(null),[openingStatsBusy,setOpeningStatsBusy]=useState(false),[openingVariations,setOpeningVariations]=useState([]),[openingEngineResults,setOpeningEngineResults]=useState({}),[openingEngineBusy,setOpeningEngineBusy]=useState(false),[openingEngineProgress,setOpeningEngineProgress]=useState(0),[activeOpeningVariation,setActiveOpeningVariation]=useState(null),[linePlayback,setLinePlayback]=useState(null),[linePlaybackIndex,setLinePlaybackIndex]=useState(0),[linePlaybackPlaying,setLinePlaybackPlaying]=useState(true),[openingCategory,setOpeningCategory]=useState("All"),[openingSearch,setOpeningSearch]=useState(""),[openingSide,setOpeningSide]=useState("All"),[openingSort,setOpeningSort]=useState("name"),[openingSavedOnly,setOpeningSavedOnly]=useState(false),[visualTheme,setVisualTheme]=useState(()=>{const saved=storageGet("gm-lines-visual-theme");return !saved||saved==="shonen"||saved==="arena"?"eclipse":saved}),[pieceStyle,setPieceStyle]=useState(()=>{const savedStyle=storageGet("gm-lines-piece-style");return PIECE_THEMES.includes(savedStyle)?savedStyle:(savedStyle==="neo"?"merida":"cburnett")}),[moveMethod,setMoveMethod]=useState(()=>storageGet("mw-move-method")||"both"),[coachEnabled,setCoachEnabled]=useState(()=>storageGet("mw-coach-enabled")!=="false"),[coachReminders,setCoachReminders]=useState(()=>storageGet("mw-coach-reminders")!=="false"),[coachVoice,setCoachVoice]=useState(()=>storageGet("mw-coach-voice")==="true"),[coachVoiceBusy,setCoachVoiceBusy]=useState(false),[coachVoiceLoading,setCoachVoiceLoading]=useState(false),[coachVoiceProgress,setCoachVoiceProgress]=useState(0),[coachVoiceStatus,setCoachVoiceStatus]=useState("Voice not loaded"),[coachVoiceType,setCoachVoiceType]=useState("Not loaded"),[coachVoiceName,setCoachVoiceName]=useState(()=>storageGet("mw-coach-voice-name")||"af_heart"),[coachVoiceSpeed,setCoachVoiceSpeed]=useState(()=>storageGet("mw-coach-voice-speed")||"1"),[coachSkills,setCoachSkills]=useState(()=>storageGet("mw-coach-skills")!=="false"),[autoSaveCoachGames,setAutoSaveCoachGames]=useState(()=>storageGet("mw-auto-save-coach-games")!=="false"),[showOpponentTheme,setShowOpponentTheme]=useState(()=>storageGet("mw-show-opponent-theme")!=="false"),[boardSounds,setBoardSounds]=useState(()=>storageGet("mw-board-sounds")!=="false"),[resultAnimations,setResultAnimations]=useState(()=>storageGet("mw-result-animations")!=="false"),[specialThemes,setSpecialThemes]=useState(()=>storageGet("mw-special-themes")!=="false"),[winCelebration,setWinCelebration]=useState(()=>storageGet("mw-win-celebration")||"none"),[pieceAnimationSpeed,setPieceAnimationSpeed]=useState(()=>storageGet("mw-piece-animation-speed")||"medium"),[pieceAnimationStyle,setPieceAnimationStyle]=useState(()=>storageGet("mw-piece-animation-style")||"natural"),[boardPreset,setBoardPreset]=useState(()=>{const savedPreset=storageGet("mw-board-preset");return !savedPreset||savedPreset==="walnut"?"slate":savedPreset}),[customLight,setCustomLight]=useState(storageGet("mw-board-light")||"#eeeed2"),[customDark,setCustomDark]=useState(storageGet("mw-board-dark")||"#769656"),[customFrame,setCustomFrame]=useState(storageGet("mw-board-frame")||"#4d6540"),[customBackground,setCustomBackground]=useState(storageGet("mw-background")||"#edf1f4"),[customBackgroundActive,setCustomBackgroundActive]=useState(storageGet("mw-background-active")==="true"),[customBackgroundImage,setCustomBackgroundImage]=useState(()=>storageGet("mw-background-image")||""),[customBackgroundImageName,setCustomBackgroundImageName]=useState(()=>storageGet("mw-background-image-name")||""),[animationPreviewKey,setAnimationPreviewKey]=useState(0),[animationPreviewFen,setAnimationPreviewFen]=useState(START),[lineCelebration,setLineCelebration]=useState("none"),[drillQueue,setDrillQueue]=useState([]),[drillQueueIndex,setDrillQueueIndex]=useState(0),[reviewSchedule,setReviewSchedule]=useState(saved.reviewSchedule||{}),[mistakeMemory,setMistakeMemory]=useState(saved.mistakeMemory||{}),[blindfoldMode,setBlindfoldMode]=useState(false),[gameReviewDays,setGameReviewDays]=useState(saved.gameReviewDays||{}),[coachLearning,setCoachLearning]=useState(saved.coachLearning||{events:[]});
+const rushDeadlineRef=useRef(0),rushSessionActiveRef=useRef(false),rushSeenPuzzleIdsRef=useRef(new Set()),rushPuzzleQueueRef=useRef([]),rushQueueIndexRef=useRef(-1);
+const signOut=async()=>{await supabase.auth.signOut();setAuthorized(false)};const[puzzleRating,setPuzzleRating]=useState(()=>Number(saved.puzzleRating)||1200),[leaderboard,setLeaderboard]=useState([]),[leaderboardStatus,setLeaderboardStatus]=useState("Loading leaderboard…"),[ratedPuzzle,setRatedPuzzle]=useState(false),[page,setPage]=useState("home"),[mobile,setMobile]=useState(false),[sidebarCollapsed,setSidebarCollapsed]=useState(()=>storageGet("mw-sidebar-collapsed")==="true"),[notice,setNotice]=useState(""),[busy,setBusy]=useState(false),[puzzleThemeSearch,setPuzzleThemeSearch]=useState(""), [expandedPuzzleSections,setExpandedPuzzleSections]=useState(()=>new Set(["Recommended"])),[repertoire,setRep]=useState(saved.repertoire||[]),[games,setGames]=useState(()=>normalizeGameRatings(saved.games||[])),[siteGames,setSiteGames]=useState([]),[siteGamesBusy,setSiteGamesBusy]=useState(false),[siteGamesError,setSiteGamesError]=useState(""),[gameArchiveTab,setGameArchiveTab]=useState("site"),[solved,setSolved]=useState(saved.solved||0),[username,setUsername]=useState(saved.username||""),[puzzle,setPuzzle]=useState(null),[puzzleFen,setPuzzleFen]=useState(START),[puzzleOrientation,setPuzzleOrientation]=useState("White"),[puzzleIndex,setPuzzleIndex]=useState(0),[puzzleDone,setPuzzleDone]=useState(false),[puzzleMessage,setPuzzleMessage]=useState(""),[puzzleTheme,setPuzzleTheme]=useState("daily"),[puzzleMode,setPuzzleMode]=useState("daily"),[puzzleDifficulty,setPuzzleDifficulty]=useState("normal"),[rushMode,setRushMode]=useState(0),[rushActive,setRushActive]=useState(false),[rushRemaining,setRushRemaining]=useState(0),[rushScore,setRushScore]=useState(0),[rushMistakes,setRushMistakes]=useState(0),[rushCombo,setRushCombo]=useState(0),[rushBestCombo,setRushBestCombo]=useState(0),[rushBest,setRushBest]=useState(()=>Number(storageGet("mw-puzzle-rush-best"))||0),[focusOpeningId,setFocusOpeningId]=useState(saved.focusOpeningId||""),[endgameTheme,setEndgameTheme]=useState("rookEndgame"),[endgamePuzzle,setEndgamePuzzle]=useState(null),[endgameFen,setEndgameFen]=useState(START),[endgameIndex,setEndgameIndex]=useState(0),[endgameDone,setEndgameDone]=useState(false),[endgameMessage,setEndgameMessage]=useState("Choose an endgame theme and load a Lichess exercise."),[endgameBusy,setEndgameBusy]=useState(false),[middlePlanId,setMiddlePlanId]=useState(saved.focusOpeningId?"rep:"+saved.focusOpeningId:"lib:italian"),[middlePlanData,setMiddlePlanData]=useState(null),[middlePlanBusy,setMiddlePlanBusy]=useState(false),[middlePlanAnswer,setMiddlePlanAnswer]=useState(""),[middlePlanFeedback,setMiddlePlanFeedback]=useState(""),[openingStudyId,setOpeningStudyId]=useState(saved.focusOpeningId||""),[openingStudyData,setOpeningStudyData]=useState(null),[openingStudyFen,setOpeningStudyFen]=useState(START),[openingStudyBusy,setOpeningStudyBusy]=useState(false),[dailyTasks,setDailyTasks]=useState(()=>{const d=new Date(),today=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");try{const v=JSON.parse(storageGet("gm-lines-daily-tasks")||"{}");return v.date===today?v:{date:today,puzzles:0,drills:0}}catch{return{date:today,puzzles:0,drills:0}}}),[activeDays,setActiveDays]=useState(()=>{try{return JSON.parse(storageGet("mw-active-days")||"[]")}catch{return[]}}),[calendarTasks,setCalendarTasks]=useState(()=>{try{return JSON.parse(storageGet("mw-calendar-tasks")||"[]")}catch{return[]}}),[calendarSelectedDate,setCalendarSelectedDate]=useState(()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}),[calendarTaskType,setCalendarTaskType]=useState("puzzles"),[calendarTaskTime,setCalendarTaskTime]=useState("17:00"),[calendarTaskTitle,setCalendarTaskTitle]=useState(""),[calendarTaskNotes,setCalendarTaskNotes]=useState(""),[calendarView,setCalendarView]=useState("week"),[calendarNotification,setCalendarNotification]=useState(()=>storageGet("mw-calendar-notifications")==="true"),[addOpen,setAddOpen]=useState(false),[opening,setOpening]=useState(""),[colour,setColour]=useState("White"),[line,setLine]=useState(""),[fen,setFen]=useState(START),[explorer,setExplorer]=useState(null),[filter,setFilter]=useState("All"),[query,setQuery]=useState(""),[drill,setDrill]=useState(null),[drillFen,setDrillFen]=useState(START),[drillIndex,setDrillIndex]=useState(0),[drillMessage,setDrillMessage]=useState(""),[drillHint,setDrillHint]=useState(false),[chessComUsername,setChessComUsername]=useState(saved.chessComUsername||""),[chessComProfile,setChessComProfile]=useState(saved.chessComProfile||null),[selectedGame,setSelectedGame]=useState(null),[reviewPly,setReviewPly]=useState(0),[reviewSelectedMovePly,setReviewSelectedMovePly]=useState(null),[reviewAnalysis,setReviewAnalysis]=useState(null),[reviewBusy,setReviewBusy]=useState(false),[reviewProgress,setReviewProgress]=useState(0),[blunderReport,setBlunderReport]=useState(null),[blunderBusy,setBlunderBusy]=useState(false),[blunderProgress,setBlunderProgress]=useState(0),[blunderExerciseIndex,setBlunderExerciseIndex]=useState(0),[blunderExerciseFen,setBlunderExerciseFen]=useState(START),[blunderFeedback,setBlunderFeedback]=useState(""),[blunderSolved,setBlunderSolved]=useState(false),[timeFilter,setTimeFilter]=useState("All"),[selectedOpening,setSelectedOpening]=useState(null),[selectedRepertoireOpening,setSelectedRepertoireOpening]=useState(null), [selectedPersonalOpening,setSelectedPersonalOpening]=useState(null),[openingDetailReturn,setOpeningDetailReturn]=useState(false),[openingStats,setOpeningStats]=useState(null),[openingStatsBusy,setOpeningStatsBusy]=useState(false),[openingVariations,setOpeningVariations]=useState([]),[openingEngineResults,setOpeningEngineResults]=useState({}),[openingEngineBusy,setOpeningEngineBusy]=useState(false),[openingEngineProgress,setOpeningEngineProgress]=useState(0),[activeOpeningVariation,setActiveOpeningVariation]=useState(null),[linePlayback,setLinePlayback]=useState(null),[linePlaybackIndex,setLinePlaybackIndex]=useState(0),[linePlaybackPlaying,setLinePlaybackPlaying]=useState(true),[openingCategory,setOpeningCategory]=useState("All"),[openingSearch,setOpeningSearch]=useState(""),[openingSide,setOpeningSide]=useState("All"),[openingSort,setOpeningSort]=useState("name"),[openingSavedOnly,setOpeningSavedOnly]=useState(false),[visualTheme,setVisualTheme]=useState(()=>{const saved=storageGet("gm-lines-visual-theme");return !saved||saved==="shonen"||saved==="arena"?"eclipse":saved}),[pieceStyle,setPieceStyle]=useState(()=>{const savedStyle=storageGet("gm-lines-piece-style");return PIECE_THEMES.includes(savedStyle)?savedStyle:(savedStyle==="neo"?"merida":"cburnett")}),[moveMethod,setMoveMethod]=useState(()=>storageGet("mw-move-method")||"both"),[coachEnabled,setCoachEnabled]=useState(()=>storageGet("mw-coach-enabled")!=="false"),[coachReminders,setCoachReminders]=useState(()=>storageGet("mw-coach-reminders")!=="false"),[coachVoice,setCoachVoice]=useState(()=>storageGet("mw-coach-voice")==="true"),[coachVoiceBusy,setCoachVoiceBusy]=useState(false),[coachVoiceLoading,setCoachVoiceLoading]=useState(false),[coachVoiceProgress,setCoachVoiceProgress]=useState(0),[coachVoiceStatus,setCoachVoiceStatus]=useState("Voice not loaded"),[coachVoiceType,setCoachVoiceType]=useState("Not loaded"),[coachVoiceName,setCoachVoiceName]=useState(()=>storageGet("mw-coach-voice-name")||"af_heart"),[coachVoiceSpeed,setCoachVoiceSpeed]=useState(()=>storageGet("mw-coach-voice-speed")||"1"),[coachSkills,setCoachSkills]=useState(()=>storageGet("mw-coach-skills")!=="false"),[autoSaveCoachGames,setAutoSaveCoachGames]=useState(()=>storageGet("mw-auto-save-coach-games")!=="false"),[showOpponentTheme,setShowOpponentTheme]=useState(()=>storageGet("mw-show-opponent-theme")!=="false"),[boardSounds,setBoardSounds]=useState(()=>storageGet("mw-board-sounds")!=="false"),[resultAnimations,setResultAnimations]=useState(()=>storageGet("mw-result-animations")!=="false"),[specialThemes,setSpecialThemes]=useState(()=>storageGet("mw-special-themes")!=="false"),[winCelebration,setWinCelebration]=useState(()=>storageGet("mw-win-celebration")||"none"),[pieceAnimationSpeed,setPieceAnimationSpeed]=useState(()=>storageGet("mw-piece-animation-speed")||"medium"),[pieceAnimationStyle,setPieceAnimationStyle]=useState(()=>storageGet("mw-piece-animation-style")||"natural"),[boardPreset,setBoardPreset]=useState(()=>{const savedPreset=storageGet("mw-board-preset");return !savedPreset||savedPreset==="walnut"?"slate":savedPreset}),[customLight,setCustomLight]=useState(storageGet("mw-board-light")||"#eeeed2"),[customDark,setCustomDark]=useState(storageGet("mw-board-dark")||"#769656"),[customFrame,setCustomFrame]=useState(storageGet("mw-board-frame")||"#4d6540"),[customBackground,setCustomBackground]=useState(storageGet("mw-background")||"#edf1f4"),[customBackgroundActive,setCustomBackgroundActive]=useState(storageGet("mw-background-active")==="true"),[customBackgroundImage,setCustomBackgroundImage]=useState(()=>storageGet("mw-background-image")||""),[customBackgroundImageName,setCustomBackgroundImageName]=useState(()=>storageGet("mw-background-image-name")||""),[animationPreviewKey,setAnimationPreviewKey]=useState(0),[animationPreviewFen,setAnimationPreviewFen]=useState(START),[lineCelebration,setLineCelebration]=useState("none"),[drillQueue,setDrillQueue]=useState([]),[drillQueueIndex,setDrillQueueIndex]=useState(0),[reviewSchedule,setReviewSchedule]=useState(saved.reviewSchedule||{}),[mistakeMemory,setMistakeMemory]=useState(saved.mistakeMemory||{}),[blindfoldMode,setBlindfoldMode]=useState(false),[gameReviewDays,setGameReviewDays]=useState(saved.gameReviewDays||{}),[coachLearning,setCoachLearning]=useState(saved.coachLearning||{events:[]});
 const[coachPrompt,setCoachPrompt]=useState(""),[coachReply,setCoachReply]=useState("I’m Coach Zero. Ask me about opening plans, tactics, endgames or your training. I’ll explain the idea in plain language."),[coachAvatarChoice,setCoachAvatarChoice]=useState(()=>storageGet("mw-coach-avatar")||"zero"),[coachFloatingOpen,setCoachFloatingOpen]=useState(()=>storageGet("mw-coach-floating-open")!=="false"),[coachAutoSpeak,setCoachAutoSpeak]=useState(()=>storageGet("mw-coach-auto-speak")!=="false");
 const[coachGuideTarget,setCoachGuideTarget]=useState("");
 const[homeWidgets,setHomeWidgets]=useState(()=>{try{return{online:true,today:true,twitch:true,activity:true,puzzles:true,training:true,games:true,...JSON.parse(storageGet("mw-home-widgets")||"{}")}}catch{return{online:true,today:true,twitch:true,activity:true,puzzles:true,training:true,games:true}}});
@@ -612,33 +612,103 @@ async function fetchThemePuzzle(theme,difficulty="normal"){
  function validatePuzzle(data){return validateLichessPuzzle(data)}
 async function startUnlimitedPuzzle(theme="mix",difficulty){setPuzzleMode(theme==="daily"?"daily":theme==="mix"?"classic":"theme");setRushMode(0);setRushActive(false);setRushRemaining(0);setPage("puzzle-solve");await loadPuzzle(theme,difficulty)}
 function startTrainingPreset(){const difficulty=trainingIntensity==="casual"?"easier":trainingIntensity==="challenging"?"harder":trainingIntensity==="master"?"hardest":(puzzleRating<900?"easiest":puzzleRating<1200?"easier":puzzleRating<1600?"normal":puzzleRating<2000?"harder":"hardest");if(trainingFocus==="openings"){setPage("opening-study");return}if(trainingFocus==="endgames"){setPage("endgames");return}if(trainingFocus==="games"){setPage("games");return}startUnlimitedPuzzle("mix",difficulty)}
-function rushDifficultyForScore(score){return score<5?"easiest":score<10?"easier":score<20?"normal":score<35?"harder":"hardest"}
-async function loadNextRushPuzzle(score){
- let lastError=null;
- while(rushSessionActiveRef.current&&Date.now()<rushDeadlineRef.current){
-  const loaded=await loadPuzzle("mix",rushDifficultyForScore(score));
-  if(loaded){
-   if(rushSessionActiveRef.current&&Date.now()<rushDeadlineRef.current)return true;
-   setPuzzleDone(true);return false;
+async function fetchRushPuzzleBatch(){
+ const requestUrl="/api/lichess-puzzle?mode=storm&_="+encodeURIComponent(String(Date.now())+"-"+String(puzzleLoadSequence.current));
+ const readBatch=async()=>{
+  const response=await fetchPuzzleResponse(requestUrl);
+  let payload=null;try{payload=await response.json()}catch{}
+  if(response.status===429)throw Error(payload?.error||"Lichess is temporarily rate-limiting Storm. Wait a minute before starting another run.");
+  if(!response.ok)throw Error(payload?.error||"Lichess Storm returned "+response.status+".");
+  if(!Array.isArray(payload?.puzzles))throw Error("Lichess Storm did not return a puzzle set.");
+  const accepted=[];
+  for(const item of payload.puzzles){
+   const id=String(item?.id||"");
+   if(!id||RECENT_PUZZLE_IDS.has(id)||rushSeenPuzzleIdsRef.current.has(id))continue;
+   try{accepted.push(normalizeLichessStormPuzzle(item))}catch(error){console.warn("Skipping invalid Lichess Storm puzzle",id,error?.message)}
   }
-  lastError=puzzleMessage;
-  if(!rushSessionActiveRef.current||Date.now()>=rushDeadlineRef.current)return false;
-  setPuzzleMessage("Finding a fresh puzzle…"+(lastError?" "+lastError:""));
-  await new Promise(resolve=>window.setTimeout(resolve,700));
+  return accepted;
+ };
+ let batch=await readBatch();
+ if(!batch.length){
+  await new Promise(resolve=>window.setTimeout(resolve,8000));
+  batch=await readBatch();
  }
- return false;
+ if(!batch.length)throw Error("Lichess Storm has not supplied a fresh puzzle set yet. Please try starting Rush again in a few seconds.");
+ return batch;
+}
+function rememberRushPuzzle(id){
+ rushSeenPuzzleIdsRef.current.add(id);
+ RECENT_PUZZLE_IDS.add(id);
+ while(RECENT_PUZZLE_IDS.size>500)RECENT_PUZZLE_IDS.delete(RECENT_PUZZLE_IDS.values().next().value);
+ storageSet("mw-puzzle-rush-seen",JSON.stringify([...RECENT_PUZZLE_IDS]));
+}
+function loadRushQueueItem(index){
+ const item=rushPuzzleQueueRef.current[index];
+ if(!item)return false;
+ rushQueueIndexRef.current=index;
+ rememberRushPuzzle(item.puzzle.id);
+ setPuzzle(item.puzzle);
+ setPuzzleFen(item.position);
+ setPuzzleOrientation(item.position.split(" ")[1]==="b"?"Black":"White");
+ setPuzzleIndex(0);
+ setPuzzleDone(false);
+ setPuzzleMessage("Find the best move. Puzzle difficulty increases throughout the run.");
+ return true;
+}
+async function loadNextRushPuzzle(){
+ if(!rushSessionActiveRef.current||Date.now()>=rushDeadlineRef.current)return false;
+ const nextIndex=rushQueueIndexRef.current+1;
+ if(nextIndex<rushPuzzleQueueRef.current.length)return loadRushQueueItem(nextIndex);
+ setBusy(true);
+ setPuzzleDone(true);
+ setPuzzleMessage("Loading the next Lichess Storm set…");
+ try{
+  const nextBatch=await fetchRushPuzzleBatch();
+  if(!rushSessionActiveRef.current||Date.now()>=rushDeadlineRef.current)return false;
+  rushPuzzleQueueRef.current=nextBatch;
+  rushQueueIndexRef.current=-1;
+  return loadRushQueueItem(0);
+ }catch(error){
+  if(rushSessionActiveRef.current){
+   finishPuzzleRush();
+   setPuzzleMessage(error?.message||"Could not load the next Lichess Storm set. Your run has ended.");
+  }
+  return false;
+ }finally{setBusy(false)}
 }
 async function startPuzzleRush(minutes){
- rushSessionActiveRef.current=true;rushSeenPuzzleIdsRef.current.clear();rushDeadlineRef.current=0;
- setPuzzleMode("rush");setRushMode(minutes);setRushScore(0);setRushMistakes(0);setRushRemaining(minutes*60);
- setRushActive(false);setPuzzleDone(false);setPage("puzzle-solve");
- const loaded=await loadPuzzle("mix","easiest");
- if(loaded&&rushSessionActiveRef.current){
-  rushDeadlineRef.current=Date.now()+minutes*60*1000;setRushActive(true);
-  setPuzzleMessage("Rush started. You have three mistakes available.");
- }else if(rushSessionActiveRef.current){
-  rushSessionActiveRef.current=false;setRushActive(false);setRushRemaining(0);
- }
+ rushSessionActiveRef.current=true;
+ rushSeenPuzzleIdsRef.current.clear();
+ rushPuzzleQueueRef.current=[];
+ rushQueueIndexRef.current=-1;
+ rushDeadlineRef.current=0;
+ setPuzzleMode("rush");
+ setRushMode(minutes);
+ setRushScore(0);
+ setRushMistakes(0);
+ setRushCombo(0);
+ setRushBestCombo(0);
+ setRushRemaining(minutes*60);
+ setRushActive(false);
+ setPuzzleDone(false);
+ setPuzzle(null);
+ setBusy(true);
+ setPage("puzzle-solve");
+ try{
+  const batch=await fetchRushPuzzleBatch();
+  if(!rushSessionActiveRef.current)return;
+  rushPuzzleQueueRef.current=batch;
+  if(!loadRushQueueItem(0))throw Error("Lichess Storm did not return a playable puzzle.");
+  rushDeadlineRef.current=Date.now()+minutes*60*1000;
+  setRushActive(true);
+  setPuzzleMessage("Lichess Storm set loaded. Solve accurately to build your combo and earn time bonuses.");
+ }catch(error){
+  rushSessionActiveRef.current=false;
+  setRushActive(false);
+  setRushRemaining(0);
+  setPuzzle(null);
+  setPuzzleMessage(error?.message||"Could not start Puzzle Rush. Please try again.");
+ }finally{setBusy(false)}
 }
 function finishPuzzleRush(scoreOverride=rushScore){
  rushSessionActiveRef.current=false;rushDeadlineRef.current=0;setRushActive(false);setRushRemaining(0);setPuzzleDone(true);
@@ -864,8 +934,76 @@ function importPgn(file){if(!file)return;file.text().then(t=>{const g=new Chess(
 function markTrainingDay(){const d=new Date(),key=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");setActiveDays(v=>v.includes(key)?v:[...v,key].slice(-120))}
 function recordCoachEvent(skill,correct,label=""){setCoachLearning(old=>({events:[...(old.events||[]),{skill,correct:!!correct,label:String(label||"").slice(0,100),at:Date.now()}].slice(-250)}))}
 function ratePuzzle(correct){if(ratedPuzzle)return;setRatedPuzzle(true);const target=Number(puzzle?.rating)||puzzleRating;const expected=1/(1+Math.pow(10,(target-puzzleRating)/400));const change=Math.round(24*((correct?1:0)-expected));const next=Math.max(400,Math.min(3000,puzzleRating+change));setPuzzleRating(next);if(next>bestPuzzleRating)setBestPuzzleRating(next)}
-function tryPuzzleMove(from,to){if(!puzzle||puzzleDone||busy)return;const result=playLichessPuzzleMove(puzzleFen,puzzle.solution,puzzleIndex,from,to);if(result.status==="illegal")return;if(result.status==="incorrect"){recordCoachEvent("tactics",false,puzzle?.themes?.[0]||puzzleTheme);if(rushActive){const mistakes=rushMistakes+1;setRushMistakes(mistakes);if(mistakes>=3){finishPuzzleRush();setPuzzleMessage("Rush over — three mistakes used. Your score: "+rushScore)}else setPuzzleMessage("Not quite. Mistake "+mistakes+" of 3 — you can still continue.");}else setPuzzleMessage("Not quite. Try again — look for checks, captures and threats.");return}if(result.status==="invalid-line"){setPuzzleMessage("This puzzle line could not be replayed safely. Please load another puzzle.");if(rushActive)finishPuzzleRush();setPuzzle(null);return}recordCoachEvent("tactics",true,puzzle?.themes?.[0]||puzzleTheme);setPuzzleFen(result.fen);setPuzzleIndex(result.nextIndex);if(result.status==="complete"){if(!rushActive)ratePuzzle(true);markTrainingDay();setSolved(v=>v+1);setDailyTasks(t=>({...t,puzzles:Math.min(10,t.puzzles+1)}));if(rushActive){const nextScore=rushScore+1;setRushScore(nextScore);setPuzzleMessage("Correct! Loading the next puzzle…");setPuzzleDone(false);setPuzzleIndex(0);loadNextRushPuzzle(nextScore).then(loaded=>{if(!loaded&&rushSessionActiveRef.current&&Date.now()>=rushDeadlineRef.current){setPuzzleMessage("Time is up! Your score: "+nextScore);finishPuzzleRush(nextScore)}})}else{setPuzzleDone(true);setPuzzleMessage("Correct — full solution completed. Puzzle Elo updated.")}}else setPuzzleMessage("Correct. Your opponent's best reply is shown; find the next move.")}
-useEffect(()=>{
+function rushCorrectMove(){
+ const nextCombo=rushCombo+1;
+ setRushCombo(nextCombo);
+ setRushBestCombo(best=>Math.max(best,nextCombo));
+ let bonus=0;
+ if(nextCombo===5)bonus=3;
+ else if(nextCombo===12)bonus=5;
+ else if(nextCombo===20)bonus=7;
+ else if(nextCombo===30||(nextCombo>30&&(nextCombo-30)%10===0))bonus=10;
+ if(bonus>0){
+  rushDeadlineRef.current+=bonus*1000;
+  setRushRemaining(Math.max(0,Math.ceil((rushDeadlineRef.current-Date.now())/1000)));
+ }
+ return bonus;
+}
+function tryPuzzleMove(from,to){
+ if(!puzzle||puzzleDone||busy)return;
+ const result=playLichessPuzzleMove(puzzleFen,puzzle.solution,puzzleIndex,from,to);
+ if(result.status==="illegal")return;
+ if(result.status==="incorrect"){
+  recordCoachEvent("tactics",false,puzzle?.themes?.[0]||puzzleTheme);
+  if(rushActive){
+   setRushMistakes(value=>value+1);
+   setRushCombo(0);
+   rushDeadlineRef.current-=10000;
+   const remaining=Math.max(0,Math.ceil((rushDeadlineRef.current-Date.now())/1000));
+   setRushRemaining(remaining);
+   if(rushDeadlineRef.current<=Date.now()){
+    finishPuzzleRush();
+    setPuzzleMessage("Time penalty ended the run. Your score: "+rushScore);
+   }else{
+    setPuzzleMessage("Incorrect — 10 seconds removed. Combo reset. Moving to the next puzzle…");
+    loadNextRushPuzzle();
+   }
+  }else setPuzzleMessage("Not quite. Try again — look for checks, captures and threats.");
+  return;
+ }
+ if(result.status==="invalid-line"){
+  if(rushActive){
+   setPuzzleMessage("Skipping an invalid puzzle from the feed…");
+   loadNextRushPuzzle();
+  }else{
+   setPuzzleMessage("This puzzle line could not be replayed safely. Please load another puzzle.");
+   setPuzzle(null);
+  }
+  return;
+ }
+ recordCoachEvent("tactics",true,puzzle?.themes?.[0]||puzzleTheme);
+ setPuzzleFen(result.fen);
+ setPuzzleIndex(result.nextIndex);
+ const bonus=rushActive?rushCorrectMove():0;
+ if(result.status==="complete"){
+  if(!rushActive)ratePuzzle(true);
+  markTrainingDay();
+  setSolved(v=>v+1);
+  setDailyTasks(t=>({...t,puzzles:Math.min(10,t.puzzles+1)}));
+  if(rushActive){
+   const nextScore=rushScore+1;
+   setRushScore(nextScore);
+   setPuzzleMessage(bonus?"Puzzle solved — +"+bonus+"s time bonus. Next puzzle…":"Puzzle solved. Loading the next puzzle…");
+   setPuzzleDone(true);
+   loadNextRushPuzzle();
+  }else{
+   setPuzzleDone(true);
+   setPuzzleMessage("Correct — full solution completed. Puzzle Elo updated.");
+  }
+ }else{
+  setPuzzleMessage(bonus?"Correct move — +"+bonus+" seconds for your combo milestone.":"Correct. Your opponent's best reply is shown; find the next move.");
+ }
+}useEffect(()=>{
  if(!cloudReady||!authorized)return;
  let cancelled=false;
  const syncAccountGames=async()=>{
@@ -1203,7 +1341,7 @@ return <div className={"app-shell "+(sidebarCollapsed?"sidebar-collapsed ":"")+(
    {puzzleMode==="rush"&&rushMode>0?<div className="mw-rush-dedicated-panel">
     <div className="mw-rush-side-panel">
      <div className="mw-rush-side-clock"><small>TIME REMAINING</small><b className={rushRemaining<=30?"urgent":""}>{Math.floor(rushRemaining/60)}:{String(rushRemaining%60).padStart(2,"0")}</b></div>
-     <div className="mw-rush-side-mistakes"><small>MISTAKES · {rushMistakes}/3</small><div aria-label={rushMistakes+" of 3 mistakes"}>{[0,1,2].map(i=><i key={i} className={i<rushMistakes?"used":""}>×</i>)}</div></div>
+     <div className="mw-rush-side-mistakes"><small>COMBO</small><div><b>{rushCombo}</b><span>BEST {rushBestCombo} · ERRORS {rushMistakes}</span></div></div>
     </div>
     <div className="mw-rush-side-score"><small>PUZZLES SOLVED</small><strong>{rushScore}</strong></div>
     <p>{rushActive?"Solve each puzzle to move straight to the next one.":"Your Puzzle Rush result is ready."}</p>
@@ -1227,8 +1365,8 @@ return <div className={"app-shell "+(sidebarCollapsed?"sidebar-collapsed ":"")+(
 <section className="puzzle-mode-grid">
   <button className="puzzle-mode-card mode-classic" onClick={()=>startUnlimitedPuzzle("mix")} disabled={busy}><span className="puzzle-mode-icon"><Puzzle/></span><small>UNLIMITED PRACTICE</small><b>Classic puzzles</b><p>Train with mixed tactical positions and keep building your pattern recognition.</p><strong>Start solving <ArrowRight size={15}/></strong></button>
   <button className="puzzle-mode-card mode-daily" onClick={()=>startUnlimitedPuzzle("daily")} disabled={busy}><span className="puzzle-mode-icon"><Trophy/></span><small>DAILY CHALLENGE</small><b>Today's puzzle</b><p>Take on the daily position and add a focused session to your routine.</p><strong>Play daily puzzle <ArrowRight size={15}/></strong></button>
-  <button className="puzzle-mode-card mode-rush-3" onClick={()=>startPuzzleRush(3)} disabled={busy||rushActive}><span className="puzzle-mode-icon"><Trophy/></span><small>ARCADE CHALLENGE</small><b>Puzzle Rush · 3 min</b><p>Solve as many Lichess puzzles as you can before time runs out. You get three mistakes. Puzzles start easy and get harder as your score climbs.</p><strong>Start 3-minute rush <ArrowRight size={15}/></strong></button>
-  <button className="puzzle-mode-card mode-rush-5" onClick={()=>startPuzzleRush(5)} disabled={busy||rushActive}><span className="puzzle-mode-icon"><Target/></span><small>ENDURANCE CHALLENGE</small><b>Puzzle Rush · 5 min</b><p>A longer challenge with three mistakes allowed and steadily increasing puzzle difficulty.</p><strong>Start 5-minute rush <ArrowRight size={15}/></strong></button>
+  <button className="puzzle-mode-card mode-rush-3" onClick={()=>startPuzzleRush(3)} disabled={busy||rushActive}><span className="puzzle-mode-icon"><Trophy/></span><small>ARCADE CHALLENGE</small><b>Puzzle Rush · 3 min</b><p>Solve as many Lichess Storm puzzles as you can. The puzzle set rises in difficulty, with combo time bonuses and a 10-second penalty for an incorrect move.</p><strong>Start 3-minute rush <ArrowRight size={15}/></strong></button>
+  <button className="puzzle-mode-card mode-rush-5" onClick={()=>startPuzzleRush(5)} disabled={busy||rushActive}><span className="puzzle-mode-icon"><Target/></span><small>ENDURANCE CHALLENGE</small><b>Puzzle Rush · 5 min</b><p>A longer Storm challenge using the same rising difficulty sequence, combo bonuses and 10-second mistake penalties.</p><strong>Start 5-minute rush <ArrowRight size={15}/></strong></button>
   <button className="puzzle-mode-card mode-themes" onClick={()=>document.getElementById("mw-puzzle-themes")?.scrollIntoView({behavior:"smooth",block:"start"})}><span className="puzzle-mode-icon"><Brain/></span><small>TRAIN A WEAKNESS</small><b>Tactical themes</b><p>Choose forks, pins, endgames, mating patterns and other skills to practise.</p><strong>Explore themes <ArrowRight size={15}/></strong></button>
 </section>
 <div className="puzzle-stats-row">
