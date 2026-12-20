@@ -5462,3 +5462,28 @@ html body #root .app-shell .mw-online-square.dark {
   background: var(--board-dark, #769656) !important;
   background-color: var(--board-dark, #769656) !important;
 }
+
+/* Casual and Competitive quick-pairing boards must use the same palette as
+   Settings and the Opening Library. */
+html body #root .app-shell .zh-quick-board {
+  background: var(--board-frame, #4d6540) !important;
+  border-color: var(--board-frame, #4d6540) !important;
+}
+html body #root .app-shell .zh-quick-square.light {
+  background: var(--board-light, #eeeed2) !important;
+  background-color: var(--board-light, #eeeed2) !important;
+  background-image: none !important;
+}
+html body #root .app-shell .zh-quick-square.dark {
+  background: var(--board-dark, #769656) !important;
+  background-color: var(--board-dark, #769656) !important;
+  background-image: none !important;
+}
+html body #root .app-shell .mw-online-square.light {
+  background: var(--board-light, #eeeed2) !important;
+  background-color: var(--board-light, #eeeed2) !important;
+}
+html body #root .app-shell .mw-online-square.dark {
+  background: var(--board-dark, #769656) !important;
+  background-color: var(--board-dark, #769656) !important;
+}
