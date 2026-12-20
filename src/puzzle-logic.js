@@ -173,3 +173,33 @@ export function normalizeLichessStormPuzzle(item) {
   const position = validateLichessPuzzle({ puzzle });
   return { puzzle, position };
 }
+
+
+/**
+ * Normalize the documented Lichess puzzle-batch shape:
+ * { game: { pgn }, puzzle: { id, rating, solution, initialPly, themes } }.
+ * The starting position is reconstructed by replaying the source PGN through
+ * the opponent's setup move, then validating every move in the solution.
+ */
+export function normalizeLichessBatchPuzzle(item) {
+  const source = item?.puzzle;
+  if (!source?.id || !Array.isArray(source.solution) || !source.solution.length) {
+    throw new Error("Lichess batch puzzle is missing its ID or solution.");
+  }
+  if (typeof item?.game?.pgn !== "string" || !Number.isInteger(source.initialPly) || source.initialPly < 0) {
+    throw new Error("Lichess batch puzzle is missing its game history or starting ply.");
+  }
+  const puzzle = {
+    id: String(source.id),
+    rating: Number(source.rating),
+    plays: Number(source.plays) || 0,
+    themes: Array.isArray(source.themes) ? source.themes : ["mix"],
+    solution: source.solution,
+  };
+  if (!Number.isFinite(puzzle.rating) || puzzle.rating <= 0) {
+    throw new Error("Lichess batch puzzle has an invalid rating.");
+  }
+  const position = validateLichessPuzzle({ game: item.game, puzzle });
+  puzzle.fen = position;
+  return { puzzle, position };
+}
