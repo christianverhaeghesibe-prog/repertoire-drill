@@ -561,7 +561,7 @@ const EXTRA_MIDDLEGAME_PLANS=[
 {id:"qga",name:"Queen’s Gambit Accepted",openingId:"qga",plan:"Black has taken the c4-pawn but must use the time to develop and decide when to return it. White should use central control and rapid development rather than chase the pawn with repeated moves. Open lines usually favour the better-developed side.",prompt:"What should White prioritise after Black accepts the gambit?",options:["Development and central control","Trying to win the pawn back with repeated queen moves","A flank attack before completing development"],answer:"Development and central control",why:"White’s compensation is time and central influence. Active development is usually more valuable than an immediate pawn recovery."}
 ];
 
-const RECENT_PUZZLE_IDS=new Set();
+const RECENT_PUZZLE_IDS=new Set((()=>{try{const ids=JSON.parse(storageGet("mw-puzzle-rush-seen")||"[]");return Array.isArray(ids)?ids.filter(x=>typeof x==="string").slice(-500):[]}catch{return[]}})());
 async function fetchPuzzleResponse(url){
  const controller=new AbortController();
  const timeout=window.setTimeout(()=>controller.abort(),12000);
@@ -577,7 +577,7 @@ async function fetchThemePuzzle(theme,difficulty="normal"){
  if(theme&&theme!=="daily"&&theme!=="mix")params.set("angle",theme);
  const url="/api/lichess-puzzle?"+params.toString();
  let lastError=null,accepted=null;
- for(let attempt=0;attempt<3;attempt++){
+ for(let attempt=0;attempt<12;attempt++){
   try{
    const response=await fetchPuzzleResponse(url);
    let payload=null;try{payload=await response.json()}catch{}
@@ -598,15 +598,44 @@ async function fetchThemePuzzle(theme,difficulty="normal"){
  if(!accepted)throw Error(lastError?.message||"Lichess could not provide a new valid puzzle. Please try again.");
  RECENT_PUZZLE_IDS.add(accepted.puzzle.id);
  if(RECENT_PUZZLE_IDS.size>100)RECENT_PUZZLE_IDS.delete(RECENT_PUZZLE_IDS.values().next().value);
- if(rushSessionActiveRef.current)rushSeenPuzzleIdsRef.current.add(accepted.puzzle.id);
+ if(rushSessionActiveRef.current){
+  rushSeenPuzzleIdsRef.current.add(accepted.puzzle.id);
+  storageSet("mw-puzzle-rush-seen",JSON.stringify([...RECENT_PUZZLE_IDS].slice(-500)));
+ }
  return accepted;
 }
 function validatePuzzle(data){return validateLichessPuzzle(data)}
 async function startUnlimitedPuzzle(theme="mix",difficulty){setPuzzleMode(theme==="daily"?"daily":theme==="mix"?"classic":"theme");setRushMode(0);setRushActive(false);setRushRemaining(0);setPage("puzzle-solve");await loadPuzzle(theme,difficulty)}
 function startTrainingPreset(){const difficulty=trainingIntensity==="casual"?"easier":trainingIntensity==="challenging"?"harder":trainingIntensity==="master"?"hardest":(puzzleRating<900?"easiest":puzzleRating<1200?"easier":puzzleRating<1600?"normal":puzzleRating<2000?"harder":"hardest");if(trainingFocus==="openings"){setPage("opening-study");return}if(trainingFocus==="endgames"){setPage("endgames");return}if(trainingFocus==="games"){setPage("games");return}startUnlimitedPuzzle("mix",difficulty)}
 function rushDifficultyForScore(score){return score<5?"easiest":score<10?"easier":score<20?"normal":score<35?"harder":"hardest"}
-async function startPuzzleRush(minutes){rushSessionActiveRef.current=true;rushSeenPuzzleIdsRef.current.clear();rushDeadlineRef.current=0;setPuzzleMode("rush");setRushMode(minutes);setRushScore(0);setRushMistakes(0);setRushRemaining(minutes*60);setRushActive(false);setPuzzleDone(false);setPage("puzzle-solve");const loaded=await loadPuzzle("mix","easiest");if(loaded){rushDeadlineRef.current=Date.now()+minutes*60*1000;setRushActive(true);setPuzzleMessage("Rush started. You have three mistakes available.");}else{rushSessionActiveRef.current=false;setRushActive(false);setRushRemaining(0);/* Keep the detailed loader error visible so the actual cause is clear. */}}
-function finishPuzzleRush(scoreOverride=rushScore){rushSessionActiveRef.current=false;rushDeadlineRef.current=0;setRushActive(false);setRushRemaining(0);setPuzzleDone(true);setRushBest(best=>{const next=Math.max(best,scoreOverride);storageSet("mw-puzzle-rush-best",String(next));return next})}
+async function loadNextRushPuzzle(score){
+ let lastError=null;
+ while(rushSessionActiveRef.current&&Date.now()<rushDeadlineRef.current){
+  const loaded=await loadPuzzle("mix",rushDifficultyForScore(score));
+  if(loaded)return true;
+  lastError=puzzleMessage;
+  if(!rushSessionActiveRef.current||Date.now()>=rushDeadlineRef.current)return false;
+  setPuzzleMessage("Finding a fresh puzzle…"+(lastError?" "+lastError:""));
+  await new Promise(resolve=>window.setTimeout(resolve,700));
+ }
+ return false;
+}
+async function startPuzzleRush(minutes){
+ rushSessionActiveRef.current=true;rushSeenPuzzleIdsRef.current.clear();rushDeadlineRef.current=0;
+ setPuzzleMode("rush");setRushMode(minutes);setRushScore(0);setRushMistakes(0);setRushRemaining(minutes*60);
+ setRushActive(false);setPuzzleDone(false);setPage("puzzle-solve");
+ const loaded=await loadPuzzle("mix","easiest");
+ if(loaded&&rushSessionActiveRef.current){
+  rushDeadlineRef.current=Date.now()+minutes*60*1000;setRushActive(true);
+  setPuzzleMessage("Rush started. You have three mistakes available.");
+ }else if(rushSessionActiveRef.current){
+  rushSessionActiveRef.current=false;setRushActive(false);setRushRemaining(0);
+ }
+}
+function finishPuzzleRush(scoreOverride=rushScore){
+ rushSessionActiveRef.current=false;rushDeadlineRef.current=0;setRushActive(false);setRushRemaining(0);setPuzzleDone(true);
+ setRushBest(best=>{const next=Math.max(best,scoreOverride);storageSet("mw-puzzle-rush-best",String(next));return next})
+}
 async function loadPuzzle(theme=puzzleTheme,difficulty=puzzleDifficulty){const request=++puzzleLoadSequence.current;setBusy(true);setRatedPuzzle(false);setPuzzleTheme(theme);setPuzzle(null);setPuzzleMessage("");setPuzzleDone(false);setPuzzleIndex(0);setPuzzleFen(START);try{let data;if(theme==="daily"){const r=await fetchPuzzleResponse("https://lichess.org/api/puzzle/daily");if(r.status===429)throw Error("Lichess is temporarily rate-limiting puzzle requests. Please wait a minute and try again.");if(!r.ok)throw Error("Daily puzzle service returned "+r.status+".");data=await r.json();if(!data?.puzzle?.id||!Array.isArray(data.puzzle.solution)||!data.puzzle.solution.length)throw Error("Lichess daily puzzle is incomplete.");}else{const adaptiveDifficulty=difficulty|| (puzzleRating<900?"easiest":puzzleRating<1200?"easier":puzzleRating<1600?"normal":puzzleRating<2000?"harder":"hardest");setPuzzleDifficulty(adaptiveDifficulty);data=await fetchThemePuzzle(theme,adaptiveDifficulty)}const position=validatePuzzle(data);if(request!==puzzleLoadSequence.current)return false;setPuzzle(data.puzzle);setPuzzleFen(position);setPuzzleOrientation(position.split(" ")[1]==="b"?"Black":"White");setRatedPuzzle(false);setPuzzleMessage("Puzzle loaded. Find the strongest move.");return true}catch(error){if(request!==puzzleLoadSequence.current)return false;setPuzzle(null);setPuzzleMessage(error?.message||"Puzzle could not be loaded. Please try again.");return false}finally{if(request===puzzleLoadSequence.current)setBusy(false)}}
 useEffect(()=>{if(authorized)loadPuzzle("daily")},[authorized]);
 useEffect(()=>{if(!rushActive)return;const tick=()=>{const left=Math.max(0,Math.ceil((rushDeadlineRef.current-Date.now())/1000));setRushRemaining(left);if(left===0){rushSessionActiveRef.current=false;setRushActive(false);setRushBest(best=>{const next=Math.max(best,rushScore);storageSet("mw-puzzle-rush-best",String(next));return next});setPuzzleMessage("Time is up! Your score: "+rushScore);setPuzzleDone(true)}};tick();const timer=window.setInterval(tick,200);return()=>window.clearInterval(timer)},[rushActive,rushScore]);
@@ -827,7 +856,7 @@ function importPgn(file){if(!file)return;file.text().then(t=>{const g=new Chess(
 function markTrainingDay(){const d=new Date(),key=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");setActiveDays(v=>v.includes(key)?v:[...v,key].slice(-120))}
 function recordCoachEvent(skill,correct,label=""){setCoachLearning(old=>({events:[...(old.events||[]),{skill,correct:!!correct,label:String(label||"").slice(0,100),at:Date.now()}].slice(-250)}))}
 function ratePuzzle(correct){if(ratedPuzzle)return;setRatedPuzzle(true);const target=Number(puzzle?.rating)||puzzleRating;const expected=1/(1+Math.pow(10,(target-puzzleRating)/400));const change=Math.round(24*((correct?1:0)-expected));const next=Math.max(400,Math.min(3000,puzzleRating+change));setPuzzleRating(next);if(next>bestPuzzleRating)setBestPuzzleRating(next)}
-function tryPuzzleMove(from,to){if(!puzzle||puzzleDone||busy)return;const result=playLichessPuzzleMove(puzzleFen,puzzle.solution,puzzleIndex,from,to);if(result.status==="illegal")return;if(result.status==="incorrect"){recordCoachEvent("tactics",false,puzzle?.themes?.[0]||puzzleTheme);if(rushActive){const mistakes=rushMistakes+1;setRushMistakes(mistakes);if(mistakes>=3){finishPuzzleRush();setPuzzleMessage("Rush over — three mistakes used. Your score: "+rushScore)}else setPuzzleMessage("Not quite. Mistake "+mistakes+" of 3 — you can still continue.");}else setPuzzleMessage("Not quite. Try again — look for checks, captures and threats.");return}if(result.status==="invalid-line"){setPuzzleMessage("This puzzle line could not be replayed safely. Please load another puzzle.");if(rushActive)finishPuzzleRush();setPuzzle(null);return}recordCoachEvent("tactics",true,puzzle?.themes?.[0]||puzzleTheme);setPuzzleFen(result.fen);setPuzzleIndex(result.nextIndex);if(result.status==="complete"){if(!rushActive)ratePuzzle(true);markTrainingDay();setSolved(v=>v+1);setDailyTasks(t=>({...t,puzzles:Math.min(10,t.puzzles+1)}));if(rushActive){const nextScore=rushScore+1;setRushScore(nextScore);setPuzzleMessage("Correct! Loading the next puzzle…");setPuzzleDone(false);setPuzzleIndex(0);loadPuzzle("mix",rushDifficultyForScore(nextScore)).then(loaded=>{if(!loaded){finishPuzzleRush(nextScore);setPuzzleMessage("Rush ended. No new unseen verified puzzle could be loaded. Final score: "+nextScore);}})}else{setPuzzleDone(true);setPuzzleMessage("Correct — full solution completed. Puzzle Elo updated.")}}else setPuzzleMessage("Correct. Your opponent's best reply is shown; find the next move.")}
+function tryPuzzleMove(from,to){if(!puzzle||puzzleDone||busy)return;const result=playLichessPuzzleMove(puzzleFen,puzzle.solution,puzzleIndex,from,to);if(result.status==="illegal")return;if(result.status==="incorrect"){recordCoachEvent("tactics",false,puzzle?.themes?.[0]||puzzleTheme);if(rushActive){const mistakes=rushMistakes+1;setRushMistakes(mistakes);if(mistakes>=3){finishPuzzleRush();setPuzzleMessage("Rush over — three mistakes used. Your score: "+rushScore)}else setPuzzleMessage("Not quite. Mistake "+mistakes+" of 3 — you can still continue.");}else setPuzzleMessage("Not quite. Try again — look for checks, captures and threats.");return}if(result.status==="invalid-line"){setPuzzleMessage("This puzzle line could not be replayed safely. Please load another puzzle.");if(rushActive)finishPuzzleRush();setPuzzle(null);return}recordCoachEvent("tactics",true,puzzle?.themes?.[0]||puzzleTheme);setPuzzleFen(result.fen);setPuzzleIndex(result.nextIndex);if(result.status==="complete"){if(!rushActive)ratePuzzle(true);markTrainingDay();setSolved(v=>v+1);setDailyTasks(t=>({...t,puzzles:Math.min(10,t.puzzles+1)}));if(rushActive){const nextScore=rushScore+1;setRushScore(nextScore);setPuzzleMessage("Correct! Loading the next puzzle…");setPuzzleDone(false);setPuzzleIndex(0);loadNextRushPuzzle(nextScore).then(loaded=>{if(!loaded&&rushSessionActiveRef.current&&Date.now()>=rushDeadlineRef.current){setPuzzleMessage("Time is up! Your score: "+nextScore);finishPuzzleRush(nextScore)}})}else{setPuzzleDone(true);setPuzzleMessage("Correct — full solution completed. Puzzle Elo updated.")}}else setPuzzleMessage("Correct. Your opponent's best reply is shown; find the next move.")}
 useEffect(()=>{
  if(!cloudReady||!authorized)return;
  let cancelled=false;
@@ -1163,16 +1192,22 @@ return <div className={"app-shell "+(sidebarCollapsed?"sidebar-collapsed ":"")+(
    {puzzle?<><div className="mw-unlimited-board"><Board key={puzzleFen} fen={puzzleFen} onMove={tryPuzzleMove} orientation={puzzleOrientation} disabled={puzzleDone||busy}/></div><div className="mw-unlimited-board-foot"><span>{puzzleDone?"Solution completed":(puzzleFen.split(" ")[1]==="w"?"White":"Black")+" to move"}</span><span>{Math.min(puzzleIndex,puzzle.solution.length)} / {puzzle.solution.length} plies</span></div><div className="puzzle-stat-track"><span style={{width:Math.min(100,puzzleIndex/Math.max(1,puzzle.solution.length)*100)+"%"}}/></div></>:<Empty icon={Puzzle} title={busy?"Loading a verified puzzle…":"Puzzle unavailable"} text={puzzleMessage||"Try loading another position."}/>}
   </section>
   <aside className="mw-unlimited-coach">
-   {puzzleMode==="rush"&&rushMode>0&&<div className="mw-rush-side-panel">
-    <div className="mw-rush-side-clock"><small>TIME REMAINING</small><b className={rushRemaining<=30?"urgent":""}>{Math.floor(rushRemaining/60)}:{String(rushRemaining%60).padStart(2,"0")}</b></div>
-    <div className="mw-rush-side-mistakes"><small>MISTAKES · {rushMistakes}/3</small><div aria-label={rushMistakes+" of 3 mistakes"}>{[0,1,2].map(i=><i key={i} className={i<rushMistakes?"used":""}>×</i>)}</div></div>
-   </div>}
+   {puzzleMode==="rush"&&rushMode>0?<div className="mw-rush-dedicated-panel">
+    <div className="mw-rush-side-panel">
+     <div className="mw-rush-side-clock"><small>TIME REMAINING</small><b className={rushRemaining<=30?"urgent":""}>{Math.floor(rushRemaining/60)}:{String(rushRemaining%60).padStart(2,"0")}</b></div>
+     <div className="mw-rush-side-mistakes"><small>MISTAKES · {rushMistakes}/3</small><div aria-label={rushMistakes+" of 3 mistakes"}>{[0,1,2].map(i=><i key={i} className={i<rushMistakes?"used":""}>×</i>)}</div></div>
+    </div>
+    <div className="mw-rush-side-score"><small>PUZZLES SOLVED</small><strong>{rushScore}</strong></div>
+    <p>{rushActive?"Solve each puzzle to move straight to the next one.":"Your Puzzle Rush result is ready."}</p>
+    {puzzleMessage&&<div className={puzzleDone?"feedback good":"feedback"}>{puzzleMessage}</div>}
+   </div>:<>
    <div className="puzzle-coach-icon"><Brain size={20}/></div><small className="eyebrow">CALCULATION COACH</small><h3>{puzzleDone?"Pattern recognised. Well done.":puzzle?"Pause. Calculate. Then move.":"Get ready to calculate."}</h3>
    <p>Before moving, scan for forcing moves in this order. Then calculate your opponent’s best reply.</p>
    <div className="puzzle-thinking-list"><div><b>01</b><span><strong>Checks</strong><small>Can you force the king to react?</small></span></div><div><b>02</b><span><strong>Captures</strong><small>Is a valuable piece loose?</small></span></div><div><b>03</b><span><strong>Threats</strong><small>What is the opponent missing?</small></span></div></div>
    {puzzleMessage&&<div className={puzzleDone?"feedback good":"feedback"}>{puzzleMessage}</div>}
    <button className="primary full" disabled={busy} onClick={()=>startUnlimitedPuzzle(puzzleTheme==="daily"?"mix":puzzleTheme)}><RefreshCw size={15}/>{busy?"Loading…":puzzleTheme==="daily"?"Next puzzle · classic":"Next puzzle"}</button>
    <div className="mw-unlimited-stats"><span><small>SOLVED TODAY</small><b>{dailyTasks.puzzles}</b></span><span><small>TOTAL SOLVED</small><b>{solved}</b></span><span><small>PUZZLE ELO</small><b>{puzzleRating}</b></span></div>
+   </>}
   </aside>
  </div>
 </section>}
