@@ -972,7 +972,7 @@ function tryPuzzleMove(from,to){
     setPuzzleMessage("Incorrect — attempt "+attemptsUsed+" of 3 used. 10 seconds removed. Combo reset. Moving to the next puzzle…");
     loadNextRushPuzzle();
    }
-  }elselse setPuzzleMessage("Not quite. Try again — look for checks, captures and threats.");
+  }else setPuzzleMessage("Not quite. Try again — look for checks, captures and threats.");
   return;
  }
  if(result.status==="invalid-line"){
