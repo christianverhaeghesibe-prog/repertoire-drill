@@ -19,10 +19,10 @@ export default async function handler(req, res) {
   const angle = url.searchParams.get("angle") || "mix";
   const difficulty = url.searchParams.get("difficulty") || "normal";
   if (!["next", "storm"].includes(mode)) return send(res, 400, { error: "Unsupported puzzle feed." });
-  if (mode === "next" && !ALLOWED_THEMES.has(angle)) return send(res, 400, { error: "That tactical theme is not supported by the Lichess puzzle database." });
+  if (mode === "next" && !ALLOWED_THEMES.has(angle)) return send(res, 400, { error: "That tactical theme is not supported by the puzzle library." });
   if (mode === "next" && !["easiest", "easier", "normal", "harder", "hardest"].includes(difficulty)) return send(res, 400, { error: "Invalid puzzle difficulty." });
   const token = process.env.LICHESS_API_TOKEN;
-  if (!token) return send(res, 503, { error: "The Lichess puzzle feed is not configured yet. The site administrator must add LICHESS_API_TOKEN in Vercel with the puzzle:read permission." });
+  if (!token) return send(res, 503, { error: "The ZeroHero puzzle service is not configured yet. The site administrator must configure its puzzle data connection." });
   const upstream = new URL(mode === "storm" ? "https://lichess.org/api/puzzle/batch/mix" : "https://lichess.org/api/puzzle/next");
   if (mode === "storm") {
     // Lichess /api/storm is not a puzzle-set endpoint. The documented batch
@@ -45,12 +45,12 @@ export default async function handler(req, res) {
     });
     const text = await response.text();
     if (!response.ok) {
-      if (response.status === 429) return send(res, 429, { error: "Lichess is rate-limiting puzzle requests. Please wait before loading another puzzle." }, { "Retry-After": response.headers.get("Retry-After") || "60" });
-      if (response.status === 401 || response.status === 403) return send(res, 502, { error: "The site's Lichess token is invalid or is missing the puzzle:read permission." });
-      return send(res, 502, { error: "Lichess could not provide a puzzle right now. Please try again shortly." });
+      if (response.status === 429) return send(res, 429, { error: "Puzzle requests are temporarily limited. Please wait before loading another puzzle." }, { "Retry-After": response.headers.get("Retry-After") || "60" });
+      if (response.status === 401 || response.status === 403) return send(res, 502, { error: "The puzzle data connection is unavailable or missing permission." });
+      return send(res, 502, { error: "The puzzle service could not provide a puzzle right now. Please try again shortly." });
     }
     let data;
-    try { data = JSON.parse(text); } catch { return send(res, 502, { error: "Lichess returned an unreadable puzzle response." }); }
+    try { data = JSON.parse(text); } catch { return send(res, 502, { error: "The puzzle service returned an unreadable response." }); }
     if (mode === "storm") {
       const puzzles = Array.isArray(data?.puzzles) ? data.puzzles.filter(item => {
         const p = item?.puzzle;
@@ -64,11 +64,11 @@ export default async function handler(req, res) {
     const hasLegacyPosition = typeof data?.puzzle?.fen === "string" && typeof data?.puzzle?.lastMove === "string";
     const hasStandardLichessPosition = typeof data?.game?.pgn === "string" && Number.isInteger(data?.puzzle?.initialPly) && data.puzzle.initialPly >= 0;
     if (!data?.puzzle?.id || !Array.isArray(data.puzzle.solution) || !data.puzzle.solution.length || (!hasLegacyPosition && !hasStandardLichessPosition)) {
-      return send(res, 502, { error: "Lichess sent a puzzle without a usable game position. Please try another puzzle." });
+      return send(res, 502, { error: "The puzzle service sent a puzzle without a usable position. Please try another puzzle." });
     }
     return send(res, 200, data);
   } catch (error) {
-    return send(res, 502, { error: error?.name === "AbortError" ? "Lichess puzzle service timed out. Please try again." : "Could not connect to Lichess." });
+    return send(res, 502, { error: error?.name === "AbortError" ? "The puzzle service timed out. Please try again." : "Could not connect to the puzzle service." });
   } finally {
     clearTimeout(timeout);
   }
