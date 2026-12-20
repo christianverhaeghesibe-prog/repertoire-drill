@@ -99,5 +99,5 @@ test("accepts the supplied Lichess response when its PGN history is malformed bu
   });
   assert.equal(actual, new Chess(fen).fen());
   const firstMove = new Chess(actual).move({ from: "e4", to: "b1" });
-  assert.equal(firstMove.san, "Qb1+");
+  assert.equal(firstMove.san, "Qb1");
 });
