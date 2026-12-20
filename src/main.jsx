@@ -1007,7 +1007,7 @@ const openingVariationGroups={crushing:[],advantage:[]};openingVariations.forEac
 const boardColors=boardPreset==="custom"?[customLight,customDark,customFrame]:(BOARD_PRESETS[boardPreset]||BOARD_PRESETS.green);
 return <div className={"app-shell "+(sidebarCollapsed?"sidebar-collapsed ":"")+(page!=="home"?"non-home-page ":"")+"anime-theme-"+visualTheme+" piece-style-"+pieceStyle+(customBackgroundActive?" custom-background-active":"")+(page==="opening-drill"?" opening-drill-mode":"")} style={{"--board-light":boardColors[0],"--board-dark":boardColors[1],"--board-frame":boardColors[2],"--custom-page-bg":customBackground,"--custom-page-bg-image":customBackgroundImage?`url("${customBackgroundImage}")`:"none"}}><aside className={"sidebar "+(mobile?"sidebar-open":"")}><div className="brand"><div className="brand-mark"><Crown/></div><div><b>ZEROHERO<span>CHESS</span></b><small>PLAY · TRAIN · COMPETE</small></div><button className="mobile-close" onClick={()=>setMobile(false)}><X/></button></div><div className="player-card"><div className="player-avatar"><Crown size={18}/></div><div><b>Your chess workspace</b><small>One place to play and improve</small></div></div><div className="mw-sidebar-groups">{[
 ["HOME",["home"]],
-["COMPETE",["online-play","ranked","world-championship","friends"]],
+["COMPETE",["online-play","ranked","world-championship","friends","watch"]],
 ["COMMUNITY",["community"]],
 ["STUDY & TRAIN",["openings","repertoire","playing-style","explorer","opening-study","puzzles","endgames","middlegame","blunder-replay","games"]],
 ["IMPROVE",["coach-hub","training-calendar","progress"]],
