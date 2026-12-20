@@ -23,8 +23,12 @@ export default async function handler(req, res) {
   if (mode === "next" && !["easiest", "easier", "normal", "harder", "hardest"].includes(difficulty)) return send(res, 400, { error: "Invalid puzzle difficulty." });
   const token = process.env.LICHESS_API_TOKEN;
   if (!token) return send(res, 503, { error: "The Lichess puzzle feed is not configured yet. The site administrator must add LICHESS_API_TOKEN in Vercel with the puzzle:read permission." });
-  const upstream = new URL(mode === "storm" ? "https://lichess.org/api/storm" : "https://lichess.org/api/puzzle/next");
-  if (mode === "next") {
+  const upstream = new URL(mode === "storm" ? "https://lichess.org/api/puzzle/batch/mix" : "https://lichess.org/api/puzzle/next");
+  if (mode === "storm") {
+    // Lichess /api/storm is not a puzzle-set endpoint. The documented batch
+    // endpoint returns { puzzles: [{ game, puzzle }] } and supports up to 50.
+    upstream.searchParams.set("nb", "50");
+  } else {
     upstream.searchParams.set("angle", angle);
     upstream.searchParams.set("difficulty", difficulty);
   }
