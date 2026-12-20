@@ -21,7 +21,7 @@ test("puzzle API refuses to run without a server-side token", async () => {
     const res = responseRecorder();
     await handler({ method: "GET", url: "/api/lichess-puzzle?angle=fork&difficulty=normal" }, res);
     assert.equal(res.statusCode, 503);
-    assert.match(JSON.parse(res.body).error, /puzzle:read/i);
+    assert.match(JSON.parse(res.body).error, /not configured|data connection/i);
   } finally {
     if (previousToken === undefined) delete process.env.LICHESS_API_TOKEN;
     else process.env.LICHESS_API_TOKEN = previousToken;
@@ -82,7 +82,7 @@ test("puzzle API rejects responses without either supported position format", as
     const res = responseRecorder();
     await handler({ method: "GET", url: "/api/lichess-puzzle?angle=mix" }, res);
     assert.equal(res.statusCode, 502);
-    assert.match(JSON.parse(res.body).error, /usable game position/i);
+    assert.match(JSON.parse(res.body).error, /usable position/i);
   } finally {
     if (previousToken === undefined) delete process.env.LICHESS_API_TOKEN;
     else process.env.LICHESS_API_TOKEN = previousToken;
