@@ -15,15 +15,19 @@ function send(res, status, body, headers = {}) {
 export default async function handler(req, res) {
   if (req.method !== "GET") return send(res, 405, { error: "Method not allowed." }, { Allow: "GET" });
   const url = new URL(req.url || "/", "http://localhost");
+  const mode = url.searchParams.get("mode") || "next";
   const angle = url.searchParams.get("angle") || "mix";
   const difficulty = url.searchParams.get("difficulty") || "normal";
-  if (!ALLOWED_THEMES.has(angle)) return send(res, 400, { error: "That tactical theme is not supported by the Lichess puzzle database." });
-  if (!["easiest", "easier", "normal", "harder", "hardest"].includes(difficulty)) return send(res, 400, { error: "Invalid puzzle difficulty." });
+  if (!["next", "storm"].includes(mode)) return send(res, 400, { error: "Unsupported puzzle feed." });
+  if (mode === "next" && !ALLOWED_THEMES.has(angle)) return send(res, 400, { error: "That tactical theme is not supported by the Lichess puzzle database." });
+  if (mode === "next" && !["easiest", "easier", "normal", "harder", "hardest"].includes(difficulty)) return send(res, 400, { error: "Invalid puzzle difficulty." });
   const token = process.env.LICHESS_API_TOKEN;
   if (!token) return send(res, 503, { error: "The Lichess puzzle feed is not configured yet. The site administrator must add LICHESS_API_TOKEN in Vercel with the puzzle:read permission." });
-  const upstream = new URL("https://lichess.org/api/puzzle/next");
-  upstream.searchParams.set("angle", angle);
-  upstream.searchParams.set("difficulty", difficulty);
+  const upstream = new URL(mode === "storm" ? "https://lichess.org/api/storm" : "https://lichess.org/api/puzzle/next");
+  if (mode === "next") {
+    upstream.searchParams.set("angle", angle);
+    upstream.searchParams.set("difficulty", difficulty);
+  }
   // Forward a unique request key so stale intermediary responses are not reused.
   const requestKey = url.searchParams.get("_");
   if (requestKey) upstream.searchParams.set("_", requestKey);
@@ -31,7 +35,7 @@ export default async function handler(req, res) {
   const timeout = setTimeout(() => controller.abort(), 10000);
   try {
     const response = await fetch(upstream, {
-      headers: { Accept: "application/json", Authorization: "Bearer " + token },
+      headers: { Accept: "application/json", Authorization: "Bearer " + token, "User-Agent": "ZeroHeroChess (https://repertoire-drill.vercel.app)" },
       signal: controller.signal,
       cache: "no-store"
     });
@@ -43,6 +47,11 @@ export default async function handler(req, res) {
     }
     let data;
     try { data = JSON.parse(text); } catch { return send(res, 502, { error: "Lichess returned an unreadable puzzle response." }); }
+    if (mode === "storm") {
+      const puzzles = Array.isArray(data?.puzzles) ? data.puzzles.filter(p => p?.id && typeof p.fen === "string" && typeof p.line === "string" && p.line.trim().split(/\\s+/).length >= 2 && Number.isFinite(Number(p.rating))) : [];
+      if (!puzzles.length) return send(res, 502, { error: "Lichess Storm returned an empty or incomplete puzzle set. Please try again." });
+      return send(res, 200, { puzzles, key: data?.key || null });
+    }
     const hasLegacyPosition = typeof data?.puzzle?.fen === "string" && typeof data?.puzzle?.lastMove === "string";
     const hasStandardLichessPosition = typeof data?.game?.pgn === "string" && Number.isInteger(data?.puzzle?.initialPly) && data.puzzle.initialPly >= 0;
     if (!data?.puzzle?.id || !Array.isArray(data.puzzle.solution) || !data.puzzle.solution.length || (!hasLegacyPosition && !hasStandardLichessPosition)) {
