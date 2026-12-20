@@ -5693,3 +5693,125 @@ html body #root .app-shell .mw-online-board {
   .app-shell:has(.mw-puzzle-milestones) .mw-puzzle-milestones{padding:14px}
   .app-shell:has(.mw-puzzle-milestones) .mw-puzzle-milestones .puzzle-block-heading{padding:12px}
 }
+
+
+
+/* SITE-WIDE READABILITY PASS — consistent contrast on every workspace page.
+   Keep the ZeroHeroChess dark/purple visual identity while making supporting
+   text, labels, metadata, controls and status messages readable. */
+:root{
+  --zh-readable-primary:#f5f3ff;
+  --zh-readable-secondary:#d0d5e8;
+  --zh-readable-muted:#b8c2dc;
+  --zh-readable-accent:#d5baff;
+}
+html body #root .app-shell{
+  color:var(--zh-readable-primary);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+html body #root .app-shell .page-content{
+  color:var(--zh-readable-primary);
+}
+html body #root .app-shell .page-content :where(p,li,dd,dt,figcaption,blockquote){
+  color:var(--zh-readable-secondary);
+  line-height:1.6;
+}
+html body #root .app-shell .page-content :where(small,.micro,.muted,.hint,.helper-text,.description,.subtext,.caption,.empty-state,.form-hint){
+  color:var(--zh-readable-muted);
+}
+html body #root .app-shell .page-content :where(.eyebrow,.card-title>small,.section-title>small,.page-heading>div>small,.mw-section-kicker,.mw-kicker){
+  color:var(--zh-readable-accent);
+}
+html body #root .app-shell .page-content :where(h1,h2,h3,h4,h5,h6,.card-title b,.section-title b){
+  color:#f6f3ff;
+}
+html body #root .app-shell .page-content :where(label,legend,.field-label,.form-label){
+  color:#e7e2f8;
+}
+html body #root .app-shell .page-content :where(.card p,.card small,.stat small,.panel p,.panel small,.mw-panel p,.mw-panel small){
+  color:var(--zh-readable-secondary);
+}
+html body #root .app-shell .page-content :where(.card,.stat,.panel,.mw-panel,.mw-section,.mw-feature-card,.mw-info-card){
+  color:var(--zh-readable-primary);
+}
+html body #root .app-shell .page-content :where(.chip,.tab,.filter-chip,.text-btn,.secondary-btn){
+  color:#e9e2ff;
+  border-color:rgba(181,151,255,.42);
+}
+html body #root .app-shell .page-content :where(input,select,textarea){
+  color:#f5f3ff;
+  background-color:#151b30;
+  border-color:rgba(174,158,220,.42);
+  caret-color:#d7baff;
+}
+html body #root .app-shell .page-content :where(input,select,textarea)::placeholder{
+  color:#aeb8d2;
+  opacity:1;
+}
+html body #root .app-shell .page-content :where(input,select,textarea):focus-visible{
+  outline:2px solid #bd9aff;
+  outline-offset:2px;
+  border-color:#bd9aff;
+}
+html body #root .app-shell .page-content :where(button,a,[role="button"]):focus-visible{
+  outline:2px solid #c5a5ff;
+  outline-offset:3px;
+}
+html body #root .app-shell .page-content :where(button:disabled,[aria-disabled="true"]){
+  color:#c0c6d9;
+  opacity:.78;
+}
+html body #root .app-shell .page-content :where(.notice,.feedback,.rating,.empty,.empty-state,.callout,.status-message){
+  color:#eeeaff;
+}
+html body #root .app-shell .page-content :where(.notice,.callout,.status-message){
+  border-color:rgba(181,145,255,.42);
+  background:linear-gradient(120deg,rgba(111,75,183,.22),rgba(36,34,72,.72));
+}
+html body #root .app-shell .page-content :where(.feedback.good,.success,.status-success){
+  color:#d7ffed;
+}
+html body #root .app-shell .page-content :where(.feedback.error,.error,.status-error,.validation-error){
+  color:#ffe0e8;
+}
+html body #root .app-shell .page-content :where(.table-wrap,table) :where(th,td){
+  color:#e2e6f4;
+}
+html body #root .app-shell .page-content :where(.table-wrap,table) th{
+  color:#d7c6ff;
+}
+html body #root .app-shell .page-content :where(.quick-row small,.rep-row small,.game-row small,.opening-card small,.mw-list-item small){
+  color:#c1c9df;
+}
+html body #root .app-shell .page-content :where(.progress,.progress-track,.progress-bar){
+  background-color:rgba(188,174,226,.22);
+}
+html body #root .app-shell .page-content :where(.page-heading p,.mw-page-hero p,.mw-online-play-title p){
+  color:#d0d7ec;
+}
+html body #root .app-shell .page-content :where(.card,.stat,.mw-profile-panel,.mw-customisation-card,.mw-feature-card){
+  border-color:rgba(163,148,220,.28);
+}
+html body #root .app-shell .sidebar :where(small,.nav-caption,.privacy,.player-card small){
+  color:#c5ccdc;
+}
+html body #root .app-shell .sidebar nav button{
+  color:#e7e9f4;
+}
+html body #root .app-shell .sidebar nav button.nav-active,
+html body #root .app-shell .sidebar nav button:hover{
+  color:#fff;
+}
+@media(max-width:760px){
+  html body #root .app-shell .page-content :where(p,li,dd,dt){line-height:1.65}
+  html body #root .app-shell .page-content :where(small,.micro,.muted,.hint,.helper-text,.description,.subtext,.caption){font-size:max(10px,1em)}
+}
+@media(prefers-contrast:more){
+  html body #root .app-shell .page-content :where(p,li,small,label,.micro,.muted,.hint){
+    color:#fff!important;
+  }
+  html body #root .app-shell .page-content :where(input,select,textarea,button,a){
+    border-color:#d7c4ff;
+  }
+}
