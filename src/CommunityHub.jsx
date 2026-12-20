@@ -11,7 +11,7 @@ export default function CommunityHub({user}){
  const [own,setOwn]=useState([]),[inbox,setInbox]=useState([]),[people,setPeople]=useState({}),[notes,setNotes]=useState({}),[draftNotes,setDraftNotes]=useState({}),[filter,setFilter]=useState("all"),[query,setQuery]=useState("");
  const [fairReports,setFairReports]=useState([]),[behaviorRows,setBehaviorRows]=useState([]),[fairFilter,setFairFilter]=useState("all");
  const load=useCallback(async()=>{
-  if(!uid)return;
+  if(!uid){setLoading(false);setIsAdmin(false);setOwn([]);setInbox([]);setFairReports([]);setBehaviorRows([]);return;}
   setLoading(true);setError("");
   try{
    const status=await supabase.rpc("social_account_status");if(status.error)throw status.error;
@@ -47,6 +47,12 @@ export default function CommunityHub({user}){
  const filtered=inbox.filter(x=>(filter==="all"||x.status===filter)&&(x.title+" "+x.description+" "+x.area+" "+(people[x.user_id]?.handle||"")).toLowerCase().includes(query.toLowerCase()));
  const tabBtn=(id,label,Icon,count)=><button type="button" className={"zh-community-tab "+(tab===id?"active":"")} onClick={()=>setTab(id)}><Icon size={16}/>{label}{count>0&&<b>{count}</b>}</button>;
  if(loading)return <div className="zh-community"><div className="zh-community-loading"><RefreshCw size={18}/> Loading community space…</div></div>;
+ if(!uid)return <div className="zh-community">
+  <header className="zh-community-hero"><div><small>ZEROHEROCHESS · COMMUNITY STANDARDS</small><h1>Community & Fair Play</h1><p>Help improve the platform and understand the standards that keep competition fair.</p></div><div className="zh-community-hero-mark"><ShieldCheck size={34}/><b>PLAY FAIR</b></div></header>
+  <section className="zh-community-card"><div className="zh-community-card-head"><div><small>MEMBER ACCESS</small><h2>Sign in to access community tools</h2></div><ShieldCheck size={21}/></div><p>Feedback submissions and personal submission history require a ZeroHeroChess account. The Fair Play Reports and behaviour-monitoring inbox is restricted to administrators.</p><p>You can still review the community standards below.</p></section>
+  <section className="zh-community-card"><div className="zh-community-card-head"><div><small>COMPETITIVE INTEGRITY</small><h2>Fair play standards</h2></div><Scale size={20}/></div><div className="zh-community-rule-grid"><article><b>Play your own moves</b><p>Do not use chess engines, move suggestions, another person, or external analysis during a live competitive game.</p></article><article><b>No rating manipulation</b><p>Do not intentionally lose, arrange results, or manipulate ratings, placements or matchmaking.</p></article><article><b>Honest accounts</b><p>Do not use alternate accounts to evade restrictions or gain an unfair advantage.</p></article><article><b>No exploits</b><p>Do not exploit bugs, disconnect behaviour, clocks or matchmaking. Report vulnerabilities instead.</p></article><article><b>Respect opponents</b><p>No harassment, threats, hate, spam or abusive behaviour. Keep chat respectful.</p></article><article><b>Follow event rules</b><p>Respect tournament formats, time controls, start times and organiser decisions.</p></article></div></section>
+  <footer className="zh-community-footer"><ShieldCheck size={15}/> Fair Play Reports and player-monitoring data are visible only to authorised administrators.</footer>
+ </div>;
  return <div className="zh-community">
   <header className="zh-community-hero"><div><small>ZEROHEROCHESS · COMMUNITY STANDARDS</small><h1>Community & Fair Play</h1><p>Help improve the platform, report problems and understand the standards that keep competition fair.</p></div><div className="zh-community-hero-mark"><ShieldCheck size={34}/><b>PLAY FAIR</b></div></header>
   {(error||notice)&&<div className={"zh-community-alert "+(error?"error":"")} role="status">{error||notice}<button onClick={()=>{setError("");setNotice("")}}>×</button></div>}
