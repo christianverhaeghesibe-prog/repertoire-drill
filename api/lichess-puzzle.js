@@ -32,7 +32,7 @@ export default async function handler(req, res) {
   const requestKey = url.searchParams.get("_");
   if (requestKey) upstream.searchParams.set("_", requestKey);
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 10000);
+  const timeout = setTimeout(() => controller.abort(), mode === "storm" ? 20000 : 10000);
   try {
     const response = await fetch(upstream, {
       headers: { Accept: "application/json", Authorization: "Bearer " + token, "User-Agent": "ZeroHeroChess (https://repertoire-drill.vercel.app)" },
@@ -48,7 +48,7 @@ export default async function handler(req, res) {
     let data;
     try { data = JSON.parse(text); } catch { return send(res, 502, { error: "Lichess returned an unreadable puzzle response." }); }
     if (mode === "storm") {
-      const puzzles = Array.isArray(data?.puzzles) ? data.puzzles.filter(p => p?.id && typeof p.fen === "string" && typeof p.line === "string" && p.line.trim().split(/\\s+/).length >= 2 && Number.isFinite(Number(p.rating))) : [];
+      const puzzles = Array.isArray(data?.puzzles) ? data.puzzles.filter(p => p?.id && typeof p.fen === "string" && typeof p.line === "string" && p.line.trim().split(/\s+/).length >= 2 && Number.isFinite(Number(p.rating))) : [];
       if (!puzzles.length) return send(res, 502, { error: "Lichess Storm returned an empty or incomplete puzzle set. Please try again." });
       return send(res, 200, { puzzles, key: data?.key || null });
     }
