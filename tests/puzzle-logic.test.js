@@ -39,7 +39,7 @@ test("reconstructs the solve position from PGN through initialPly inclusive", ()
 
 test("rejects illegal solution moves", () => {
   assert.throws(
-    () => validateLichessPuzzle({ puzzle: { fen: afterE5, solution: ["a1a8"] } }),
+    () => validateLichessPuzzle({ puzzle: { fen: beforeE5, lastMove: "e7e5", solution: ["a1a8"] } }),
     /illegal/i,
   );
 });
