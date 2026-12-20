@@ -159,7 +159,7 @@ export function normalizeLichessStormPuzzle(item) {
   if (!item?.id || typeof item.fen !== "string" || typeof item.line !== "string") {
     throw new Error("Lichess Storm puzzle is missing required fields.");
   }
-  const line = item.line.trim().split(/\\s+/).filter(Boolean);
+  const line = item.line.trim().split(/\s+/).filter(Boolean);
   if (line.length < 2) throw new Error("Lichess Storm puzzle has no complete solution.");
   const puzzle = {
     id: String(item.id),
