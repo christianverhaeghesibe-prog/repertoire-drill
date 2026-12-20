@@ -7,7 +7,8 @@ import{supabase}from"./lib/supabase.js";
 import SocialHub from "./SocialHub.jsx";
 import CommunityHub from "./CommunityHub.jsx";
 import OnlinePlay from "./OnlinePlay.jsx";
-import{Activity,ArrowRight,BarChart3,BookOpen,Brain,Check,ChevronRight,CloudDownload,Crown,ExternalLink,FileUp,Headphones,Home,Library,Menu,PanelLeftClose,PanelLeftOpen,Plus,Puzzle,RefreshCw,Search,Settings as SettingsIcon,ShieldCheck,Target,Trophy,Trash2,X,Users}from"lucide-react";
+import WatchHub from "./WatchHub.jsx";
+import{Activity,ArrowRight,BarChart3,BookOpen,Brain,Check,ChevronRight,CloudDownload,Crown,ExternalLink,FileUp,Headphones,Home,Library,Menu,PanelLeftClose,PanelLeftOpen,Plus,Puzzle,Radio,RefreshCw,Search,Settings as SettingsIcon,ShieldCheck,Target,Trophy,Trash2,X,Users}from"lucide-react";
 import"./styles.css";
 const KEY="gm-lines-data-v1";
 const storageGet=(key)=>{try{return window.localStorage.getItem(key)}catch{return null}};
@@ -25,7 +26,7 @@ const prepareBackgroundBlob=file=>new Promise((resolve,reject)=>{const sourceUrl
 const read=()=>{try{return JSON.parse(storageGet(KEY)||"{}")}catch{return{}}};
 const saved=read();
 const START="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
-const nav=[["home","Overview",Home],["online-play","Casual",Activity],["ranked","Competitive",Trophy],["openings","Opening library",BookOpen],["repertoire","Repertoire",Library],["playing-style","Playing style",Activity],["explorer","Opening explorer",Search],["opening-study","Opening exercises",BookOpen],["games","My games",Activity],["world-championship","World Championship",Trophy],["friends","Friends & Social",Users],["community","Community & Fair Play",ShieldCheck],["puzzles","Puzzle trainer",Puzzle],["blunder-replay","Blunder replay",Activity],["endgames","Endgame study",Target],["middlegame","Middlegame plans",Brain],["coach-hub","Coach",Brain],["training-calendar","Training calendar",BarChart3],["progress","Progress",BarChart3],["settings","Settings",SettingsIcon],["profile","Profile",Users]];
+const nav=[["home","Overview",Home],["online-play","Casual",Activity],["ranked","Competitive",Trophy],["openings","Opening library",BookOpen],["repertoire","Repertoire",Library],["playing-style","Playing style",Activity],["explorer","Opening explorer",Search],["opening-study","Opening exercises",BookOpen],["games","My games",Activity],["world-championship","World Championship",Trophy],["watch","Watch",Radio],["friends","Friends & Social",Users],["community","Community & Fair Play",ShieldCheck],["puzzles","Puzzle trainer",Puzzle],["blunder-replay","Blunder replay",Activity],["endgames","Endgame study",Target],["middlegame","Middlegame plans",Brain],["coach-hub","Coach",Brain],["training-calendar","Training calendar",BarChart3],["progress","Progress",BarChart3],["settings","Settings",SettingsIcon],["profile","Profile",Users]];
 const glyph={wk:"♚",wq:"♛",wr:"♜",wb:"♝",wn:"♞",wp:"♟",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟"};
 const OPENING_LIBRARY=[
 {id:"petrov",name:"Petrov Defence",eco:"C42",side:"Black",category:"Open Game",tag:"Solid",description:"A reliable response to 1.e4 that challenges White in the centre and often leads to balanced, strategic positions.",moves:"1. e4 e5 2. Nf3 Nf6 3. Nxe5 d6 4. Nf3 Nxe4 5. d4 d5 6. Bd3 Bd6"},
@@ -1255,6 +1256,7 @@ return <div className={"app-shell "+(sidebarCollapsed?"sidebar-collapsed ":"")+(
 </section>
 <p className="micro anime-settings-note">Board, piece and background preferences are saved to your workspace and applied across the app. Only the Coach settings remain in the Coach section.</p></>}
 {page==="world-championship"&&<WorldChampionship user={authSession?.user}/>}
+{page==="watch"&&<WatchHub/>}
 {(page==="online-play"||page==="ranked")&&<OnlinePlay initialView={page==="ranked"?"ranked":"play"} user={authSession?.user} lichessUsername={username} chessComUsername={chessComUsername} gameInterface={gameInterface} onBack={()=>setPage("home")}/>}
 {page==="friends"&&<SocialHub user={authSession?.user}/>}
 {page==="community"&&<CommunityHub user={authSession?.user}/>}
