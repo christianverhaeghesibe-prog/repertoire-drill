@@ -5487,3 +5487,8 @@ html body #root .app-shell .mw-online-square.dark {
   background: var(--board-dark, #769656) !important;
   background-color: var(--board-dark, #769656) !important;
 }
+
+html body #root .app-shell .mw-online-board {
+  border: 5px solid var(--board-frame, #4d6540) !important;
+  background: var(--board-frame, #4d6540) !important;
+}
