@@ -24,6 +24,9 @@ export default async function handler(req, res) {
   const upstream = new URL("https://lichess.org/api/puzzle/next");
   upstream.searchParams.set("angle", angle);
   upstream.searchParams.set("difficulty", difficulty);
+  // Forward a unique request key so stale intermediary responses are not reused.
+  const requestKey = url.searchParams.get("_");
+  if (requestKey) upstream.searchParams.set("_", requestKey);
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 10000);
   try {
