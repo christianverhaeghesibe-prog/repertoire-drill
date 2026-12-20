@@ -22,10 +22,19 @@ function playUci(chess, uci) {
   return move;
 }
 
+function validateSolution(fen, solution) {
+  const line = new Chess(fen);
+  for (const move of solution) playUci(line, move);
+  return line;
+}
+
 /**
- * Lichess puzzle API FEN is the position before the opponent's last move.
- * Apply puzzle.lastMove to reach the exact position shown to the solver.
- * (The downloadable CSV uses the same pre-last-move FEN convention.)
+ * Lichess puzzle payloads can contain a PGN/initialPly pair and/or a FEN
+ * with lastMove. Prefer the full game history when it reconstructs a legal
+ * solution. FEN conventions have varied between feeds: some FENs are before
+ * the setup move, while others already represent the solver's position.
+ * Test both interpretations against the complete solution instead of blindly
+ * applying lastMove twice.
  */
 export function validateLichessPuzzle(data) {
   const puzzle = data?.puzzle;
@@ -33,61 +42,75 @@ export function validateLichessPuzzle(data) {
     throw new Error("Puzzle has no solution.");
   }
 
-  let start;
-  // Prefer the full source-game PGN whenever Lichess supplies it. Some
-  // responses also include a FEN/lastMove pair; the PGN + initialPly is the
-  // canonical reconstruction and avoids mixing position formats.
+  let pgnError = null;
   const hasGameHistory =
     typeof data?.game?.pgn === "string" &&
     Number.isInteger(puzzle.initialPly) &&
     puzzle.initialPly >= 0;
 
   if (hasGameHistory) {
-    const game = new Chess();
     try {
+      const game = new Chess();
       game.loadPgn(data.game.pgn);
-    } catch {
-      throw new Error("Puzzle game history could not be read.");
-    }
-    const history = game.history({ verbose: true });
-    if (puzzle.initialPly >= history.length) {
-      throw new Error("Puzzle start position is incomplete.");
-    }
-    start = new Chess();
-    // initialPly identifies the opponent move that must be played before
-    // presenting the position to the solver, so replay it inclusively.
-    for (let i = 0; i <= puzzle.initialPly; i += 1) {
-      const move = history[i];
-      if (!move) throw new Error("Puzzle start position is incomplete.");
-      try {
+      const history = game.history({ verbose: true });
+      if (puzzle.initialPly >= history.length) {
+        throw new Error("Puzzle start position is incomplete.");
+      }
+      const start = new Chess();
+      for (let i = 0; i <= puzzle.initialPly; i += 1) {
+        const move = history[i];
+        if (!move) throw new Error("Puzzle start position is incomplete.");
         start.move({
           from: move.from,
           to: move.to,
           ...(move.promotion ? { promotion: move.promotion } : {}),
         });
-      } catch {
-        throw new Error("Puzzle game history contains an illegal move.");
       }
+      validateSolution(start.fen(), puzzle.solution);
+      return start.fen();
+    } catch (error) {
+      pgnError = error;
     }
-  } else if (typeof puzzle.fen === "string" && puzzle.fen.trim()) {
+  }
+
+  if (typeof puzzle.fen === "string" && puzzle.fen.trim()) {
+    let base;
     try {
-      start = new Chess(puzzle.fen);
+      base = new Chess(puzzle.fen);
     } catch {
       throw new Error("Lichess returned an invalid puzzle position.");
     }
-    if (typeof puzzle.lastMove !== "string" || !UCI.test(puzzle.lastMove)) {
-      throw new Error("Lichess puzzle is missing its opponent's last move.");
+
+    // First test the supplied FEN exactly as returned. If its side to move
+    // and full solution are legal, it is already the solver's position.
+    try {
+      validateSolution(base.fen(), puzzle.solution);
+      return base.fen();
+    } catch {
+      // Otherwise test the documented pre-setup-move interpretation below.
     }
-    // Legacy format: FEN is before the opponent's move.
-    playUci(start, puzzle.lastMove);
-  } else {
-    throw new Error("Puzzle is missing its starting position.");
+
+    if (typeof puzzle.lastMove === "string" && UCI.test(puzzle.lastMove)) {
+      try {
+        const afterSetupMove = new Chess(base.fen());
+        playUci(afterSetupMove, puzzle.lastMove);
+        validateSolution(afterSetupMove.fen(), puzzle.solution);
+        return afterSetupMove.fen();
+      } catch (error) {
+        if (pgnError) throw pgnError;
+        throw error;
+      }
+    }
+
+    if (pgnError) throw pgnError;
+    if (!puzzle.lastMove) {
+      throw new Error("Puzzle solution is not legal from the supplied FEN, and the opponent's last move is missing.");
+    }
+    throw new Error("Puzzle solution is not legal from the supplied FEN or after its last move.");
   }
 
-  // Verify the complete solution from the exact position the player sees.
-  const line = new Chess(start.fen());
-  for (const move of puzzle.solution) playUci(line, move);
-  return start.fen();
+  if (pgnError) throw pgnError;
+  throw new Error("Puzzle is missing its starting position.");
 }
 
 export function playLichessPuzzleMove(fen, solution, index, from, to) {
