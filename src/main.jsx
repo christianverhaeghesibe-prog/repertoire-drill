@@ -612,7 +612,10 @@ async function loadNextRushPuzzle(score){
  let lastError=null;
  while(rushSessionActiveRef.current&&Date.now()<rushDeadlineRef.current){
   const loaded=await loadPuzzle("mix",rushDifficultyForScore(score));
-  if(loaded)return true;
+  if(loaded){
+   if(rushSessionActiveRef.current&&Date.now()<rushDeadlineRef.current)return true;
+   setPuzzleDone(true);return false;
+  }
   lastError=puzzleMessage;
   if(!rushSessionActiveRef.current||Date.now()>=rushDeadlineRef.current)return false;
   setPuzzleMessage("Finding a fresh puzzle…"+(lastError?" "+lastError:""));
