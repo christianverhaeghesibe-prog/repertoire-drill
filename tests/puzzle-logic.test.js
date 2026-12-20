@@ -3,22 +3,30 @@ import assert from "node:assert/strict";
 import { Chess } from "chess.js";
 import { validateLichessPuzzle, playLichessPuzzleMove } from "../src/puzzle-logic.js";
 
+const beforeE5 = "rnbqkbnr/pppp1ppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1";
 const afterE5 = "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2";
 
-test("uses Lichess API FEN as the already-prepared solve position", () => {
+test("replays Lichess API lastMove to create the solver position", () => {
   const fen = validateLichessPuzzle({
-    puzzle: { fen: afterE5, lastMove: "e7e5", solution: ["g1f3", "b8c6"] },
+    puzzle: { fen: beforeE5, lastMove: "e7e5", solution: ["g1f3", "b8c6"] },
   });
   assert.equal(fen, new Chess(afterE5).fen());
   assert.equal(new Chess(fen).turn(), "w");
   assert.equal(new Chess(fen).move({ from: "g1", to: "f3" }).san, "Nf3");
 });
 
-test("does not require or replay lastMove when API FEN is present", () => {
-  const fen = validateLichessPuzzle({
-    puzzle: { fen: afterE5, solution: ["g1f3", "b8c6"] },
-  });
-  assert.equal(fen, new Chess(afterE5).fen());
+test("rejects API FEN when the opponent's last move is missing", () => {
+  assert.throws(
+    () => validateLichessPuzzle({ puzzle: { fen: beforeE5, solution: ["g1f3", "b8c6"] } }),
+    /last move/i,
+  );
+});
+
+test("rejects a last move that does not match the supplied position", () => {
+  assert.throws(
+    () => validateLichessPuzzle({ puzzle: { fen: beforeE5, lastMove: "a1a8", solution: ["g1f3"] } }),
+    /illegal/i,
+  );
 });
 
 test("reconstructs the solve position from PGN through initialPly inclusive", () => {
@@ -55,7 +63,7 @@ test("auto-plays the opponent reply after a correct move", () => {
 
 test("wrong and illegal attempts leave the board unchanged", () => {
   const fen = validateLichessPuzzle({
-    puzzle: { fen: afterE5, solution: ["g1f3", "b8c6"] },
+    puzzle: { fen: beforeE5, lastMove: "e7e5", solution: ["g1f3", "b8c6"] },
   });
   assert.equal(playLichessPuzzleMove(fen, ["g1f3"], 0, "b1", "c3").fen, fen);
   assert.equal(playLichessPuzzleMove(fen, ["g1f3"], 0, "a1", "a8").status, "illegal");
