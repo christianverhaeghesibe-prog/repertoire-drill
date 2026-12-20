@@ -1361,7 +1361,7 @@ return <div className={"app-shell "+(sidebarCollapsed?"sidebar-collapsed ":"")+(
     </div>
     <div className="mw-rush-side-score"><small>PUZZLES SOLVED</small><strong>{rushScore}</strong></div>
     <p>{rushActive?"Solve each puzzle to move straight to the next one. Three mistakes end the run.":"Your Puzzle Rush result is ready."}</p>
-    {puzzleMessage&&<div className={puzzleDone?"feedback good":"feedback"}>{puzzleMessage}</div>}
+    {puzzleMessage&&<div className={"feedback mw-rush-feedback "+(puzzleDone?"good":"")}>{puzzleMessage}</div>}
     <div className="mw-rush-panel-actions">
      <button className="primary full" disabled={busy} onClick={()=>startPuzzleRush(rushMode)}><RefreshCw size={15}/>{busy?"Loading fresh run…":"Restart run"}</button>
      <button className="chip full" onClick={()=>{setRushMode(0);setPage("puzzles")}}>Back to puzzle modes</button>
