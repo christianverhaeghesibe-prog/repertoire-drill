@@ -5407,3 +5407,26 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media(max-width:680px){
   .app-shell .page-content-puzzle-solve .mw-rush-dedicated-panel .mw-rush-side-panel{grid-template-columns:1fr}
 }
+
+
+/* Global board palette: Settings is the single source of truth on every page,
+   including competitive play, puzzle boards, previews and review boards. */
+.app-shell .board-wrap .board .square.light,
+.app-shell .board-wrap .square.light,
+.app-shell .board .square.light {
+  background: var(--board-light, #eeeed2) !important;
+  background-color: var(--board-light, #eeeed2) !important;
+  background-image: none !important;
+}
+.app-shell .board-wrap .board .square.dark,
+.app-shell .board-wrap .square.dark,
+.app-shell .board .square.dark {
+  background: var(--board-dark, #769656) !important;
+  background-color: var(--board-dark, #769656) !important;
+  background-image: none !important;
+}
+.app-shell .board-wrap .board,
+.app-shell .board-wrap .board-wrap .board {
+  background: var(--board-frame, #4d6540) !important;
+  border-color: var(--board-frame, #4d6540) !important;
+}
