@@ -2,7 +2,7 @@ import React,{useEffect,useId,useMemo,useRef,useState} from "react";
 import{createKokoroTts,createWebSpeechTts,DEFAULT_KOKORO_MODEL}from"@superactive/inbrowser-ai";
 import{createRoot}from"react-dom/client";
 import{Chess}from"chess.js";
-import{validateLichessPuzzle,playLichessPuzzleMove,normalizeLichessStormPuzzle}from"./puzzle-logic.js";
+import{validateLichessPuzzle,playLichessPuzzleMove,normalizeLichessBatchPuzzle}from"./puzzle-logic.js";
 import{supabase}from"./lib/supabase.js";
 import SocialHub from "./SocialHub.jsx";
 import CommunityHub from "./CommunityHub.jsx";
@@ -622,10 +622,13 @@ async function fetchRushPuzzleBatch(){
   if(!Array.isArray(payload?.puzzles))throw Error("Lichess Storm did not return a puzzle set.");
   const accepted=[];
   for(const item of payload.puzzles){
-   const id=String(item?.id||"");
+   const id=String(item?.puzzle?.id||"");
    if(!id||RECENT_PUZZLE_IDS.has(id)||rushSeenPuzzleIdsRef.current.has(id))continue;
-   try{accepted.push(normalizeLichessStormPuzzle(item))}catch(error){console.warn("Skipping invalid Lichess Storm puzzle",id,error?.message)}
+   try{accepted.push(normalizeLichessBatchPuzzle(item))}catch(error){console.warn("Skipping invalid Lichess batch puzzle",id,error?.message)}
   }
+  // Present a gradual rating climb during the timed run, rather than a random
+  // difficulty jump between consecutive puzzles.
+  accepted.sort((a,b)=>a.puzzle.rating-b.puzzle.rating);
   return accepted;
  };
  let batch=await readBatch();
