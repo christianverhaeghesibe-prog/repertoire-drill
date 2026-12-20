@@ -5121,122 +5121,194 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .mw-admin-login-form input{width:100%;box-sizing:border-box}
 
 
-/* ZeroHeroChess puzzle experience: align the hub and solve screen with the
-   shared navy/blue arena system used by the rest of the workspace. */
+/* ZeroHeroChess puzzle pages — use the same indigo workspace system as the rest of the app. */
+.app-shell:has(.page-content-puzzles){
+  background:radial-gradient(ellipse at 75% -8%,rgba(106,66,188,.18),transparent 36%),linear-gradient(180deg,#0a0e1c,#080b15 70%);
+}
+.app-shell:has(.page-content-puzzles) .topbar{
+  background:rgba(10,15,29,.82);border-color:rgba(151,165,216,.15);color:#e8eaff;
+}
+.app-shell:has(.page-content-puzzles) .breadcrumbs{color:#7e8aaa}
+.app-shell:has(.page-content-puzzles) .breadcrumbs b{color:#e8eaff}
+.app-shell .page-content-puzzles{
+  max-width:1600px;min-height:calc(100vh - 66px);margin:0 auto;
+  padding:clamp(20px,3vw,42px) clamp(18px,3.2vw,48px) 56px;
+  background:transparent;color:#f2f4ff;
+}
 .app-shell .page-content-puzzles .puzzle-hub-hero{
-  border:1px solid rgba(126,165,255,.25);
-  border-left:3px solid #78aaff;
-  border-radius:4px 18px 4px 18px;
-  background:radial-gradient(ellipse at 88% 12%,rgba(83,137,231,.18),transparent 38%),linear-gradient(105deg,#10192e 0%,#111d36 58%,#17294a 100%);
-  box-shadow:0 14px 36px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.035);
+  position:relative;isolation:isolate;min-height:260px;overflow:hidden;
+  padding:clamp(24px,3vw,38px);border:1px solid rgba(165,125,255,.34);
+  border-radius:20px;background:
+    radial-gradient(ellipse at 82% 10%,rgba(137,82,222,.28),transparent 38%),
+    radial-gradient(ellipse at 100% 100%,rgba(62,95,170,.18),transparent 42%),
+    linear-gradient(118deg,#111a33 0%,#151630 55%,#21153a 100%);
+  box-shadow:0 20px 55px rgba(0,0,0,.25);
 }
 .app-shell .page-content-puzzles .puzzle-hub-copy>small,
 .app-shell .page-content-puzzles .puzzle-block-heading>div>small,
-.app-shell .page-content-puzzles .puzzle-session-heading>div>small{color:#8fc2ff}
-.app-shell .page-content-puzzles .puzzle-hub-copy h1{color:#f5f7ff}
-.app-shell .page-content-puzzles .puzzle-hub-copy h1 em{color:#8fc2ff}
-.app-shell .page-content-puzzles .puzzle-hub-copy p{color:#aebed8}
-.app-shell .page-content-puzzles .puzzle-hub-art{border-color:rgba(126,165,255,.22);background:linear-gradient(145deg,#172746,#101a2d);box-shadow:inset 0 0 40px rgba(83,137,231,.08)}
-.app-shell .page-content-puzzles .puzzle-hub-art span{color:#a9c9ff;text-shadow:0 10px 24px #080d1a}
-.app-shell .page-content-puzzles .puzzle-hub-art b{color:#e6efff}
-.app-shell .page-content-puzzles .puzzle-hub-art small{color:#9eafca}
-.app-shell .page-content-puzzles .puzzle-hero-primary{background:#78aaff;border-color:#78aaff;color:#0b1730}
-.app-shell .page-content-puzzles .puzzle-mode-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
-.app-shell .page-content-puzzles .puzzle-mode-card{
-  min-width:0;min-height:174px;padding:16px;border:1px solid rgba(126,165,255,.2);
-  border-radius:4px 13px 4px 13px;text-align:left;
-  background:linear-gradient(145deg,#14213a,#0d1629);color:#e8efff;
-  box-shadow:0 9px 24px rgba(2,8,20,.2);transition:transform .16s,border-color .16s,background .16s
+.app-shell .page-content-puzzles .puzzle-session-heading>div>small{
+  color:#c5a6ff;font:800 9px "DM Mono",monospace;letter-spacing:1.5px;
 }
-.app-shell .page-content-puzzles .puzzle-mode-card:hover{transform:translateY(-2px);border-color:#78aaff;background:linear-gradient(145deg,#192b4b,#101c34)}
-.app-shell .page-content-puzzles .puzzle-mode-card:focus-visible{outline:2px solid #8fc2ff;outline-offset:3px}
-.app-shell .page-content-puzzles .puzzle-mode-icon{width:34px;height:34px;margin-bottom:12px;border:1px solid rgba(126,165,255,.22);border-radius:8px;background:rgba(83,137,231,.12);color:#8fc2ff}
-.app-shell .page-content-puzzles .puzzle-mode-card>small{color:#8fc2ff;font-size:8px}
-.app-shell .page-content-puzzles .puzzle-mode-card>b{color:#f5f7ff;font-size:15px;letter-spacing:-.2px}
-.app-shell .page-content-puzzles .puzzle-mode-card>p{color:#aebed8;font-size:10px;line-height:1.55}
-.app-shell .page-content-puzzles .puzzle-mode-card>strong{color:#9fc4ff}
+.app-shell .page-content-puzzles .puzzle-hub-copy h1{color:#fff;font-size:clamp(32px,4vw,48px);letter-spacing:-1.6px}
+.app-shell .page-content-puzzles .puzzle-hub-copy h1 em{color:#c09aff}
+.app-shell .page-content-puzzles .puzzle-hub-copy p{color:#c0c8e0;line-height:1.75}
+.app-shell .page-content-puzzles .puzzle-hub-art{
+  border:1px solid rgba(178,151,237,.24);border-radius:15px;
+  background:rgba(8,14,29,.66);box-shadow:inset 0 0 40px rgba(157,111,255,.08);
+}
+.app-shell .page-content-puzzles .puzzle-hub-art span{color:#d9c4ff;text-shadow:0 10px 24px #080d1a}
+.app-shell .page-content-puzzles .puzzle-hub-art b{color:#f0edff}
+.app-shell .page-content-puzzles .puzzle-hub-art small{color:#9eabc9}
+.app-shell .page-content-puzzles .puzzle-hero-primary{
+  background:linear-gradient(105deg,#7844d3,#a04ce9);border:1px solid rgba(204,171,255,.32);
+  border-radius:9px;color:#fff;box-shadow:0 8px 22px rgba(118,64,200,.22);
+}
+.app-shell .page-content-puzzles .puzzle-hub-actions>span{color:#aeb9d4}
+.app-shell .page-content-puzzles .puzzle-mode-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.app-shell .page-content-puzzles .puzzle-mode-card{
+  min-width:0;min-height:170px;padding:17px;border:1px solid rgba(151,165,216,.15);
+  border-radius:15px;text-align:left;background:linear-gradient(145deg,rgba(20,29,53,.96),rgba(13,20,38,.98));
+  color:#edf0ff;box-shadow:0 14px 35px rgba(0,0,0,.16);
+  transition:transform .16s,border-color .16s,background .16s;
+}
+.app-shell .page-content-puzzles .puzzle-mode-card:hover{
+  transform:translateY(-3px);border-color:rgba(183,145,255,.55);
+  background:linear-gradient(145deg,#1d2949,#151d37);
+}
+.app-shell .page-content-puzzles .puzzle-mode-card:focus-visible{outline:2px solid #c09aff;outline-offset:3px}
+.app-shell .page-content-puzzles .puzzle-mode-icon{
+  width:36px;height:36px;margin-bottom:12px;border:1px solid rgba(169,127,255,.25);
+  border-radius:10px;background:rgba(153,101,233,.16);color:#c5a6ff;
+}
+.app-shell .page-content-puzzles .puzzle-mode-card>small{color:#b292ef;font-size:8px;letter-spacing:1.3px}
+.app-shell .page-content-puzzles .puzzle-mode-card>b{color:#f5f4ff;font-size:15px}
+.app-shell .page-content-puzzles .puzzle-mode-card>p{color:#aab5d1;font-size:11px;line-height:1.6}
+.app-shell .page-content-puzzles .puzzle-mode-card>strong{color:#c09aff}
 .app-shell .page-content-puzzles .mw-puzzle-elo-panel{
-  border:1px solid rgba(126,165,255,.2);border-radius:4px 14px 4px 14px;
-  background:linear-gradient(110deg,#10192e,#142440 62%,#17294a);color:#e8efff
+  border:1px solid rgba(166,127,242,.3);border-radius:15px;
+  background:radial-gradient(ellipse at 90% 0%,rgba(128,78,207,.2),transparent 42%),linear-gradient(145deg,#171e39,#0d1428);
+  color:#edf0ff;
 }
 .app-shell .page-content-puzzles .mw-puzzle-elo-panel>div:first-child>small,
-.app-shell .page-content-puzzles .mw-leaderboard>div:first-child small{color:#8fc2ff}
-.app-shell .page-content-puzzles .mw-puzzle-elo-panel>div:first-child>strong{color:#d9e8ff}
-.app-shell .page-content-puzzles .mw-puzzle-elo-panel p{color:#aebed8}
-.app-shell .page-content-puzzles .mw-leader-row{border-color:rgba(126,165,255,.12)}
+.app-shell .page-content-puzzles .mw-leaderboard>div:first-child small{color:#b292ef}
+.app-shell .page-content-puzzles .mw-puzzle-elo-panel>div:first-child>strong{color:#f3f2ff}
+.app-shell .page-content-puzzles .mw-puzzle-elo-panel p{color:#aab5d1}
+.app-shell .page-content-puzzles .mw-leader-row{border-color:rgba(151,165,216,.15)}
 .app-shell .page-content-puzzles .puzzle-stat,
 .app-shell .page-content-puzzles .puzzle-category-card,
 .app-shell .page-content-puzzles .puzzle-all-themes,
 .app-shell .page-content-puzzles .puzzle-info,
 .app-shell .page-content-puzzles .puzzle-board-card,
 .app-shell .page-content-puzzles .puzzle-library-block{
-  background:linear-gradient(145deg,#121e34,#0f192c);
-  border-color:rgba(126,165,255,.17);color:#e8efff;
-  box-shadow:0 9px 26px rgba(2,8,20,.17)
+  background:linear-gradient(145deg,rgba(20,29,53,.96),rgba(13,20,38,.98));
+  border:1px solid rgba(151,165,216,.15);border-radius:15px;color:#edf0ff;
+  box-shadow:0 14px 35px rgba(0,0,0,.16);
 }
 .app-shell .page-content-puzzles .puzzle-stat small,
-.app-shell .page-content-puzzles .puzzle-category-top>small{color:#8fa4c5}
+.app-shell .page-content-puzzles .puzzle-category-top>small{color:#8997b8}
 .app-shell .page-content-puzzles .puzzle-stat b,
 .app-shell .page-content-puzzles .puzzle-category-card h3,
 .app-shell .page-content-puzzles .puzzle-block-heading h2,
 .app-shell .page-content-puzzles .puzzle-session-heading h2,
-.app-shell .page-content-puzzles .puzzle-info h3{color:#f5f7ff}
+.app-shell .page-content-puzzles .puzzle-info h3{color:#f3f2ff}
 .app-shell .page-content-puzzles .puzzle-stat em,
 .app-shell .page-content-puzzles .puzzle-category-card>p,
 .app-shell .page-content-puzzles .puzzle-block-heading p,
-.app-shell .page-content-puzzles .puzzle-info .muted{color:#aebed8}
-.app-shell .page-content-puzzles .puzzle-category-top.puzzle-category-toggle{color:#e8efff}
-.app-shell .page-content-puzzles .puzzle-category-toggle>span{color:#8fc2ff}
-.app-shell .page-content-puzzles .puzzle-category-toggle>b{color:#e8efff}
-.app-shell .page-content-puzzles .puzzle-category-toggle>svg:last-child{color:#8fc2ff}
+.app-shell .page-content-puzzles .puzzle-info .muted{color:#aab5d1}
+.app-shell .page-content-puzzles .puzzle-category-top.puzzle-category-toggle{color:#edf0ff}
+.app-shell .page-content-puzzles .puzzle-category-toggle>span,
+.app-shell .page-content-puzzles .puzzle-category-toggle>svg:last-child{color:#c09aff}
+.app-shell .page-content-puzzles .puzzle-category-toggle>b{color:#edf0ff}
 .app-shell .page-content-puzzles .puzzle-category-card .puzzle-theme{
-  background:#172641;border-color:rgba(126,165,255,.2);color:#c7d8f4;border-radius:6px
+  background:#202747;border:1px solid rgba(169,127,255,.22);color:#d8d0f4;border-radius:7px;
 }
 .app-shell .page-content-puzzles .puzzle-category-card .puzzle-theme:hover,
 .app-shell .page-content-puzzles .puzzle-category-card .puzzle-theme.active{
-  background:#20395f;border-color:#78aaff;color:#f5f8ff
+  background:#392b60;border-color:#a98bff;color:#fff;
 }
-.app-shell .page-content-puzzles .puzzle-theme-search{background:#101b30;border-color:rgba(126,165,255,.2);color:#8fc2ff}
-.app-shell .page-content-puzzles .puzzle-theme-search input{color:#eef4ff}
-.app-shell .page-content-puzzles .puzzle-theme-search input::placeholder{color:#8396b6}
-.app-shell .page-content-puzzles .puzzle-theme-search span{color:#9eafca}
+.app-shell .page-content-puzzles .puzzle-theme-search{background:#141c34;border-color:rgba(151,165,216,.2);color:#c5a6ff}
+.app-shell .page-content-puzzles .puzzle-theme-search input{color:#f2f4ff}
+.app-shell .page-content-puzzles .puzzle-theme-search input::placeholder{color:#8491b1}
+.app-shell .page-content-puzzles .puzzle-theme-search span{color:#9eabc9}
 .app-shell .page-content-puzzles .puzzle-all-themes label,
-.app-shell .page-content-puzzles .puzzle-difficulty-control{color:#aebed8}
+.app-shell .page-content-puzzles .puzzle-difficulty-control{color:#aab5d1}
 .app-shell .page-content-puzzles .puzzle-all-themes select,
-.app-shell .page-content-puzzles .puzzle-difficulty-control select{background:#101b30;color:#eef4ff;border-color:rgba(126,165,255,.25)}
-.app-shell .page-content-puzzles .puzzle-live-source{color:#9fc4ff}
-.app-shell .page-content-puzzles .puzzle-live-source>span{background:#62b7ff;box-shadow:0 0 0 4px rgba(98,183,255,.12)}
-.app-shell .page-content-puzzles .puzzle-info .puzzle-actions .chip{background:#172641;color:#dce9ff;border-color:rgba(126,165,255,.25)}
-.app-shell .page-content-puzzles .puzzle-thinking-list strong{color:#e8efff}
-.app-shell .page-content-puzzles .puzzle-thinking-list small{color:#aebed8}
-.app-shell .page-content-puzzles .puzzle-info .micro{color:#91a5c5}
-.app-shell .page-content-puzzles .puzzle-stat-track{background:rgba(126,165,255,.15)}
-.app-shell .page-content-puzzles .puzzle-stat-track>span{background:#78aaff}
-.app-shell .page-content-puzzle-solve .mw-unlimited-toolbar{border-color:rgba(126,165,255,.18)}
+.app-shell .page-content-puzzles .puzzle-difficulty-control select{background:#141a2e;color:#f2f4ff;border-color:rgba(151,165,216,.2)}
+.app-shell .page-content-puzzles .puzzle-live-source{color:#c09aff}
+.app-shell .page-content-puzzles .puzzle-live-source>span{background:#b58aff;box-shadow:0 0 0 4px rgba(181,138,255,.12)}
+.app-shell .page-content-puzzles .puzzle-info .puzzle-actions .chip{background:#202747;color:#e8e5fa;border-color:rgba(169,127,255,.22)}
+.app-shell .page-content-puzzles .puzzle-thinking-list strong{color:#edf0ff}
+.app-shell .page-content-puzzles .puzzle-thinking-list small{color:#aab5d1}
+.app-shell .page-content-puzzles .puzzle-info .micro{color:#8997b8}
+.app-shell .page-content-puzzles .puzzle-stat-track{background:rgba(169,127,255,.15)}
+.app-shell .page-content-puzzles .puzzle-stat-track>span{background:linear-gradient(90deg,#7844d3,#b58aff)}
+.app-shell .page-content-puzzle-solve{
+  max-width:1600px;margin:0 auto;padding:clamp(18px,3vw,38px) clamp(16px,3vw,42px) 56px;
+  background:transparent;color:#f2f4ff;
+}
+.app-shell .page-content-puzzle-solve .mw-unlimited-page{min-height:calc(100vh - 120px);gap:20px}
+.app-shell .page-content-puzzle-solve .mw-unlimited-toolbar{
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px;
+  padding:0 0 16px;border-bottom:1px solid rgba(151,165,216,.15);
+}
+.app-shell .page-content-puzzle-solve .mw-unlimited-toolbar>button.chip{
+  justify-self:start;background:#171f3b;border:1px solid rgba(151,165,216,.2);color:#dce4fb;
+}
+.app-shell .page-content-puzzle-solve .mw-unlimited-toolbar>div{align-items:center}
 .app-shell .page-content-puzzle-solve .mw-unlimited-toolbar>div small,
-.app-shell .page-content-puzzle-solve .mw-unlimited-heading>small{color:#8fc2ff}
+.app-shell .page-content-puzzle-solve .mw-unlimited-heading>small{color:#b292ef;font:800 9px "DM Mono",monospace;letter-spacing:1.5px}
 .app-shell .page-content-puzzle-solve .mw-unlimited-toolbar>div b,
-.app-shell .page-content-puzzle-solve .mw-unlimited-heading h1{color:#f5f7ff}
-.app-shell .page-content-puzzle-solve .mw-unlimited-toolbar>label{color:#aebed8}
-.app-shell .page-content-puzzle-solve .mw-unlimited-toolbar select{background:#101b30;color:#eef4ff;border-color:rgba(126,165,255,.25)}
-.app-shell .page-content-puzzle-solve .mw-unlimited-heading p{color:#aebed8}
+.app-shell .page-content-puzzle-solve .mw-unlimited-heading h1{color:#f5f4ff}
+.app-shell .page-content-puzzle-solve .mw-unlimited-toolbar>label{color:#aab5d1}
+.app-shell .page-content-puzzle-solve .mw-unlimited-toolbar select{background:#141a2e;color:#f2f4ff;border-color:rgba(151,165,216,.2)}
+.app-shell .page-content-puzzle-solve .mw-unlimited-heading{padding:5px 0 2px}
+.app-shell .page-content-puzzle-solve .mw-unlimited-heading h1{font-size:clamp(29px,3vw,42px);letter-spacing:-1.4px}
+.app-shell .page-content-puzzle-solve .mw-unlimited-heading p{color:#aab5d1;line-height:1.65}
+.app-shell .page-content-puzzle-solve .mw-unlimited-layout{
+  width:100%;max-width:1220px;margin:0 auto;display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(270px,350px);gap:clamp(16px,2.4vw,28px);align-items:start;
+}
 .app-shell .page-content-puzzle-solve .mw-unlimited-board-card,
-.app-shell .page-content-puzzle-solve .mw-unlimited-coach{background:linear-gradient(145deg,#121e34,#0f192c);border-color:rgba(126,165,255,.18);color:#e8efff}
+.app-shell .page-content-puzzle-solve .mw-unlimited-coach{
+  min-width:0;padding:clamp(13px,2vw,22px);border:1px solid rgba(151,165,216,.17);
+  border-radius:15px;background:linear-gradient(145deg,rgba(20,29,53,.96),rgba(13,20,38,.98));
+  color:#edf0ff;box-shadow:0 14px 40px rgba(0,0,0,.17);
+}
 .app-shell .page-content-puzzle-solve .mw-unlimited-board-head b,
-.app-shell .page-content-puzzle-solve .mw-unlimited-coach h3{color:#f5f7ff}
-.app-shell .page-content-puzzle-solve .mw-unlimited-board-head span{color:#8fc2ff}
+.app-shell .page-content-puzzle-solve .mw-unlimited-coach h3{color:#f3f2ff}
+.app-shell .page-content-puzzle-solve .mw-unlimited-board-head span{color:#b292ef}
 .app-shell .page-content-puzzle-solve .mw-unlimited-board-foot,
 .app-shell .page-content-puzzle-solve .mw-unlimited-coach>p,
-.app-shell .page-content-puzzle-solve .mw-unlimited-stats small{color:#aebed8}
-.app-shell .page-content-puzzle-solve .mw-unlimited-stats{border-color:rgba(126,165,255,.17)}
-.app-shell .page-content-puzzle-solve .mw-unlimited-stats b{color:#e8efff}
-.app-shell .page-content-puzzle-solve .mw-unlimited-board-card>.puzzle-stat-track{background:rgba(126,165,255,.15)}
-.app-shell .page-content-puzzle-solve .mw-unlimited-board-card>.puzzle-stat-track>span{background:#78aaff}
-.app-shell .page-content-puzzle-solve .mw-rush-status{display:flex;align-items:center;justify-content:center;gap:clamp(10px,2vw,24px);flex-wrap:wrap;width:100%;padding:12px 15px;border:1px solid rgba(126,165,255,.2);border-radius:4px 13px 4px 13px;background:linear-gradient(110deg,#10192e,#17294a);color:#e8efff}
+.app-shell .page-content-puzzle-solve .mw-unlimited-stats small{color:#aab5d1}
+.app-shell .page-content-puzzle-solve .mw-unlimited-board{width:100%;max-width:760px;margin:0 auto}
+.app-shell .page-content-puzzle-solve .mw-unlimited-board .board-wrap{width:100%;max-width:100%}
+.app-shell .page-content-puzzle-solve .mw-unlimited-board .board{width:100%;max-width:100%;aspect-ratio:1}
+.app-shell .page-content-puzzle-solve .mw-unlimited-stats{border-color:rgba(151,165,216,.15)}
+.app-shell .page-content-puzzle-solve .mw-unlimited-stats b{color:#edf0ff}
+.app-shell .page-content-puzzle-solve .mw-unlimited-board-card>.puzzle-stat-track{background:rgba(169,127,255,.15)}
+.app-shell .page-content-puzzle-solve .mw-unlimited-board-card>.puzzle-stat-track>span{background:linear-gradient(90deg,#7844d3,#b58aff)}
+.app-shell .page-content-puzzle-solve .mw-rush-status{
+  display:flex;align-items:center;justify-content:center;gap:clamp(10px,2vw,24px);flex-wrap:wrap;width:100%;
+  padding:12px 15px;border:1px solid rgba(169,127,255,.22);border-radius:12px;
+  background:linear-gradient(110deg,rgba(79,48,135,.38),rgba(19,28,52,.96));color:#edf0ff;
+}
 .app-shell .page-content-puzzle-solve .mw-rush-status>span{display:grid;gap:3px;min-width:72px}
-.app-shell .page-content-puzzle-solve .mw-rush-status small{color:#8fa4c5;font:800 8px "DM Mono",monospace;letter-spacing:1px}
-.app-shell .page-content-puzzle-solve .mw-rush-status b{color:#f5f7ff;font:800 18px "DM Mono",monospace}
+.app-shell .page-content-puzzle-solve .mw-rush-status small{color:#9eabc9;font:800 8px "DM Mono",monospace;letter-spacing:1px}
+.app-shell .page-content-puzzle-solve .mw-rush-status b{color:#f5f4ff;font:800 18px "DM Mono",monospace}
 .app-shell .page-content-puzzle-solve .mw-rush-status b.urgent{color:#ff9b9b}
 @media(max-width:1180px){.app-shell .page-content-puzzles .puzzle-mode-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:780px){.app-shell .page-content-puzzles .puzzle-mode-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){.app-shell .page-content-puzzles .puzzle-mode-grid{grid-template-columns:1fr}.app-shell .page-content-puzzles .puzzle-mode-card{min-height:135px}.app-shell .page-content-puzzle-solve .mw-rush-status{justify-content:space-between;gap:10px}.app-shell .page-content-puzzle-solve .mw-rush-status>span{min-width:64px}}
+@media(max-width:900px){
+  .app-shell .page-content-puzzle-solve .mw-unlimited-layout{grid-template-columns:minmax(0,1fr) 290px}
+  .app-shell .page-content-puzzles .puzzle-mode-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:680px){
+  .app-shell .page-content-puzzles .puzzle-mode-grid{grid-template-columns:1fr}
+  .app-shell .page-content-puzzles .puzzle-mode-card{min-height:135px}
+  .app-shell .page-content-puzzle-solve .mw-unlimited-toolbar{grid-template-columns:1fr auto;gap:10px}
+  .app-shell .page-content-puzzle-solve .mw-unlimited-toolbar>div{grid-column:1/-1;grid-row:1;align-items:flex-start}
+  .app-shell .page-content-puzzle-solve .mw-unlimited-toolbar>label{grid-column:2;grid-row:2}
+  .app-shell .page-content-puzzle-solve .mw-unlimited-layout{grid-template-columns:1fr}
+  .app-shell .page-content-puzzle-solve .mw-unlimited-coach{order:2}
+  .app-shell .page-content-puzzle-solve .mw-rush-status{justify-content:space-between;gap:10px}
+  .app-shell .page-content-puzzle-solve .mw-rush-status>span{min-width:64px}
+}
