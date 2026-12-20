@@ -5430,3 +5430,35 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   background: var(--board-frame, #4d6540) !important;
   border-color: var(--board-frame, #4d6540) !important;
 }
+
+
+/* FINAL SITE-WIDE BOARD PALETTE OVERRIDE.
+   Settings variables on .app-shell are authoritative for every board renderer,
+   including opening-library previews and the custom online/competitive squares. */
+html body #root .app-shell .board-wrap .board .square.light,
+html body #root .app-shell .board .square.light,
+html body #root .app-shell .square.light {
+  background: var(--board-light, #eeeed2) !important;
+  background-color: var(--board-light, #eeeed2) !important;
+  background-image: none !important;
+}
+html body #root .app-shell .board-wrap .board .square.dark,
+html body #root .app-shell .board .square.dark,
+html body #root .app-shell .square.dark {
+  background: var(--board-dark, #769656) !important;
+  background-color: var(--board-dark, #769656) !important;
+  background-image: none !important;
+}
+html body #root .app-shell .board-wrap .board,
+html body #root .app-shell .board-wrap .board-wrap .board {
+  background: var(--board-frame, #4d6540) !important;
+  border-color: var(--board-frame, #4d6540) !important;
+}
+html body #root .app-shell .mw-online-square.light {
+  background: var(--board-light, #eeeed2) !important;
+  background-color: var(--board-light, #eeeed2) !important;
+}
+html body #root .app-shell .mw-online-square.dark {
+  background: var(--board-dark, #769656) !important;
+  background-color: var(--board-dark, #769656) !important;
+}
