@@ -576,12 +576,14 @@ async function fetchThemePuzzle(theme,difficulty="normal"){
   const params=new URLSearchParams({difficulty});
   if(theme&&theme!=="daily"&&theme!=="mix")params.set("angle",theme);
   const url="/api/lichess-puzzle?"+params.toString();
-  let lastError=null,accepted=null,recentFallback=null;
+  let lastError=null,accepted=null;
   // Prefer an unseen puzzle, but never strand the player because the feed
   // briefly repeats IDs. Validate every candidate before it can be displayed.
   for(let attempt=0;attempt<7;attempt++){
    try{
-    const response=await fetchPuzzleResponse(url);
+    const requestUrl=new URL(url,window.location.origin);
+     requestUrl.searchParams.set("_",String(Date.now())+"-"+String(attempt)+"-"+String(puzzleLoadSequence.current));
+     const response=await fetchPuzzleResponse(requestUrl.toString());
     let payload=null;try{payload=await response.json()}catch{}
     if(response.status===429)throw Error("Lichess is temporarily rate-limiting puzzle requests. Please wait a minute before trying again.");
     if(response.status===503)throw Error(payload?.error||"The Lichess puzzle feed needs to be configured by the site administrator.");
@@ -591,7 +593,7 @@ async function fetchThemePuzzle(theme,difficulty="normal"){
     let position;
     try{position=validatePuzzle(data)}catch(error){lastError=error;continue}
     const seen=RECENT_PUZZLE_IDS.has(data.puzzle.id)||(rushSessionActiveRef.current&&rushSeenPuzzleIdsRef.current.has(data.puzzle.id));
-    if(seen){recentFallback=recentFallback||data;lastError=Error("Lichess repeated a recently used puzzle.");continue}
+    if(seen){lastError=Error("Lichess repeated a recently used puzzle.");continue}
     accepted=data;break;
    }catch(error){
     const message=String(error?.message||"");
@@ -599,8 +601,7 @@ async function fetchThemePuzzle(theme,difficulty="normal"){
     lastError=error;
    }
   }
-  accepted=accepted||recentFallback;
-  if(!accepted)throw Error(lastError?.message||"Lichess could not provide a valid puzzle. Please try again.");
+  if(!accepted)throw Error(lastError?.message||"Lichess could not provide a fresh valid puzzle. Please try again.");
   RECENT_PUZZLE_IDS.delete(accepted.puzzle.id);
   RECENT_PUZZLE_IDS.add(accepted.puzzle.id);
   while(RECENT_PUZZLE_IDS.size>120)RECENT_PUZZLE_IDS.delete(RECENT_PUZZLE_IDS.values().next().value);
