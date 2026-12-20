@@ -5937,3 +5937,32 @@ html body #root .app-shell .page-content :where(button,a,[role="button"]):focus-
     color:#fff!important;
   }
 }
+
+
+/* Final text-node sweep: cover inline labels and values that do not use the
+   site's named paragraph/metadata classes, while preserving status meaning. */
+html body #root .app-shell .page-content :where(span,strong,b,em,code,output,time,th,td,dt,dd,summary){
+  color:#e7e4f4!important;
+}
+html body #root .app-shell .page-content :where(h1,h2,h3,h4,h5,h6,strong,b){
+  color:#f7f4ff!important;
+}
+html body #root .app-shell .page-content :where(.eyebrow,.badge,.tag,.pill,.status-pill,.mw-section-kicker,.mw-kicker){
+  color:#d5baff!important;
+}
+html body #root .app-shell .page-content :where(.success,.status-success,.feedback.good,.unlocked,.positive){
+  color:#d9ffed!important;
+}
+html body #root .app-shell .page-content :where(.error,.status-error,.validation-error,.feedback.error,.negative){
+  color:#ffe3eb!important;
+}
+html body #root .app-shell .page-content :where(.warning,.status-warning){
+  color:#ffe6b5!important;
+}
+html body #root .app-shell .page-content ::marker{
+  color:#c9a8ff;
+}
+html body #root .app-shell .page-content select option{
+  color:#f7f4ff;
+  background:#151a30;
+}
