@@ -620,20 +620,25 @@ async function fetchRushPuzzleBatch(){
   if(response.status===429)throw Error(payload?.error||"Puzzle requests are temporarily limited. Wait a minute before starting another run.");
   if(!response.ok)throw Error(payload?.error||"The ZeroHero puzzle service returned "+response.status+".");
   if(!Array.isArray(payload?.puzzles))throw Error("ZeroHero could not load a puzzle set. Please try again.");
-  const accepted=[];
+  const valid=[];
+  const seenInResponse=new Set();
   for(const item of payload.puzzles){
    const id=String(item?.puzzle?.id||"");
-   if(!id||RECENT_PUZZLE_IDS.has(id)||rushSeenPuzzleIdsRef.current.has(id))continue;
-   try{accepted.push(normalizeLichessBatchPuzzle(item))}catch(error){console.warn("Skipping an invalid puzzle",id,error?.message)}
+   if(!id||seenInResponse.has(id)||rushSeenPuzzleIdsRef.current.has(id))continue;
+   seenInResponse.add(id);
+   try{valid.push(normalizeLichessBatchPuzzle(item))}catch(error){console.warn("Skipping an invalid puzzle",id,error?.message)}
   }
-  // Present a gradual rating climb during the timed run, rather than a random
-  // difficulty jump between consecutive puzzles.
+  // Prefer puzzles not used in earlier sessions, but do not let the persistent
+  // recent-history cache empty an otherwise valid batch. The current run still
+  // prevents repeats through rushSeenPuzzleIdsRef.
+  const fresh=valid.filter(item=>!RECENT_PUZZLE_IDS.has(item.puzzle.id));
+  const accepted=fresh.length?fresh:valid;
   accepted.sort((a,b)=>a.puzzle.rating-b.puzzle.rating);
   return accepted;
  };
  let batch=await readBatch();
  if(!batch.length){
-  await new Promise(resolve=>window.setTimeout(resolve,8000));
+  await new Promise(resolve=>window.setTimeout(resolve,2500));
   batch=await readBatch();
  }
  if(!batch.length)throw Error("A fresh puzzle set is not available yet. Please try starting Rush again in a few seconds.");
