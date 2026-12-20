@@ -1099,6 +1099,7 @@
 .mw-auth-card input:focus{border-color:#e4b66d;box-shadow:0 0 0 3px #e4b66d22}
 .mw-auth-submit{border:0;border-radius:10px;padding:14px;background:linear-gradient(100deg,#e6bd74,#c66b55);color:#211526;font-weight:800;font-size:14px;margin-top:8px;cursor:pointer}
 .mw-auth-submit:disabled{opacity:.6;cursor:wait}
+.mw-auth-resend{align-self:center;border:0;background:transparent;color:#e5bd83;text-decoration:underline;text-underline-offset:3px;font:inherit;font-size:12px;padding:5px 8px;cursor:pointer}.mw-auth-resend:hover{color:#fff0ce}.mw-auth-resend:disabled{opacity:.55;cursor:wait}
 .mw-auth-message{padding:10px 12px;border:1px solid #c86d7966;border-radius:9px;background:#a332451f;color:#ffd2d6;font-size:12px;line-height:1.5}
 .mw-auth-foot{margin-top:8px;color:#a99bae;font-size:11px;text-align:center;line-height:1.5}
 .mw-signout{width:100%;margin:12px 0;padding:9px;border:1px solid #806c8b;border-radius:8px;background:#20192c;color:#d9c7dc;cursor:pointer;font:inherit;font-size:12px}
