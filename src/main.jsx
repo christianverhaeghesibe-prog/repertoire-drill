@@ -1256,7 +1256,7 @@ return <div className={"app-shell "+(sidebarCollapsed?"sidebar-collapsed ":"")+(
 </section>
 <p className="micro anime-settings-note">Board, piece and background preferences are saved to your workspace and applied across the app. Only the Coach settings remain in the Coach section.</p></>}
 {page==="world-championship"&&<WorldChampionship user={authSession?.user}/>}
-{page==="watch"&&<WatchHub/>}
+{page==="watch"&&<WatchHub user={authSession?.user}/>}
 {(page==="online-play"||page==="ranked")&&<OnlinePlay initialView={page==="ranked"?"ranked":"play"} user={authSession?.user} lichessUsername={username} chessComUsername={chessComUsername} gameInterface={gameInterface} onBack={()=>setPage("home")}/>}
 {page==="friends"&&<SocialHub user={authSession?.user}/>}
 {page==="community"&&<CommunityHub user={authSession?.user}/>}
