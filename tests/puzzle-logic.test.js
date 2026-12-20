@@ -88,3 +88,16 @@ test("supports promotion from a Lichess API solve-position FEN", () => {
   assert.equal(result.status, "complete");
   assert.equal(new Chess(result.fen).get("a8").type, "q");
 });
+
+test("accepts the supplied Lichess response when its PGN history is malformed but FEN is already the solve position", () => {
+  const fen = "r5k1/5p2/2b5/2P1B3/P2Pq1P1/4P2p/R2Q2P1/6K1 b - - 1 1";
+  const solution = ["e4b1", "g1h2", "h3g2", "d2g2", "c6g2"];
+  const pgn = "d4 Nf6 c4 e5 e3 exd4 d4 d5 c5 Be7 Nf3 O-O Be2 b6 b4 a5 Ba3 bxc5 bxc5 Nc6 Nbd2 Bf5 O-O Ne4 Bb2 Nxd2 Qxd2 Bf6 Bc3 Re8 a4 Bg4 Bb5 Bd7 Bxc6 Bxc6 Bxa5 Re4 Rfe1 Qe7 Rxe4 dxe4 Ne1 e3 fxe3 Qe4 Nf3 h5 Bxc7 h4 h3 g5 Ne5 Bxe5 Bxe5 g4 hxg4 h3 Ra2";
+  const actual = validateLichessPuzzle({
+    game: { pgn },
+    puzzle: { id: "sKekh", initialPly: 58, fen, lastMove: "a1a2", solution },
+  });
+  assert.equal(actual, new Chess(fen).fen());
+  const firstMove = new Chess(actual).move({ from: "e4", to: "b1" });
+  assert.equal(firstMove.san, "Qb1+");
+});
