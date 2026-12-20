@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { Chess } from "chess.js";
 import { validateLichessPuzzle, playLichessPuzzleMove } from "../src/puzzle-logic.js";
 
-const beforeE5 = "rnbqkbnr/pppp1ppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1";
+const beforeE5 = "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1";
 const afterE5 = "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2";
 
 test("replays Lichess API lastMove to create the solver position", () => {
@@ -53,7 +53,7 @@ test("rejects missing starting position when FEN and PGN are absent", () => {
 
 test("auto-plays the opponent reply after a correct move", () => {
   const fen = validateLichessPuzzle({
-    puzzle: { fen: afterE5, solution: ["g1f3", "b8c6", "f1b5"] },
+    puzzle: { fen: beforeE5, lastMove: "e7e5", solution: ["g1f3", "b8c6", "f1b5"] },
   });
   const result = playLichessPuzzleMove(fen, ["g1f3", "b8c6", "f1b5"], 0, "g1", "f3");
   assert.equal(result.status, "correct");
