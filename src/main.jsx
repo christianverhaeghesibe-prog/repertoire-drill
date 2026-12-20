@@ -614,12 +614,14 @@ async function startUnlimitedPuzzle(theme="mix",difficulty){setPuzzleMode(theme=
 function startTrainingPreset(){const difficulty=trainingIntensity==="casual"?"easier":trainingIntensity==="challenging"?"harder":trainingIntensity==="master"?"hardest":(puzzleRating<900?"easiest":puzzleRating<1200?"easier":puzzleRating<1600?"normal":puzzleRating<2000?"harder":"hardest");if(trainingFocus==="openings"){setPage("opening-study");return}if(trainingFocus==="endgames"){setPage("endgames");return}if(trainingFocus==="games"){setPage("games");return}startUnlimitedPuzzle("mix",difficulty)}
 async function fetchRushPuzzleBatch(){
  const requestUrl="/api/lichess-puzzle?mode=storm&_="+encodeURIComponent(String(Date.now())+"-"+String(puzzleLoadSequence.current));
- const readBatch=async()=>{
+ let batchFailure=null;
+ try{
   const response=await fetchPuzzleResponse(requestUrl,25000);
   let payload=null;try{payload=await response.json()}catch{}
   if(response.status===429)throw Error(payload?.error||"Puzzle requests are temporarily limited. Wait a minute before starting another run.");
+  if(response.status===503)throw Error(payload?.error||"The ZeroHero puzzle service is not configured yet.");
   if(!response.ok)throw Error(payload?.error||"The ZeroHero puzzle service returned "+response.status+".");
-  if(!Array.isArray(payload?.puzzles))throw Error("ZeroHero could not load a puzzle set. Please try again.");
+  if(!Array.isArray(payload?.puzzles))throw Error("The puzzle feed returned an unexpected response.");
   const valid=[];
   const seenInResponse=new Set();
   for(const item of payload.puzzles){
@@ -628,21 +630,34 @@ async function fetchRushPuzzleBatch(){
    seenInResponse.add(id);
    try{valid.push(normalizeLichessBatchPuzzle(item))}catch(error){console.warn("Skipping an invalid puzzle",id,error?.message)}
   }
-  // Prefer puzzles not used in earlier sessions, but do not let the persistent
-  // recent-history cache empty an otherwise valid batch. The current run still
-  // prevents repeats through rushSeenPuzzleIdsRef.
   const fresh=valid.filter(item=>!RECENT_PUZZLE_IDS.has(item.puzzle.id));
   const accepted=fresh.length?fresh:valid;
   accepted.sort((a,b)=>a.puzzle.rating-b.puzzle.rating);
-  return accepted;
- };
- let batch=await readBatch();
- if(!batch.length){
-  await new Promise(resolve=>window.setTimeout(resolve,2500));
-  batch=await readBatch();
+  if(accepted.length)return accepted;
+  batchFailure=new Error("The batch contained no playable puzzles after validation.");
+ }catch(error){
+  // Rate limits and configuration failures must be shown clearly; retrying
+  // immediately would make the upstream service less reliable.
+  const message=String(error?.message||"");
+  if(message.includes("limited")||message.includes("configured")||message.includes("not configured"))throw error;
+  batchFailure=error;
  }
- if(!batch.length)throw Error("A fresh puzzle set is not available yet. Please try starting Rush again in a few seconds.");
- return batch;
+ // A batch is an optimization, not a single point of failure. The standard
+ // next-puzzle endpoint returns the same documented puzzle model and lets us
+ // continue with a valid one-puzzle queue if batch data is unavailable or has
+ // a shape we cannot normalize.
+ const fallbackDifficulty=rushScore>=12?"hardest":rushScore>=7?"harder":rushScore>=3?"normal":"easier";
+ try{
+  const data=await fetchThemePuzzle("mix",fallbackDifficulty);
+  const position=validatePuzzle(data);
+  return [{puzzle:data.puzzle,position}];
+ }catch(fallbackError){
+  console.warn("Rush batch and single-puzzle fallback both failed",{
+   batch:batchFailure?.message,
+   fallback:fallbackError?.message
+  });
+  throw fallbackError;
+ }
 }
 function rememberRushPuzzle(id){
  rushSeenPuzzleIdsRef.current.add(id);
