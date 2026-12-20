@@ -23,9 +23,9 @@ function playUci(chess, uci) {
 }
 
 /**
- * Lichess API puzzle.fen is already the position shown to the solver:
- * the opponent's lastMove has been applied. This differs from the raw
- * Lichess puzzle CSV, whose FEN is the position before that move.
+ * Lichess puzzle API FEN is the position before the opponent's last move.
+ * Apply puzzle.lastMove to reach the exact position shown to the solver.
+ * (The downloadable CSV uses the same pre-last-move FEN convention.)
  */
 export function validateLichessPuzzle(data) {
   const puzzle = data?.puzzle;
@@ -35,12 +35,17 @@ export function validateLichessPuzzle(data) {
 
   let start;
   if (typeof puzzle.fen === "string" && puzzle.fen.trim()) {
-    // Do not replay lastMove here: it is already reflected in API FEN.
     try {
       start = new Chess(puzzle.fen);
     } catch {
       throw new Error("Lichess returned an invalid puzzle position.");
     }
+    if (typeof puzzle.lastMove !== "string" || !UCI.test(puzzle.lastMove)) {
+      throw new Error("Lichess puzzle is missing its opponent's last move.");
+    }
+    // Never flip the board based on a guessed colour: reconstruct the
+    // solver's turn from the source game's actual final opponent move.
+    playUci(start, puzzle.lastMove);
   } else {
     if (!data?.game?.pgn || !Number.isInteger(puzzle.initialPly) || puzzle.initialPly < 0) {
       throw new Error("Puzzle is missing its starting position.");
