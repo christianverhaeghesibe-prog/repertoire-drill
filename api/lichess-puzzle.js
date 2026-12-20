@@ -58,7 +58,7 @@ export default async function handler(req, res) {
           Number.isFinite(Number(p.rating)) && Number(p.rating) > 0 &&
           typeof item?.game?.pgn === "string" && Number.isInteger(p.initialPly) && p.initialPly >= 0;
       }) : [];
-      if (!puzzles.length) return send(res, 502, { error: "Lichess returned no complete puzzles in its batch. Please try again." });
+      if (!puzzles.length) return send(res, 502, { error: "The puzzle service returned no complete puzzles. Please try again." });
       return send(res, 200, { puzzles, glicko: data?.glicko || null });
     }
     const hasLegacyPosition = typeof data?.puzzle?.fen === "string" && typeof data?.puzzle?.lastMove === "string";
