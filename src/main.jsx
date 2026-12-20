@@ -573,38 +573,42 @@ async function fetchPuzzleResponse(url){
  }finally{window.clearTimeout(timeout)}
 }
 async function fetchThemePuzzle(theme,difficulty="normal"){
- const params=new URLSearchParams({difficulty});
- if(theme&&theme!=="daily"&&theme!=="mix")params.set("angle",theme);
- const url="/api/lichess-puzzle?"+params.toString();
- let lastError=null,accepted=null;
- for(let attempt=0;attempt<12;attempt++){
-  try{
-   const response=await fetchPuzzleResponse(url);
-   let payload=null;try{payload=await response.json()}catch{}
-   if(response.status===429)throw Error("Lichess is temporarily rate-limiting puzzle requests. Please wait a minute before trying again.");
-   if(response.status===503)throw Error(payload?.error||"The Lichess puzzle feed needs to be configured by the site administrator.");
-   if(!response.ok)throw Error(payload?.error||"Lichess puzzle service returned "+response.status+".");
-   const data=payload;
-   if(!data?.puzzle?.id||!Array.isArray(data.puzzle.solution)||!data.puzzle.solution.length){lastError=Error("Lichess returned an incomplete puzzle.");continue}
-   if(RECENT_PUZZLE_IDS.has(data.puzzle.id)||(rushSessionActiveRef.current&&rushSeenPuzzleIdsRef.current.has(data.puzzle.id))){lastError=Error("Lichess repeated a recently used puzzle.");continue}
-   try{validatePuzzle(data)}catch(error){lastError=error;continue}
-   accepted=data;break;
-  }catch(error){
-   const message=String(error?.message||"");
-   if(message.includes("rate-limiting")||message.includes("took too long")||message.includes("Could not connect")||message.includes("configured")||message.includes("token"))throw error;
-   lastError=error;
+  const params=new URLSearchParams({difficulty});
+  if(theme&&theme!=="daily"&&theme!=="mix")params.set("angle",theme);
+  const url="/api/lichess-puzzle?"+params.toString();
+  let lastError=null,accepted=null,recentFallback=null;
+  // Prefer an unseen puzzle, but never strand the player because the feed
+  // briefly repeats IDs. Validate every candidate before it can be displayed.
+  for(let attempt=0;attempt<7;attempt++){
+   try{
+    const response=await fetchPuzzleResponse(url);
+    let payload=null;try{payload=await response.json()}catch{}
+    if(response.status===429)throw Error("Lichess is temporarily rate-limiting puzzle requests. Please wait a minute before trying again.");
+    if(response.status===503)throw Error(payload?.error||"The Lichess puzzle feed needs to be configured by the site administrator.");
+    if(!response.ok)throw Error(payload?.error||"Lichess puzzle service returned "+response.status+".");
+    const data=payload;
+    if(!data?.puzzle?.id||!Array.isArray(data.puzzle.solution)||!data.puzzle.solution.length){lastError=Error("Lichess returned an incomplete puzzle.");continue}
+    let position;
+    try{position=validatePuzzle(data)}catch(error){lastError=error;continue}
+    const seen=RECENT_PUZZLE_IDS.has(data.puzzle.id)||(rushSessionActiveRef.current&&rushSeenPuzzleIdsRef.current.has(data.puzzle.id));
+    if(seen){recentFallback=recentFallback||data;lastError=Error("Lichess repeated a recently used puzzle.");continue}
+    accepted=data;break;
+   }catch(error){
+    const message=String(error?.message||"");
+    if(message.includes("rate-limiting")||message.includes("took too long")||message.includes("Could not connect")||message.includes("configured")||message.includes("token"))throw error;
+    lastError=error;
+   }
   }
+  accepted=accepted||recentFallback;
+  if(!accepted)throw Error(lastError?.message||"Lichess could not provide a valid puzzle. Please try again.");
+  RECENT_PUZZLE_IDS.delete(accepted.puzzle.id);
+  RECENT_PUZZLE_IDS.add(accepted.puzzle.id);
+  while(RECENT_PUZZLE_IDS.size>120)RECENT_PUZZLE_IDS.delete(RECENT_PUZZLE_IDS.values().next().value);
+  storageSet("mw-puzzle-rush-seen",JSON.stringify([...RECENT_PUZZLE_IDS]));
+  if(rushSessionActiveRef.current)rushSeenPuzzleIdsRef.current.add(accepted.puzzle.id);
+  return accepted;
  }
- if(!accepted)throw Error(lastError?.message||"Lichess could not provide a new valid puzzle. Please try again.");
- RECENT_PUZZLE_IDS.add(accepted.puzzle.id);
- if(RECENT_PUZZLE_IDS.size>100)RECENT_PUZZLE_IDS.delete(RECENT_PUZZLE_IDS.values().next().value);
- if(rushSessionActiveRef.current){
-  rushSeenPuzzleIdsRef.current.add(accepted.puzzle.id);
-  storageSet("mw-puzzle-rush-seen",JSON.stringify([...RECENT_PUZZLE_IDS].slice(-500)));
- }
- return accepted;
-}
-function validatePuzzle(data){return validateLichessPuzzle(data)}
+ function validatePuzzle(data){return validateLichessPuzzle(data)}
 async function startUnlimitedPuzzle(theme="mix",difficulty){setPuzzleMode(theme==="daily"?"daily":theme==="mix"?"classic":"theme");setRushMode(0);setRushActive(false);setRushRemaining(0);setPage("puzzle-solve");await loadPuzzle(theme,difficulty)}
 function startTrainingPreset(){const difficulty=trainingIntensity==="casual"?"easier":trainingIntensity==="challenging"?"harder":trainingIntensity==="master"?"hardest":(puzzleRating<900?"easiest":puzzleRating<1200?"easier":puzzleRating<1600?"normal":puzzleRating<2000?"harder":"hardest");if(trainingFocus==="openings"){setPage("opening-study");return}if(trainingFocus==="endgames"){setPage("endgames");return}if(trainingFocus==="games"){setPage("games");return}startUnlimitedPuzzle("mix",difficulty)}
 function rushDifficultyForScore(score){return score<5?"easiest":score<10?"easier":score<20?"normal":score<35?"harder":"hardest"}
@@ -640,7 +644,7 @@ function finishPuzzleRush(scoreOverride=rushScore){
  setRushBest(best=>{const next=Math.max(best,scoreOverride);storageSet("mw-puzzle-rush-best",String(next));return next})
 }
 async function loadPuzzle(theme=puzzleTheme,difficulty=puzzleDifficulty){const request=++puzzleLoadSequence.current;setBusy(true);setRatedPuzzle(false);setPuzzleTheme(theme);setPuzzle(null);setPuzzleMessage("");setPuzzleDone(false);setPuzzleIndex(0);setPuzzleFen(START);try{let data;if(theme==="daily"){const r=await fetchPuzzleResponse("https://lichess.org/api/puzzle/daily");if(r.status===429)throw Error("Lichess is temporarily rate-limiting puzzle requests. Please wait a minute and try again.");if(!r.ok)throw Error("Daily puzzle service returned "+r.status+".");data=await r.json();if(!data?.puzzle?.id||!Array.isArray(data.puzzle.solution)||!data.puzzle.solution.length)throw Error("Lichess daily puzzle is incomplete.");}else{const adaptiveDifficulty=difficulty|| (puzzleRating<900?"easiest":puzzleRating<1200?"easier":puzzleRating<1600?"normal":puzzleRating<2000?"harder":"hardest");setPuzzleDifficulty(adaptiveDifficulty);data=await fetchThemePuzzle(theme,adaptiveDifficulty)}const position=validatePuzzle(data);if(request!==puzzleLoadSequence.current)return false;setPuzzle(data.puzzle);setPuzzleFen(position);setPuzzleOrientation(position.split(" ")[1]==="b"?"Black":"White");setRatedPuzzle(false);setPuzzleMessage("Puzzle loaded. Find the strongest move.");return true}catch(error){if(request!==puzzleLoadSequence.current)return false;setPuzzle(null);setPuzzleMessage(error?.message||"Puzzle could not be loaded. Please try again.");return false}finally{if(request===puzzleLoadSequence.current)setBusy(false)}}
-useEffect(()=>{if(authorized)loadPuzzle("daily")},[authorized]);
+useEffect(()=>{if(authorized)loadPuzzle("mix")},[authorized]);
 useEffect(()=>{if(!rushActive)return;const tick=()=>{const left=Math.max(0,Math.ceil((rushDeadlineRef.current-Date.now())/1000));setRushRemaining(left);if(left===0){rushSessionActiveRef.current=false;setRushActive(false);setRushBest(best=>{const next=Math.max(best,rushScore);storageSet("mw-puzzle-rush-best",String(next));return next});setPuzzleMessage("Time is up! Your score: "+rushScore);setPuzzleDone(true)}};tick();const timer=window.setInterval(tick,200);return()=>window.clearInterval(timer)},[rushActive,rushScore]);
 useEffect(()=>{if(!authorized||!authSession?.user?.id)return;let active=true;(async()=>{const{data,error}=await supabase.from("puzzle_leaderboard").select("user_id,display_name,puzzle_elo,puzzles_solved").order("puzzle_elo",{ascending:false}).limit(10);if(!active)return;if(error){setLeaderboardStatus("Leaderboard setup required — see the database migration in the repository.");return}setLeaderboard(data||[]);setLeaderboardStatus((data||[]).length?"Top puzzle solvers":"Be the first on the leaderboard.");})();return()=>{active=false}},[authorized,authSession?.user?.id]);
 useEffect(()=>{if(!cloudReady||!authorized||!authSession?.user?.id)return;supabase.from("puzzle_leaderboard").upsert({user_id:authSession.user.id,display_name:username||chessComUsername||"ZeroHeroChess player",puzzle_elo:puzzleRating,puzzles_solved:solved,updated_at:new Date().toISOString()},{onConflict:"user_id"}).then(async({error})=>{if(error){setLeaderboardStatus("Run the puzzle leaderboard SQL migration to enable global rankings.");return}const result=await supabase.from("puzzle_leaderboard").select("user_id,display_name,puzzle_elo,puzzles_solved").order("puzzle_elo",{ascending:false}).limit(10);if(result.data)setLeaderboard(result.data)});},[cloudReady,authorized,authSession?.user?.id,puzzleRating,solved,username,chessComUsername]);
