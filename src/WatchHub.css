@@ -57,3 +57,6 @@
 .mw-watch-chat-gate p{max-width:230px;color:#9aa4b6;font-size:11px;line-height:1.55}
 .mw-watch-status-live{background:rgba(16,185,129,.12);color:#6ee7b7}
 @media(max-width:900px){.mw-watch-live-layout{grid-template-columns:1fr}.mw-watch-chat{max-height:420px;min-height:300px}}
+.mw-watch-guest-name{display:grid;gap:5px;padding:9px 10px 0;color:#9aa4b6;font-size:10px;font-weight:700;letter-spacing:.03em}
+.mw-watch-guest-name input{width:100%;box-sizing:border-box;border:1px solid rgba(148,163,184,.2);border-radius:8px;background:#111827;color:#f8fafc;padding:9px 11px;font-size:12px;outline:none}
+.mw-watch-guest-name input:focus{border-color:rgba(167,139,250,.7)}
