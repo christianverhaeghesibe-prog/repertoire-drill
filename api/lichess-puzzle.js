@@ -28,7 +28,7 @@ export default async function handler(req, res) {
     // The timed challenge uses the documented batch selection endpoint. The documented batch
     // endpoint returns { puzzles: [{ game, puzzle }] } and supports up to 50.
     upstream.searchParams.set("nb", "50");
-  } else {
+  } else if (mode === "next") {
     upstream.searchParams.set("angle", angle);
     upstream.searchParams.set("difficulty", difficulty);
   }
