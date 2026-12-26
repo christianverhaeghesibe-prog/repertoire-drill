@@ -1,6 +1,6 @@
 import React,{useCallback,useEffect,useMemo,useState} from "react";
 import {supabase} from "./lib/supabase.js";
-import {MessageSquarePlus,Bug,Lightbulb,ShieldCheck,Scale,BookOpen,Flag,RefreshCw,Send,Clock,CheckCircle2,Search,ClipboardList,ChevronDown,AlertTriangle,Activity,Eye,Target} from "lucide-react";
+import {MessageSquarePlus,Bug,Lightbulb,ShieldCheck,Scale,BookOpen,Flag,RefreshCw,Send,Clock,CheckCircle2,Search,ClipboardList,ChevronDown,AlertTriangle,Activity,Eye,Target,Trash2} from "lucide-react";
 const stamp=value=>value?new Date(value).toLocaleString():"";
 const statusOptions=["new","reviewing","planned","in_progress","resolved","declined"];
 const statusLabel=value=>({new:"New",reviewing:"Reviewing",planned:"Planned",in_progress:"In progress",resolved:"Resolved",declined:"Declined"}[value]||value);
@@ -27,7 +27,7 @@ export default function CommunityHub({user}){
     if(openingReportsResult.error)throw openingReportsResult.error;setOpeningLineReports(openingReportsResult.data||[]);
     const behaviorResult=await supabase.from("online_game_behavior").select("id,game_id,player_id,tab_departures,total_away_seconds,longest_away_seconds,tracked_game_seconds,move_count,engine_accuracy,accuracy_sample_size,engine_depth,updated_at").order("updated_at",{ascending:false}).limit(300);
     if(behaviorResult.error)throw behaviorResult.error;setBehaviorRows(behaviorResult.data||[]);
-    const ids=[...new Set([...(all.data||[]).map(x=>x.user_id),...(reportsResult.data||[]).flatMap(x=>[x.reporter_id,x.reported_player_id]),...(openingReportsResult.data||[]).map(x=>x.reporter_id),...(behaviorResult.data||[]).map(x=>x.player_id)])];
+    const ids=[...new Set([...(all.data||[]).map(x=>x.user_id),...(reportsResult.data||[]).flatMap(x=>[x.reporter_id,x.reported_player_id]),...(openingReportsResult.data||[]).map(x=>x.reporter_id),...(behaviorResult.data||[]).map(x=>x.player_id)])].filter(Boolean);
     if(ids.length){const p=await supabase.from("social_profiles").select("user_id,handle,display_name").in("user_id",ids);if(p.error)throw p.error;setPeople(Object.fromEntries((p.data||[]).map(x=>[x.user_id,x])))}else setPeople({});
     const n=await supabase.from("community_submission_notes").select("id,submission_id,admin_id,note,created_at").order("created_at",{ascending:false}).limit(500);
     if(n.error)throw n.error;setNotes(Object.groupBy?Object.groupBy(n.data||[],x=>x.submission_id):(n.data||[]).reduce((a,x)=>({...a,[x.submission_id]:[...(a[x.submission_id]||[]),x]}),{}));
