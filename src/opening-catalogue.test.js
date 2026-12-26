@@ -17,8 +17,8 @@ test("groups named opening branches under their parent", () => {
 
 test("accepts unique legal lines that continue the exact selected variation", () => {
   const result = validateOpeningPracticeLines([
-    line("a", prefix + " 3. Bb5 a6"),
-    line("b", prefix + " 3. Bc4 Nf6"),
+    line("a", prefix + " 3. Bb5 a6 4. Ba4 Nf6"),
+    line("b", prefix + " 3. Bc4 Nf6 4. d3 Bc5"),
   ], prefix, 2);
   assert.equal(result.valid, true);
   assert.equal(result.lines.length, 2);
