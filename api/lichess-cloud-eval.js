@@ -9,7 +9,7 @@ export default async function handler(req, res) {
 
   const fen = String(req.query?.fen || "").trim().slice(0, 200);
   const fields = fen.split(/\s+/);
-  if (!fen || fields.length < 4 || !/^[1-8prnbqkPRNBQK]+$/.test(fields[0]) || !/^[wb]$/.test(fields[1])) {
+  if (!fen || fields.length < 4 || !/^[1-8prnbqkPRNBQK/]+$/.test(fields[0]) || !/^[wb]$/.test(fields[1])) {
     return res.status(400).json({ found: false, error: "A valid standard chess FEN is required." });
   }
 
@@ -50,8 +50,8 @@ export default async function handler(req, res) {
       depth: Number(data.depth) || 0,
       knodes: Number(data.knodes) || 0,
       pvs: data.pvs.slice(0, multiPv).map(line => ({
-        cp: Number.isFinite(Number(line.cp)) ? Number(line.cp) : null,
-        mate: Number.isFinite(Number(line.mate)) ? Number(line.mate) : null,
+        cp: line.cp !== null && line.cp !== undefined && Number.isFinite(Number(line.cp)) ? Number(line.cp) : null,
+        mate: line.mate !== null && line.mate !== undefined && Number.isFinite(Number(line.mate)) ? Number(line.mate) : null,
         moves: String(line.moves || "").slice(0, 1200)
       }))
     });
