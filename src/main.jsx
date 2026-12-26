@@ -1173,24 +1173,36 @@ async function loadOpeningVariationLines(variation){
     worker.addEventListener("message",onMessage);worker.addEventListener("error",onError);
    });
    const sendAndWait=async(command,predicate)=>{const pending=waitFor(predicate);worker.postMessage(command);return pending};
-   await sendAndWait("uci",message=>message==="uciok");worker.postMessage("setoption name Threads value 1");worker.postMessage("setoption name Hash value 32");await sendAndWait("isready",message=>message==="readyok");
+   await sendAndWait("uci",message=>message==="uciok");worker.postMessage("setoption name Threads value 1");worker.postMessage("setoption name Hash value 32");worker.postMessage("setoption name MultiPV value 3");await sendAndWait("isready",message=>message==="readyok");
    for(let index=0;index<engineLines.length;index++){
     const game=new Chess();game.loadPgn(engineLines[index].moves);const fen=game.fen();
     const result=await new Promise((resolve,reject)=>{
-     let latest=null;
+     let latestDepth=0,latestLines={};
      const done=(fn,value)=>{clearTimeout(timer);worker.removeEventListener("message",onMessage);worker.removeEventListener("error",onError);fn(value)};
      const onMessage=e=>{
       const message=String(e.data||"");
       if(message.startsWith("info depth ")){
-       const depth=Number(message.match(/\bdepth\s+(\d+)/)?.[1]||0),cp=message.match(/\bscore\s+cp\s+(-?\d+)/),mate=message.match(/\bscore\s+mate\s+(-?\d+)/),pv=message.match(/\bpv\s+(.+)$/);
-       if(cp||mate){const stm=fen.split(" ")[1]==="b"?-1:1,whiteScore=cp?Number(cp[1])/100*stm:(Number(mate[1])>0?100:-100)*stm,score=selectedOpening.side==="Black"?-whiteScore:whiteScore;if(!latest||depth>=latest.depth)latest={score,depth,bestMove:pv?.[1]?.split(/\s+/)[0]||null}}
-      }else if(message.startsWith("bestmove "))done(resolve,latest);
+       const depth=Number(message.match(/\bdepth\s+(\d+)/)?.[1]||0),multipv=Number(message.match(/\bmultipv\s+(\d+)/)?.[1]||1),cp=message.match(/\bscore\s+cp\s+(-?\d+)/),mate=message.match(/\bscore\s+mate\s+(-?\d+)/),pv=message.match(/\bpv\s+(.+)$/);
+       if((cp||mate)&&pv&&depth>=latestDepth){
+        if(depth>latestDepth){latestDepth=depth;latestLines={}}
+        const stm=fen.split(" ")[1]==="b"?-1:1,whiteScore=cp?Number(cp[1])/100*stm:(Number(mate[1])>0?100:-100)*stm,score=selectedOpening.side==="Black"?-whiteScore:whiteScore;
+        latestLines[multipv]={score,depth,bestMove:pv[1].trim().split(/\s+/)[0]||null,pv:pv[1].trim().split(/\s+/).slice(0,8)};
+       }
+      }else if(message.startsWith("bestmove "))done(resolve,{depth:latestDepth,lines:Object.values(latestLines).sort((a,b)=>a.score-b.score)});
      };
      const onError=()=>done(reject,Error("Stockfish stopped during practice-line review."));
-     const timer=setTimeout(()=>done(reject,Error("Stockfish timed out during practice-line review.")),12000);
-     worker.addEventListener("message",onMessage);worker.addEventListener("error",onError);worker.postMessage("position fen "+fen);worker.postMessage("go depth 7");
+     const timer=setTimeout(()=>done(reject,Error("Stockfish timed out during practice-line review.")),16000);
+     worker.addEventListener("message",onMessage);worker.addEventListener("error",onError);worker.postMessage("position fen "+fen);worker.postMessage("go depth 8");
     });
-    if(result){const target=available.find(line=>line.id===engineLines[index].id);if(target){target.engineScore=result.score;target.engineDepth=result.depth;target.engineBestMove=result.bestMove}}
+    if(result?.lines?.length){
+     const target=available.find(line=>line.id===engineLines[index].id);
+     if(target){
+      const toSan=uciList=>{const board=new Chess(fen),san=[];for(const uci of uciList||[]){const move=board.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]||"q"});if(!move)break;san.push(move.san)}return san.join(" ")};
+      target.engineScore=result.lines[0].score;target.engineDepth=result.depth;target.engineBestMove=result.lines[0].bestMove;
+      target.engineAlternatives=result.lines.map(item=>({score:item.score,moves:toSan(item.pv),bestMove:item.bestMove}));
+      target.engineGuidance="Stockfish compared three candidate continuations after this human-played line. Use the alternatives to compare the engine's preferred continuation with other plausible choices.";
+     }
+    }
    }
   }catch(engineError){/* Human-game lines remain usable if engine review is unavailable. */}
   finally{if(worker)worker.terminate()}
@@ -1834,7 +1846,7 @@ return <div className={"app-shell "+(sidebarCollapsed?"sidebar-collapsed ":"")+(
    return <article className="card zh-opening-master-line" key={masterLine.id||masterLine.key}>
     <div className="zh-opening-master-line-head"><b>LINE {lineIndex+1}</b><span>{masterLine.review?.dueAt&&Number(masterLine.review.dueAt)<=Date.now()?"DUE FOR REVIEW":masterLine.review?.repetitions?"REVIEW "+masterLine.review.repetitions:"NEW LINE"}</span>{masterLine.tactical&&<span>TACTICAL IDEA</span>}</div>
     <div className="zh-opening-master-line-board"><Board fen={masterLine.previewFen} disabled orientation={selectedOpening.side}/></div>
-    <div className="zh-opening-variation-moves"><small>HUMAN DATABASE STATISTICS</small><p>{(masterLine.games||0).toLocaleString()} games{masterLine.averageRating?" · average player performance "+Math.round(masterLine.averageRating):""}{masterLine.humanWinRate!=null?" · moving-side score "+Math.round(masterLine.humanWinRate*100)+"%":""}{masterLine.personalGames?" · found in "+masterLine.personalGames+" of your imported games":""}</p><p>{masterLine.moveText}</p><p>{masterLine.engineScore!=null?"Stockfish 19: "+(masterLine.engineScore>=0?"+":"")+masterLine.engineScore.toFixed(2)+" from your side · depth "+masterLine.engineDepth+(engineCounter?" · best reply "+engineCounter:""):"Human-stat continuation · not individually engine-checked"}</p></div>
+    <div className="zh-opening-variation-moves"><small>HUMAN DATABASE STATISTICS</small><p>{(masterLine.games||0).toLocaleString()} games{masterLine.averageRating?" · average player performance "+Math.round(masterLine.averageRating):""}{masterLine.humanWinRate!=null?" · moving-side score "+Math.round(masterLine.humanWinRate*100)+"%":""}{masterLine.personalGames?" · found in "+masterLine.personalGames+" of your imported games":""}</p><p>{masterLine.moveText}</p><p>{masterLine.engineScore!=null?"Stockfish 19: "+(masterLine.engineScore>=0?"+":"")+masterLine.engineScore.toFixed(2)+" from your side · depth "+masterLine.engineDepth+(engineCounter?" · best continuation "+engineCounter:""):"Human-stat continuation · not individually engine-checked"}</p>{masterLine.engineGuidance&&<div className="zh-practice-engine-guidance"><b>ENGINE &amp; AI GUIDANCE</b><p>{masterLine.engineGuidance}</p>{masterLine.engineAlternatives?.length>1&&<ul>{masterLine.engineAlternatives.map((alternative,alternativeIndex)=><li key={alternativeIndex}><span>{alternativeIndex===0?"Top engine line":"Alternative "+alternativeIndex}</span> · {alternative.moves||"Continuation"} ({alternative.score>=0?"+":""}{alternative.score.toFixed(2)})</li>)}</ul>}</div>}</div>
     <div className="zh-opening-variation-actions"><button className={isSaved?"chip active":"chip"} onClick={()=>savePracticeDatabaseLine(masterLine,lineIndex)}>{isSaved?<Check size={14}/>:<Plus size={14}/>} {isSaved?"Added":"Save line"}</button><button className="primary" onClick={()=>startPracticeDatabaseLine(masterLine,lineIndex)}><Target size={14}/> Practise line</button><button className="chip" onClick={()=>reportOpeningVariationLine(prepared)}><Flag size={14}/> Report line</button></div>
    </article>;
   })}</div><div className="zh-opening-lines-pagination"><span>Page {openingVariationLinePage+1} of {Math.max(1,Math.ceil(filteredPracticeLines.length/20))}</span><div><button className="chip" disabled={openingVariationLinePage===0} onClick={()=>setOpeningVariationLinePage(page=>Math.max(0,page-1))}>Previous</button><button className="primary" disabled={(openingVariationLinePage+1)*20>=filteredPracticeLines.length} onClick={()=>setOpeningVariationLinePage(page=>page+1)}>Next lines</button></div></div></>}
