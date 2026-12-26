@@ -5990,3 +5990,22 @@ html body #root .app-shell .page-content select option{
 @media(max-width:850px){.zh-opening-variation-grid{grid-template-columns:1fr}.zh-opening-variation-card{padding:15px}.zh-opening-variation-board{width:min(100%,340px)}}
 
 .zh-opening-variations-top-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.zh-opening-variations-top-actions>span{font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--muted,#9295a8)}
+
+
+/* Master-game variation lines: paginated so 200 verified games never overload the page. */
+.zh-opening-lines-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 20px}
+.zh-opening-lines-summary>b{font-size:15px}
+.zh-opening-lines-summary>span{font-size:12px;color:var(--muted,#a5a4b5)}
+.zh-opening-master-lines-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.zh-opening-master-line{display:flex;flex-direction:column;gap:13px;min-width:0;padding:16px}
+.zh-opening-master-line-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.zh-opening-master-line-head>b{font-size:12px;letter-spacing:.1em;color:var(--accent,#a78bfa)}
+.zh-opening-master-line-head>span{font-size:10px;font-weight:800;letter-spacing:.08em;color:#e7c5ff;background:rgba(153,101,220,.16);border:1px solid rgba(176,132,232,.28);border-radius:999px;padding:5px 8px}
+.zh-opening-master-line-board{width:min(100%,340px);margin:0 auto}
+.zh-opening-master-line-board .board-wrap{width:100%}
+.zh-opening-master-line .zh-opening-variation-moves p{max-height:150px;overflow:auto}
+.zh-opening-lines-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 0 20px}
+.zh-opening-lines-pagination>span{font-size:12px;color:var(--muted,#a5a4b5)}
+.zh-opening-lines-pagination>div{display:flex;gap:8px}
+.zh-opening-lines-pagination button:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:850px){.zh-opening-master-lines-grid{grid-template-columns:1fr}.zh-opening-master-line{padding:14px}.zh-opening-master-line-board{width:min(100%,320px)}}
