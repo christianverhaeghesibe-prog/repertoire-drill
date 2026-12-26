@@ -6062,3 +6062,15 @@ html body #root .app-shell .page-content select option{
 @media(prefers-reduced-motion:reduce){
  .app-shell .board-animation-piece{transition-duration:.01ms}
 }
+
+/* Lichess-style board interaction refinements */
+.app-shell .board-wrap .square.target:after{width:25%!important;height:25%!important;border-radius:50%!important;background:rgba(38,53,43,.56)!important;box-shadow:0 1px 3px #0003}
+.app-shell .board-wrap .square.capture-target:after{width:78%!important;height:78%!important;border:5px solid rgba(38,53,43,.58)!important;background:transparent!important;box-shadow:none!important}
+.app-shell .board-wrap .square.selected:after{content:"";position:absolute;inset:0;background:rgba(239,205,76,.38);pointer-events:none}
+.app-shell .board-wrap .square{position:relative;cursor:pointer}
+.app-shell .board-animation-piece{transition-property:transform;transition-timing-function:cubic-bezier(.2,.72,.24,1);will-change:transform}
+.app-shell .board-animation-piece.mw-animation-fast{transition-duration:150ms}
+.app-shell .board-animation-piece.mw-animation-medium{transition-duration:240ms}
+.app-shell .board-animation-piece.mw-animation-slow{transition-duration:360ms}
+.app-shell .board-arrows{z-index:7!important}
+@media(prefers-reduced-motion:reduce){.app-shell .board-animation-piece{transition-duration:1ms!important}.app-shell .board .square span{transition:none!important}}
