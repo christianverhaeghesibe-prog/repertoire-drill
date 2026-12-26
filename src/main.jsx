@@ -1249,15 +1249,34 @@ function savePracticeDatabaseLine(line,index){
  setRep(old=>[{id,name:selectedOpening.name+" · "+selectedOpeningVariation.name+" · Practice line "+(index+1),colour:selectedOpening.side,eco:selectedOpening.eco,moves:line.moves,description:line.description,practiceKey:line.lineKey},...old]);
  flash("Practice line saved to your repertoire.");
 }
-function startPracticeDatabaseLine(line,index){
+async function startPracticeDatabaseLine(line,index){
   if(!selectedOpening||!selectedOpeningVariation||!line?.moves)return;
-  // A line card starts a complete recall session, not a one-line session.
-  // Keep the clicked line first, then cycle through every validated catalogue line.
-  const source=openingVariationLines.filter(item=>item?.moves);
+  // Always build the Petrov–Damiano recall queue from the shared 50-line catalogue.
+  // This avoids accidentally starting a one-card queue from stale/filtered UI state.
+  let source=openingVariationLines.filter(item=>item?.moves);
+  if(selectedOpening.id==="petrov"&&selectedOpeningVariation.name==="Damiano Variation"&&source.length!==50){
+   try{
+    const response=await fetch("/data/opening-practice/petrov-damiano-1800.json",{cache:"no-store",headers:{Accept:"application/json"}});
+    if(!response.ok)throw Error("Catalogue request failed (HTTP "+response.status+").");
+    const catalogue=await response.json();
+    if(catalogue?.openingId!=="petrov"||catalogue?.variationKey!=="0"||!Array.isArray(catalogue.lines)||catalogue.lines.length!==50)throw Error("The shared Petrov–Damiano catalogue does not contain 50 lines.");
+    const base=new Chess();base.loadPgn(selectedOpeningVariation.moves);
+    const prefix=base.history({verbose:true}).map(move=>move.from+move.to+(move.promotion||""));
+    source=catalogue.lines.filter(item=>{
+     try{
+      const game=new Chess();game.loadPgn(item.moves);
+      const history=game.history({verbose:true}),uci=history.map(move=>move.from+move.to+(move.promotion||""));
+      return Boolean(item.id&&item.lineKey&&history.length===prefix.length+4&&prefix.every((move,i)=>uci[i]===move));
+     }catch{return false}
+    });
+    if(source.length!==50||new Set(source.map(item=>item.lineKey)).size!==50)throw Error("Only "+source.length+" unique legal lines passed validation; expected 50.");
+    setOpeningVariationLines(source);
+   }catch(error){flash("Could not load the complete 50-line queue: "+(error?.message||"catalogue unavailable"));return}
+  }
   const startAt=source.findIndex(item=>item.id===line.id);
   const ordered=startAt>=0?[...source.slice(startAt),...source.slice(0,startAt)]:source;
   const sequence=ordered.map(item=>{
-   const originalIndex=openingVariationLines.findIndex(entry=>entry.id===item.id);
+   const originalIndex=source.findIndex(entry=>entry.id===item.id);
    const lineNumber=originalIndex>=0?originalIndex+1:index+1;
    const practiceKey=item.lineKey||selectedOpening.id+":"+selectedOpeningVariation.key+":"+item.id;
    return {id:"practice-"+practiceKey,name:selectedOpening.name+" · "+selectedOpeningVariation.name+" · Line "+lineNumber,colour:selectedOpening.side,moves:item.moves,practiceKey,returnPage:"opening-variation-lines",sourceStats:{games:item.games||0,averageRating:item.averageRating||null,personalGames:item.personalGames||0}};
