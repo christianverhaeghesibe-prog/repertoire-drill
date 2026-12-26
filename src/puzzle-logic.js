@@ -210,3 +210,13 @@ export function normalizeLichessBatchPuzzle(item) {
   puzzle.fen = position;
   return { puzzle, position };
 }
+
+
+/** Map a Puzzle Rush score to the documented puzzle-feed difficulty bands. */
+export function getRushPuzzleDifficulty(score) {
+  const solved = Math.max(0, Math.floor(Number(score) || 0));
+  if (solved >= 12) return "hardest";
+  if (solved >= 7) return "harder";
+  if (solved >= 3) return "normal";
+  return "easier";
+}
