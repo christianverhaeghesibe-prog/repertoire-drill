@@ -3,6 +3,7 @@ import{createKokoroTts,createWebSpeechTts,DEFAULT_KOKORO_MODEL}from"@superactive
 import{createRoot}from"react-dom/client";
 import{Chess}from"chess.js";
 import{validateLichessPuzzle,playLichessPuzzleMove,normalizeLichessBatchPuzzle,getRushPuzzleDifficulty}from"./puzzle-logic.js";
+import{getParentOpeningId,validateOpeningPracticeLines}from"./opening-catalogue.js";
 import{supabase,supabaseFunctionUrl,supabaseFunctionHeaders}from"./lib/supabase.js";
 import SocialHub from "./SocialHub.jsx";
 import CommunityHub from "./CommunityHub.jsx";
@@ -75,14 +76,13 @@ const OPENING_LIBRARY=[
 {id:"bird",name:"Bird's Opening",eco:"A02",side:"White",category:"Flank Opening",tag:"Unusual",description:"White claims kingside space with f4 and steers the game into distinctive structures.",moves:"1. f4 d5 2. Nf3 Nf6 3. e3 e6 4. b3 Be7 5. Bb2 O-O"},
 {id:"polish",name:"Polish Opening",eco:"A00",side:"White",category:"Flank Opening",tag:"Unusual",description:"An offbeat b4 system that grabs queenside space and can surprise an unprepared opponent.",moves:"1. b4 e5 2. Bb2 f6 3. b5 d5 4. e3 Be6 5. Nf3"}
 ];
-const OPENING_PARENT_IDS={"sicilian-najdorf":"sicilian","sicilian-dragon":"sicilian","sicilian-accelerated":"sicilian","sicilian-sveshnikov":"sicilian","french-advance":"french","french-winawer":"french","caro-advance":"caro","qga":"queens-gambit","four-knights-english":"english"};
 function getParentLibraryOpening(item){
  const rawId=String(item?.id||"").replace(/^library-/,"");
  const byId=[...OPENING_LIBRARY].sort((a,b)=>b.id.length-a.id.length).find(opening=>rawId===opening.id||rawId.startsWith(opening.id+"-"));
  const byName=[...OPENING_LIBRARY].sort((a,b)=>b.name.length-a.name.length).find(opening=>{const name=String(item?.name||"").trim();return name===opening.name||name.startsWith(opening.name+" · ")||name.startsWith(opening.name+":")});
  const matched=byId||byName;
  if(!matched)return null;
- const parentId=OPENING_PARENT_IDS[matched.id]||matched.id;
+ const parentId=getParentOpeningId(matched.id);
  return OPENING_LIBRARY.find(opening=>opening.id===parentId)||matched;
 }
 function openingArrows(pgn){try{const g=new Chess();g.loadPgn(pgn);return g.history({verbose:true}).slice(0,8).map(m=>({from:m.from,to:m.to,side:m.color}))}catch{return []}}
@@ -1069,7 +1069,9 @@ async function openLibraryVariationPage(item,returnPage="openings"){
     :"Variation · "+root.san+" "+reply.san;
    const branchKey=complete.history({verbose:true}).map(move=>move.from+move.to+(move.promotion||"")).join("-");
    if(candidates.some(card=>card.branchKey===branchKey))continue;
-   const card=makeCard(label,complete.pgn(),"A distinct, legal variation branch selected from Lichess Masters game statistics.",total,candidates.length);
+   const branchLabel=label&&label.toLowerCase()!==String(item.name).toLowerCase()?label:String(item.name)+" · "+root.san+" "+reply.san;
+   const uniqueLabel=candidates.some(card=>card.name===branchLabel)?branchLabel+" ("+root.san+" "+reply.san+")":branchLabel;
+   const card=makeCard(uniqueLabel,complete.pgn(),"A distinct, legal variation branch selected from Lichess Masters game statistics.",total,candidates.length);
    if(card){card.branchKey=branchKey;candidates.push(card);}
    if(candidates.length>=2)break;
   }
@@ -1091,18 +1093,10 @@ async function loadOpeningVariationLines(variation,forRepertoire=false){
     if(!contentType.includes("application/json"))throw Error("The practice-line catalogue URL returned a website page instead of JSON. The catalogue has not been generated in this environment yet. Restart the StackBlitz dev server and check that LICHESS_API_TOKEN is set in .env.local.");
     const catalogue=await response.json();
    if(catalogue?.openingId!=="petrov"||catalogue?.variationKey!=="0"||catalogue?.ratingBand!=="1800"||!Array.isArray(catalogue.lines)||catalogue.lines.length!==50)throw Error("The prepared catalogue is incomplete or has the wrong opening metadata.");
-   const prefixGame=new Chess();prefixGame.loadPgn(variation.moves);
-   const prefix=prefixGame.history({verbose:true}).map(move=>move.from+move.to+(move.promotion||""));
+   const validation=validateOpeningPracticeLines(catalogue.lines,variation.moves,50);
+   if(!validation.valid)throw Error("The Petrov–Damiano catalogue failed validation: "+validation.reason);
    const reviews=(()=>{try{return JSON.parse(storageGet("mw-practice-lines-reviews")||"{}")}catch{return{}}})();
-   const checked=catalogue.lines.map(line=>{
-    try{
-     const game=new Chess();game.loadPgn(line.moves);
-     const history=game.history({verbose:true}),uci=history.map(move=>move.from+move.to+(move.promotion||""));
-     if(prefix.some((move,index)=>uci[index]!==move)||history.length!==prefix.length+4||!line.lineKey||!line.id)return null;
-     return {...line,review:reviews[line.lineKey]||line.review||{}};
-    }catch{return null}
-   }).filter(Boolean);
-   if(checked.length!==50||new Set(checked.map(line=>line.lineKey)).size!==50)throw Error("The catalogue failed its 50-line legal-move and uniqueness check.");
+   const checked=validation.lines.map(line=>({...line,review:reviews[line.lineKey]||line.review||{}}));
    checked.sort((a,b)=>(Number(b.practicalScore)||0)-(Number(a.practicalScore)||0)||(Number(b.games)||0)-(Number(a.games)||0));
    setOpeningVariationLines(checked);
   }catch(error){setOpeningVariationLinesError(error?.message||"The prepared practice catalogue could not be loaded.");}
@@ -1122,7 +1116,7 @@ async function loadOpeningVariationLines(variation,forRepertoire=false){
   // The shared Supabase catalogue is the primary source: ordinary drills do not call Lichess.
   try{
    const stored=await supabase.from("opening_practice_lines").select("lines,updated_at").eq("opening_id",String(selectedOpening.id)).eq("variation_key",String(variation.key)).eq("rating_band","1800").maybeSingle();
-   if(!stored.error&&Array.isArray(stored.data?.lines)&&stored.data.lines.length===50&&new Set(stored.data.lines.map(line=>line.lineKey)).size===50){
+   if(!stored.error&&validateOpeningPracticeLines(stored.data?.lines,variation.moves,50).valid){
     const blocked=await supabase.from("opening_line_blocks").select("line_key");
     if(!blocked.error){
      const blockedKeys=new Set((blocked.data||[]).map(row=>row.line_key));
@@ -1133,7 +1127,7 @@ async function loadOpeningVariationLines(variation,forRepertoire=false){
     }
    }
   }catch{}
-  try{const saved=JSON.parse(storageGet(cacheKey)||"null");if(Array.isArray(saved?.lines)&&saved.lines.length===50&&new Set(saved.lines.map(line=>line.lineKey)).size===50){cachedLines=saved.lines;if(Date.now()-(Number(saved.savedAt)||0)<7*24*60*60*1000){setOpeningVariationLines(saved.lines);setOpeningVariationLinesBusy(false);return;}}}catch{}
+  try{const saved=JSON.parse(storageGet(cacheKey)||"null");if(validateOpeningPracticeLines(saved?.lines,variation.moves,50).valid){cachedLines=saved.lines;if(Date.now()-(Number(saved.savedAt)||0)<7*24*60*60*1000){setOpeningVariationLines(saved.lines);setOpeningVariationLinesBusy(false);return;}}}catch{}
   const requestCache=new Map();
   const getStats=async fen=>{
    if(requestCache.has(fen))return requestCache.get(fen);
@@ -1203,6 +1197,8 @@ async function loadOpeningVariationLines(variation,forRepertoire=false){
   const blockedKeys=new Set((blockedResult.data||[]).map(row=>row.line_key));
   available=available.filter(line=>!blockedKeys.has(line.lineKey));
   if(available.length<50)throw Error("After moderation, only "+available.length+" of the 50 required lines remain available. Please retry later.");
+  const catalogueValidation=validateOpeningPracticeLines(available,variation.moves,50);
+  if(!catalogueValidation.valid)throw Error("The generated catalogue failed its final validation: "+catalogueValidation.reason);
   available.sort((a,b)=>{
    const ar=reviews[a.lineKey]||{},br=reviews[b.lineKey]||{},ad=Number(ar.dueAt)||0,bd=Number(br.dueAt)||0;
    return (ad<=Date.now()?0:1)-(bd<=Date.now()?0:1)||(Number(br.lapses)||0)-(Number(ar.lapses)||0)||b.practicalScore-a.practicalScore;
@@ -1266,7 +1262,9 @@ function startSelectedRepertoireVariationTrainer(variation){
  const chosen=repertoire.filter(item=>item.id?.startsWith(prefix)&&item.moves?.trim());
  if(!chosen.length){flash("Choose the lines for this variation first.");loadOpeningVariationLines(variation,true);return}
  const sequence=chosen.map((item,index)=>({id:item.id,name:item.name||selectedOpening.name+" · "+variation.name+" · Line "+(index+1),colour:item.colour||selectedOpening.side,moves:item.moves,practiceKey:item.practiceKey||item.id,returnPage:"repertoire"}));
- const valid=sequence.filter(item=>{try{const game=new Chess();game.loadPgn(item.moves);return game.history().length>0}catch{return false}});
+ const invalid=sequence.some(item=>!validateOpeningPracticeLines([{id:item.id,lineKey:item.practiceKey||item.id,moves:item.moves}],variation.moves,1).valid);
+ if(invalid){flash("One or more saved lines do not match this variation. Please select the lines again.");loadOpeningVariationLines(variation,true);return}
+ const valid=sequence;
  if(!valid.length){flash("The selected lines could not be validated. Please review your selection.");return}
  setDrillQueue(valid);setDrillQueueIndex(0);setDrillMissedQueue([]);setDrillQueuePhase("main");setActiveRecallSession(true);setDrillLineHadMistake(false);setPage("opening-drill");startDrill(valid[0]);
 }
@@ -1274,11 +1272,14 @@ function saveSelectedRepertoireLines(){
  if(!selectedOpening||!selectedOpeningVariation)return;
  const prefix="library-"+selectedOpening.id+"-variation-"+selectedOpeningVariation.key+"-practice-";
  const selectedIds=new Set(repertoireLineSelection.map(String));
- const chosen=openingVariationLines.filter(line=>selectedIds.has(String(line.id)));
+ const validation=validateOpeningPracticeLines(openingVariationLines,selectedOpeningVariation.moves,50);
+ if(!validation.valid){flash("This variation does not have a complete, verified set of 50 lines: "+validation.reason);return}
+ const chosen=validation.lines.filter(line=>selectedIds.has(String(line.id)));
  const additions=chosen.map(line=>{
   const index=openingVariationLines.findIndex(entry=>entry.id===line.id);
   return {id:prefix+line.id,name:selectedOpening.name+" · "+selectedOpeningVariation.name+" · Practice line "+(index+1),colour:selectedOpening.side,eco:selectedOpening.eco,moves:line.moves,description:line.description,practiceKey:line.lineKey};
  }).filter(item=>item.moves?.trim());
+ if(additions.length!==selectedIds.size||additions.length!==chosen.length){flash("Some selected lines could not be saved. Nothing was changed.");return}
  const retained=repertoire.filter(item=>!item.id?.startsWith(prefix)||selectedIds.has(String(item.id).slice(prefix.length)));
  const merged=[...additions.filter(item=>!retained.some(existing=>existing.id===item.id)),...retained];
  setRep(merged);
