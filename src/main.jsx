@@ -231,9 +231,9 @@ function Board({fen,onMove,disabled=false,orientation="Black",arrows=[]}){
   <div className={"board"+(flipped?" flipped":"")}>{squares}</div>
   {movingPiece&&<div className={"board-animation-layer"+(flipped?" flipped":"")} aria-hidden="true"><div className={"board-animation-piece mw-animation-"+effects.speed} style={animatedStyle}><ChessPiece type={movingPiece.piece} pieceStyle={pieceStyle} className={movingPiece.color==="w"?"white-piece":"black-piece"}/></div></div>}
   {(allArrows.length>0||userCircles.length>0)&&<svg className={"board-arrows"+(flipped?" flipped":"")} viewBox="0 0 8 8" preserveAspectRatio="none" aria-label="Move arrows and board annotations">
-   <defs><marker id={"move-arrow-"+arrowId} markerWidth="7" markerHeight="7" refX="5.8" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L7 3.5 L0 7 Z" fill="context-stroke"/></marker></defs>
+   <defs><marker id={"move-arrow-"+arrowId} markerWidth=".28" markerHeight=".28" refX=".24" refY=".14" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L.28 .14 L0 .28 Z" fill="context-stroke"/></marker></defs>
    {userCircles.map(square=>{const p=squarePosition(square);return <circle key={"circle-"+square} cx={p.x} cy={p.y} r=".43" fill="none" stroke="#e1a62f" strokeWidth=".09" opacity=".95"/>})}
-   {allArrows.map((arrow,index)=>{const a=squarePosition(arrow.from),b=squarePosition(arrow.to),selected=index===0&&arrow.kind==="selected",color=selected?"#6f9f73":index%2?"#2786c7":"#e1a62f";return <g key={index}>{selected&&<rect x={a.x-.5} y={a.y-.5} width="1" height="1" rx=".04" fill="#6f9f73" opacity=".24"/>}<line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={color} strokeWidth={selected?".30":".14"} strokeLinecap="round" opacity={selected?".62":".9"} markerEnd={"url(#move-arrow-"+arrowId+")"}/></g>})}
+   {allArrows.map((arrow,index)=>{const a=squarePosition(arrow.from),b=squarePosition(arrow.to),selected=index===0&&arrow.kind==="selected",color=selected?"#6f9f73":index%2?"#2786c7":"#e1a62f";return <g key={index}>{selected&&<rect x={a.x-.5} y={a.y-.5} width="1" height="1" rx=".04" fill="#6f9f73" opacity=".24"/>}<line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={color} strokeWidth={selected?".13":arrow.kind==="best"?".095":".11"} strokeLinecap="round" opacity={selected?".78":".78"} markerEnd={"url(#move-arrow-"+arrowId+")"}/></g>})}
   </svg>}
  </div>;
 }
