@@ -33,7 +33,7 @@ export default async function handler(req, res) {
 
   const request = (async () => {
     const endpoint = player ? "player" : "lichess";
-    const url = new URL("https://explorer.lichess.ovh/" + endpoint);
+    const url = new URL("https://explorer.lichess.org/" + endpoint);
     url.searchParams.set("fen", fen);
     url.searchParams.set("variant", "standard");
     url.searchParams.set("moves", "8");
@@ -60,15 +60,18 @@ export default async function handler(req, res) {
           return data;
         }
         lastStatus = upstream.status;
-        if (upstream.status !== 429 && upstream.status < 500) {
+        if (upstream.status === 429) {
+          throw Object.assign(new Error("Lichess is rate-limiting opening statistics."), {
+            status: 429,
+            retryAfter: Number(upstream.headers.get("Retry-After")) || 60
+          });
+        }
+        if (upstream.status < 500) {
           throw Object.assign(new Error(upstream.status === 401 || upstream.status === 403
             ? "Lichess rejected the configured API token."
             : "Lichess could not provide opening statistics."), { status: upstream.status });
         }
-        if (attempt < 3) {
-          const retryAfter = Number(upstream.headers.get("Retry-After")) || 0;
-          await sleep(Math.max(retryAfter * 1000, 1200 * (2 ** attempt)));
-        }
+        if (attempt < 3) await sleep(900 * (2 ** attempt));
       } catch (error) {
         if (error.status) throw error;
         if (attempt === 3) throw error;
@@ -88,11 +91,14 @@ export default async function handler(req, res) {
       res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=3600");
       return res.status(200).json({ ...stale.data, cached: true, stale: true });
     }
-    const status = error.status === 401 || error.status === 403 ? 502 : 503;
+    const status = error.status === 429 ? 429 : error.status === 401 || error.status === 403 ? 502 : 503;
+    if (status === 429) res.setHeader("Retry-After", String(error.retryAfter || 60));
     return res.status(status).json({
       error: status === 502
         ? "Lichess rejected the configured API token. Check its API access."
-        : "Lichess is temporarily rate-limiting opening statistics. Please retry shortly."
+        : status === 429
+          ? "Lichess asked ZeroHeroChess to wait before requesting more opening statistics."
+          : "Lichess opening statistics are temporarily unavailable. Please retry shortly."
     });
   } finally {
     inFlight.delete(key);
