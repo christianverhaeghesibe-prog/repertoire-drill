@@ -8,7 +8,7 @@
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
     "predev": "node scripts/copy-stockfish.mjs",
-    "prebuild": "node scripts/copy-stockfish.mjs",
+    "prebuild": "node scripts/copy-stockfish.mjs && node scripts/build-petrov-damiano-catalogue.mjs",
     "test": "node --test"
   },
   "dependencies": {
