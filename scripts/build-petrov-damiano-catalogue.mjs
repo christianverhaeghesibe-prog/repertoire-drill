@@ -10,8 +10,8 @@ const output = join(process.cwd(), "public/data/opening-practice/petrov-damiano-
 for (const file of [".env", ".env.local", ".env.development", ".env.development.local"]) {
   try {
     const source = await readFile(join(process.cwd(), file), "utf8");
-    for (const raw of source.split(/\\r?\\n/)) {
-      const match = raw.match(/^\\s*(?:export\\s+)?([A-Za-z_][A-Za-z0-9_]*)\\s*=\\s*(.*?)\\s*$/);
+    for (const raw of source.split(/\r?\n/)) {
+      const match = raw.match(/^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$/);
       if (!match || process.env[match[1]] !== undefined) continue;
       let value = match[2];
       if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) value = value.slice(1, -1);
