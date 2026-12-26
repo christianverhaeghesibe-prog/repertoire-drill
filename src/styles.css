@@ -6372,3 +6372,77 @@ html body #root .app-shell .page-content select option{
 .zh-repertoire-selected .zh-repertoire-opening-copy>em{margin-top:0}
 .zh-repertoire-selected .zh-repertoire-opening-card:focus-visible{outline:2px solid #b99aff;outline-offset:3px}
 @media(max-width:700px){.zh-repertoire-selected .zh-repertoire-opening-card{flex-basis:76vw;max-width:310px}}
+
+
+/* ZeroHero section-heading system: keep secondary section titles framed just
+   like the main page hero, so headings never float unanchored over the page. */
+.app-shell .page-content .zh-library-carousel-head,
+.app-shell .page-content .section-title,
+.app-shell .page-content .mw-section-head,
+.app-shell .page-content .mw-world-section-head,
+.app-shell .page-content .zh-analysis-section-head,
+.app-shell .page-content .zh-analysis-engine-head {
+  position:relative;
+  isolation:isolate;
+  min-width:0;
+  padding:13px 16px;
+  border:1px solid rgba(183,145,255,.32);
+  border-left:3px solid #a985ef;
+  border-radius:5px 13px 5px 13px;
+  background:
+    radial-gradient(ellipse at 92% 10%,rgba(166,107,255,.16),transparent 42%),
+    linear-gradient(110deg,rgba(31,24,53,.96),rgba(22,25,48,.96) 62%,rgba(36,29,67,.96));
+  box-shadow:inset 0 1px rgba(255,255,255,.035),0 8px 22px rgba(0,0,0,.12);
+  color:#f5f0ff;
+}
+.app-shell .page-content .zh-library-carousel-head {
+  margin:0 0 2px;
+  padding:15px 17px;
+}
+.app-shell .page-content .zh-library-carousel-head>div:first-child,
+.app-shell .page-content .section-title>div,
+.app-shell .page-content .mw-section-head>div,
+.app-shell .page-content .mw-world-section-head>div,
+.app-shell .page-content .zh-analysis-section-head>div,
+.app-shell .page-content .zh-analysis-engine-head>div {
+  min-width:0;
+}
+.app-shell .page-content .zh-library-carousel-head b,
+.app-shell .page-content .section-title b,
+.app-shell .page-content .section-title h2,
+.app-shell .page-content .mw-section-head b,
+.app-shell .page-content .mw-section-head h2,
+.app-shell .page-content .mw-world-section-head h2,
+.app-shell .page-content .zh-analysis-section-head b,
+.app-shell .page-content .zh-analysis-engine-head b {
+  color:#f7f2ff!important;
+}
+.app-shell .page-content .zh-library-carousel-head span,
+.app-shell .page-content .section-title p,
+.app-shell .page-content .mw-section-head p,
+.app-shell .page-content .mw-world-section-head small,
+.app-shell .page-content .zh-analysis-section-head span {
+  color:#c8bfdc!important;
+}
+.app-shell .page-content .zh-library-carousel-head small,
+.app-shell .page-content .section-title>small,
+.app-shell .page-content .mw-section-head>small,
+.app-shell .page-content .mw-world-section-head small,
+.app-shell .page-content .zh-analysis-section-head small,
+.app-shell .page-content .zh-analysis-engine-head small {
+  color:#c9a8ff!important;
+}
+@media(max-width:700px){
+  .app-shell .page-content .zh-library-carousel-head,
+  .app-shell .page-content .section-title,
+  .app-shell .page-content .mw-section-head,
+  .app-shell .page-content .mw-world-section-head,
+  .app-shell .page-content .zh-analysis-section-head,
+  .app-shell .page-content .zh-analysis-engine-head {
+    padding:12px;
+    gap:10px;
+  }
+  .app-shell .page-content .zh-library-carousel-head {
+    align-items:flex-start;
+  }
+}
