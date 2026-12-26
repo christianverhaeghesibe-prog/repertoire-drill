@@ -121,7 +121,7 @@ for(const opening of openings){
  }
  if(variations.length!==2||variations.some(v=>v.lines.length!==50))throw new Error(opening.name+": final catalogue validation failed.");
  const catalogue={schemaVersion:2,openingId:opening.id,openingName:opening.name,ratingBand:"1800",source:"Lichess aggregate Opening Explorer",generatedAt:new Date().toISOString(),validation:{variations:2,legalLines:variations.reduce((sum,v)=>sum+v.lines.length,0),uniqueLineKeys:variations.reduce((sum,v)=>sum+new Set(v.lines.map(line=>line.lineKey)).size,0)},variations};
- await writeFile(output,JSON.stringify(catalogue,null,2)+"\\n","utf8");
+ await writeFile(output,JSON.stringify(catalogue,null,2)+"\n","utf8");
  built++;console.log("Built "+opening.name+": 2 variations × 50 verified lines.");
 }
 console.log("Opening catalogue build complete. Built:",built,"verified existing:",skipped,"total:",openings.length);
