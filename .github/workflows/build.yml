@@ -15,3 +15,5 @@ jobs:
       - run: npm install
       - run: npm test
       - run: npm run build
+        env:
+          LICHESS_API_TOKEN: ${{ secrets.LICHESS_API_TOKEN }}
