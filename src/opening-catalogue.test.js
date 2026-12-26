@@ -32,6 +32,15 @@ test("rejects incomplete or duplicate practice catalogues", () => {
   ], prefix, 2).reason, /duplicate line keys/);
 });
 
+test("rejects duplicate move sequences even when their IDs differ", () => {
+  const result = validateOpeningPracticeLines([
+    line("one", prefix + " 3. Bb5 a6 4. Ba4 Nf6"),
+    line("two", prefix + " 3. Bb5 a6 4. Ba4 Nf6"),
+  ], prefix, 2);
+  assert.equal(result.valid, false);
+  assert.match(result.reason, /duplicate move sequences/);
+});
+
 test("rejects illegal moves and lines from another variation", () => {
   const illegal = validateOpeningPracticeLines([line("bad", prefix + " 3. Qh5 Qh4")], prefix, 1);
   assert.equal(illegal.valid, false);
