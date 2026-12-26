@@ -20,14 +20,15 @@ export default async function handler(req, res) {
   const difficulty = url.searchParams.get("difficulty") || "normal";
   if (!["next", "storm", "daily"].includes(mode)) return send(res, 400, { error: "Unsupported puzzle feed." });
   if (mode === "next" && !ALLOWED_THEMES.has(angle)) return send(res, 400, { error: "That tactical theme is not supported by the puzzle library." });
-  if (mode === "next" && !["easiest", "easier", "normal", "harder", "hardest"].includes(difficulty)) return send(res, 400, { error: "Invalid puzzle difficulty." });
+  if (["next", "storm"].includes(mode) && !["easiest", "easier", "normal", "harder", "hardest"].includes(difficulty)) return send(res, 400, { error: "Invalid puzzle difficulty." });
   const token = process.env.LICHESS_API_TOKEN;
   if (!token && mode !== "daily") return send(res, 503, { error: "The ZeroHero puzzle service is not configured yet. The site administrator must configure its puzzle data connection." });
   const upstream = new URL(mode === "storm" ? "https://lichess.org/api/puzzle/batch/mix" : mode === "daily" ? "https://lichess.org/api/puzzle/daily" : "https://lichess.org/api/puzzle/next");
   if (mode === "storm") {
-    // The timed challenge uses the documented batch selection endpoint. The documented batch
-    // endpoint returns { puzzles: [{ game, puzzle }] } and supports up to 50.
+    // Request a progressively harder batch as the run score increases. The batch
+    // endpoint supports both difficulty and up to 50 puzzles per request.
     upstream.searchParams.set("nb", "50");
+    upstream.searchParams.set("difficulty", difficulty);
   } else if (mode === "next") {
     upstream.searchParams.set("angle", angle);
     upstream.searchParams.set("difficulty", difficulty);
