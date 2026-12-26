@@ -1119,7 +1119,7 @@ async function loadOpeningVariationLines(variation,forRepertoire=false){
      const reviews=reviewStore();
      const savedLines=stored.data.lines.filter(line=>!blockedKeys.has(line.lineKey)).map(line=>({...line,review:reviews[line.lineKey]||line.review||{}}));
      savedLines.sort((a,b)=>{const ar=reviews[a.lineKey]||{},br=reviews[b.lineKey]||{},ad=Number(ar.dueAt)||0,bd=Number(br.dueAt)||0;return (ad<=Date.now()?0:1)-(bd<=Date.now()?0:1)||(Number(br.lapses)||0)-(Number(ar.lapses)||0)||(Number(b.practicalScore)||0)-(Number(a.practicalScore)||0)});
-     if(savedLines.length){setOpeningVariationLines(savedLines);try{storageSet(cacheKey,JSON.stringify({savedAt:Date.now(),lines:savedLines}))}catch{}setOpeningVariationLinesBusy(false);return;}
+     if(savedLines.length===50){setOpeningVariationLines(savedLines);try{storageSet(cacheKey,JSON.stringify({savedAt:Date.now(),lines:savedLines}))}catch{}setOpeningVariationLinesBusy(false);return;}
     }
    }
   }catch{}
