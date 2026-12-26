@@ -6292,6 +6292,10 @@ html body #root .app-shell .page-content select option{
 .zh-repertoire-opening-card{display:flex;flex:0 0 clamp(300px,36%,430px);flex-direction:column;min-width:0;overflow:hidden;padding:12px;border:1px solid var(--line,rgba(169,153,220,.2));border-radius:16px;background:linear-gradient(145deg,rgba(31,28,53,.96),rgba(17,23,39,.98));color:var(--text,#f3f0ff);text-align:left;cursor:pointer;scroll-snap-align:start;transition:transform .18s,border-color .18s,box-shadow .18s}
 .zh-repertoire-opening-card:hover{transform:translateY(-3px);border-color:rgba(178,143,255,.72);box-shadow:0 15px 34px rgba(0,0,0,.24)}
 .zh-repertoire-opening-board{width:100%;max-width:100%;overflow:hidden;border-radius:10px;background:#111827}
+.zh-repertoire-opening-symbol{min-height:142px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;border:1px solid rgba(174,145,255,.18);border-radius:11px;background:radial-gradient(ellipse at 50% 20%,rgba(139,92,246,.22),rgba(17,23,39,.2) 70%),linear-gradient(135deg,rgba(117,86,190,.12),rgba(21,27,45,.8));color:#d8c6ff}
+.zh-repertoire-opening-symbol>span{font:800 9px "DM Mono",monospace;letter-spacing:.16em;color:#c1a8ff}
+.zh-repertoire-opening-card{min-height:245px}
+
 .zh-repertoire-opening-board .board-wrap{width:100%;max-width:100%;margin:0 auto}
 .zh-repertoire-opening-board .board{width:100%;max-width:100%}
 .zh-repertoire-opening-copy{display:grid;gap:7px;padding:13px 3px 4px}
