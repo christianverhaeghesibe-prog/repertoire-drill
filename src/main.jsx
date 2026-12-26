@@ -1067,9 +1067,11 @@ async function loadOpeningVariationLines(variation){
  if(selectedOpening.id==="petrov"&&variation.name==="Damiano Variation"){
   setSelectedOpeningVariation(variation);setOpeningVariationLines([]);setOpeningVariationLinesError("");setOpeningVariationLinePage(0);setOpeningLineMode("all");setOpeningVariationLinesBusy(true);setPage("opening-variation-lines");
   try{
-   const response=await fetch("/data/opening-practice/petrov-damiano-1800.json",{cache:"force-cache"});
-   if(!response.ok)throw Error("The shared 50-line catalogue has not been published in this deployment yet.");
-   const catalogue=await response.json();
+   const response=await fetch("/data/opening-practice/petrov-damiano-1800.json",{cache:"no-store",headers:{Accept:"application/json"}});
+    if(!response.ok)throw Error("The prepared 50-line catalogue is missing (HTTP "+response.status+"). Restart the StackBlitz dev server so it can build the catalogue, or redeploy the site.");
+    const contentType=response.headers.get("content-type")||"";
+    if(!contentType.includes("application/json"))throw Error("The practice-line catalogue URL returned a website page instead of JSON. The catalogue has not been generated in this environment yet. Restart the StackBlitz dev server and check that LICHESS_API_TOKEN is set in .env.local.");
+    const catalogue=await response.json();
    if(catalogue?.openingId!=="petrov"||catalogue?.variationKey!=="0"||catalogue?.ratingBand!=="1800"||!Array.isArray(catalogue.lines)||catalogue.lines.length!==50)throw Error("The prepared catalogue is incomplete or has the wrong opening metadata.");
    const prefixGame=new Chess();prefixGame.loadPgn(variation.moves);
    const prefix=prefixGame.history({verbose:true}).map(move=>move.from+move.to+(move.promotion||""));
