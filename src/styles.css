@@ -6074,3 +6074,31 @@ html body #root .app-shell .page-content select option{
 .app-shell .board-animation-piece.mw-animation-slow{transition-duration:360ms}
 .app-shell .board-arrows{z-index:7!important}
 @media(prefers-reduced-motion:reduce){.app-shell .board-animation-piece{transition-duration:1ms!important}.app-shell .board .square span{transition:none!important}}
+
+
+/* Animated player-versus-player game introduction */
+.zh-versus-intro{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:22px;overflow:hidden;background:rgba(5,7,18,.94);animation:zh-versus-fade-in .28s ease-out both}
+.zh-versus-backdrop{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,rgba(130,86,255,.25),transparent 54%),linear-gradient(115deg,rgba(111,73,230,.12),transparent 42%,rgba(70,124,255,.1));}
+.zh-versus-content{position:relative;width:min(760px,100%);text-align:center;padding:clamp(24px,5vw,52px);border:1px solid rgba(177,151,255,.28);border-radius:26px;background:linear-gradient(145deg,rgba(24,22,44,.96),rgba(12,15,29,.97));box-shadow:0 30px 100px rgba(0,0,0,.55),0 0 70px rgba(123,86,255,.14);animation:zh-versus-rise .55s cubic-bezier(.2,.8,.2,1) both}
+.zh-versus-kicker{font-size:11px;font-weight:800;letter-spacing:.22em;color:#b9a5ff}
+.zh-versus-players{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:clamp(12px,4vw,36px);margin:38px 0 30px}
+.zh-versus-player{display:flex;min-width:0;align-items:center;flex-direction:column;gap:12px;animation:zh-versus-player-in .65s cubic-bezier(.2,.8,.2,1) both}
+.zh-versus-player:last-child{animation-delay:.12s}
+.zh-versus-avatar{width:clamp(82px,13vw,124px);height:clamp(82px,13vw,124px);border-radius:50%;display:grid;place-items:center;overflow:hidden;font-size:clamp(26px,5vw,42px);font-weight:850;color:#fff;background:linear-gradient(135deg,#7954e8,#3c5eb8);border:3px solid rgba(207,190,255,.9);box-shadow:0 0 0 7px rgba(141,109,255,.12),0 0 34px rgba(135,99,255,.34)}
+.zh-versus-player:last-child .zh-versus-avatar{background:linear-gradient(135deg,#287db4,#5947ba);border-color:rgba(153,204,255,.9)}
+.zh-versus-avatar img{width:100%;height:100%;object-fit:cover}
+.zh-versus-player b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(15px,2.4vw,21px);color:#fff}
+.zh-versus-player span{font-size:11px;font-weight:800;letter-spacing:.13em;color:#b7a9e8}
+.zh-versus-mark{font-size:clamp(30px,6vw,52px);font-weight:1000;font-style:italic;letter-spacing:-.08em;color:#fff;text-shadow:0 0 25px rgba(164,125,255,.8);animation:zh-versus-pulse .9s ease-in-out infinite alternate}
+.zh-versus-countdown{font-size:clamp(17px,3vw,24px);font-weight:900;letter-spacing:.22em;color:#fff;animation:zh-versus-pulse .9s ease-in-out infinite alternate}
+.zh-versus-progress{height:3px;max-width:300px;margin:17px auto 0;border-radius:20px;overflow:hidden;background:rgba(255,255,255,.12)}
+.zh-versus-progress i{display:block;width:100%;height:100%;transform-origin:left;background:linear-gradient(90deg,#8a63ff,#63b7ff);animation:zh-versus-progress 2.8s linear both}
+.zh-versus-content>button{margin-top:24px;padding:8px 14px;border:1px solid rgba(210,198,255,.25);border-radius:9px;color:#d9d0ff;background:rgba(255,255,255,.05);font-size:12px;font-weight:700;cursor:pointer}
+.zh-versus-content>button span{padding-left:8px}
+@keyframes zh-versus-fade-in{from{opacity:0}to{opacity:1}}
+@keyframes zh-versus-rise{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes zh-versus-player-in{from{opacity:0;transform:translateX(-28px) scale(.94)}to{opacity:1;transform:translateX(0) scale(1)}}
+@keyframes zh-versus-pulse{from{opacity:.72;transform:scale(.97)}to{opacity:1;transform:scale(1.04)}}
+@keyframes zh-versus-progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(max-width:520px){.zh-versus-content{padding:25px 16px;border-radius:18px}.zh-versus-players{gap:10px;margin:30px 0 25px}.zh-versus-avatar{width:76px;height:76px}.zh-versus-player b{font-size:14px}.zh-versus-player span{font-size:9px;letter-spacing:.07em}}
+@media(prefers-reduced-motion:reduce){.zh-versus-intro,.zh-versus-content,.zh-versus-player,.zh-versus-mark,.zh-versus-countdown,.zh-versus-progress i{animation-duration:.01ms!important;animation-iteration-count:1!important}}
