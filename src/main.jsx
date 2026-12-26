@@ -1991,7 +1991,7 @@ return <div className={"app-shell "+(sidebarCollapsed?"sidebar-collapsed ":"")+(
    <div className="zh-opening-variation-board"><Board fen={variation.previewFen} disabled orientation={selectedOpening.side}/></div>
    <div className="zh-opening-variation-moves"><small>MOVE SEQUENCE</small><p>{variation.moveText}</p></div>
    <p className="zh-opening-variation-description">{variation.description}</p>
-   <div className="zh-opening-variation-actions">{openingVariationReturnPage==="repertoire"?<><button className="primary" onClick={()=>startSelectedRepertoireVariationTrainer(variation)}><Target size={14}/> Opening Trainer</button><button className="chip" onClick={()=>loadOpeningVariationLines(variation,true)}><Library size={14}/> Select lines</button></>:<button className="primary" onClick={()=>practiseOpeningVariationCard(variation)}><Target size={14}/> Practice all 50 lines</button>}</div>
+   <div className="zh-opening-variation-actions">{openingVariationReturnPage==="repertoire"?<><button className="primary" onClick={()=>startSelectedRepertoireVariationTrainer(variation)}><Target size={14}/> Opening Trainer</button><button className="chip" onClick={()=>loadOpeningVariationLines(variation,true)}><Library size={14}/> Select lines</button></>:<button className="primary" onClick={()=>practiseOpeningVariationCard(variation)}><Target size={14}/> Practice lines</button>}</div>
   </article>
  })}</div>}
 </section>}
