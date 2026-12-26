@@ -176,11 +176,11 @@ function Board({fen,onMove,disabled=false,orientation="Black",arrows=[]}){
   if(drawingRef.current){
    const startSquare=drawingRef.current;drawingRef.current=null;
    if(startSquare!==sq)setUserArrows(current=>[...current,{from:startSquare,to:sq}]);
-   suppressClickRef.current=true;return;
+   suppressClickRef.current=true;window.setTimeout(()=>{suppressClickRef.current=false},120);return;
   }
   if(disabled||drawMode||moveMethod==="click")return;
   if(from&&targets.includes(sq)){
-   event.preventDefault();performMove(from,sq);setFrom(null);setTargets([]);suppressClickRef.current=true;
+   event.preventDefault();performMove(from,sq);setFrom(null);setTargets([]);suppressClickRef.current=true;window.setTimeout(()=>{suppressClickRef.current=false},120);
   }
  };
  const squares=[];
