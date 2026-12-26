@@ -6355,3 +6355,6 @@ html body #root .app-shell .page-content select option{
   user-select:none;
   -webkit-tap-highlight-color:transparent;
 }
+
+/* Let horizontal opening carousels receive swipes that begin on decorative board previews. */
+.zh-library-opening-board .board-wrap,.zh-repertoire-opening-board .board-wrap,.mw-practice-lines-opening-carousel .board-wrap{pointer-events:none!important;}
