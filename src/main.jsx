@@ -815,7 +815,7 @@ async function openLibraryVariationPage(item){
    if(!complete.move({from:root.uci.slice(0,2),to:root.uci.slice(2,4),promotion:root.uci[4]||"q"}))continue;
    if(!complete.move({from:reply.uci.slice(0,2),to:reply.uci.slice(2,4),promotion:reply.uci[4]||"q"}))continue;
    const total=(root.white||0)+(root.draws||0)+(root.black||0);
-   const label=replyStats?.opening?.name||stats.opening?.name||("Popular continuation · "+root.san+" "+reply.san);
+   const label=replyStats?.opening?.name||("Popular continuation · "+root.san+" "+reply.san);
    const card=makeCard(label,complete.pgn(),"A popular, legal continuation built from the Lichess Masters Opening Explorer.",total,candidates.length);
    if(card)candidates.push(card);
    if(candidates.length>=2)break;
