@@ -45,7 +45,7 @@ jobs:
             echo "::warning::SUPABASE_ACCESS_TOKEN is not configured. The Firebase site can deploy, but the updated Lichess opening function must be deployed from the Supabase dashboard."
             exit 0
           fi
-          supabase functions deploy lichess-opening --project-ref yfhzcuwzxzwntvvixfaz
+          supabase functions deploy lichess-opening --project-ref yfhzcuwzxzwntvvixfaz --yes
 
       - name: Deploy ZeroHeroChess to Firebase Hosting
         uses: FirebaseExtended/action-hosting-deploy@v0
