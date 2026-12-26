@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normalizeLichessBatchPuzzle, playLichessPuzzleMove } from "./puzzle-logic.js";
+import { normalizeLichessBatchPuzzle, playLichessPuzzleMove, getRushPuzzleDifficulty } from "./puzzle-logic.js";
 
 const afterE4 = "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1";
 const solution = ["g1f3", "b8c6"];
@@ -66,4 +66,14 @@ test("plays a correct move and automatically replies with the opponent move", ()
   );
   assert.equal(result.status, "complete");
   assert.equal(result.nextIndex, 2);
+});
+
+
+test("Puzzle Rush difficulty increases as the score rises", () => {
+  assert.equal(getRushPuzzleDifficulty(0), "easier");
+  assert.equal(getRushPuzzleDifficulty(2), "easier");
+  assert.equal(getRushPuzzleDifficulty(3), "normal");
+  assert.equal(getRushPuzzleDifficulty(7), "harder");
+  assert.equal(getRushPuzzleDifficulty(12), "hardest");
+  assert.equal(getRushPuzzleDifficulty(-4), "easier");
 });
