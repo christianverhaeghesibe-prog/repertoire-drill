@@ -1031,7 +1031,7 @@ async function openLibraryVariationPage(item,returnPage="openings"){
    try{
     const fen="rnbqkb1r/pppp1ppp/5n2/4N3/4P3/8/PPPP1PPP/RNBQKB1R b KQkq - 0 3";
     const params=new URLSearchParams({fen,moves:"12",topGames:"0"});
-    const response=await fetch("https://explorer.lichess.ovh/masters?"+params.toString(),{headers:{Accept:"application/json"}});
+    const response=await fetch(supabaseFunctionUrl("lichess-opening",new URLSearchParams({fen:params.get("fen"),source:"masters"})),{headers:{Accept:"application/json",...supabaseFunctionHeaders}});
     if(response.ok){
      const stats=await response.json();
      const byUci=new Map((stats.moves||[]).map(move=>[move.uci,move]));
@@ -1045,7 +1045,7 @@ async function openLibraryVariationPage(item,returnPage="openings"){
   const baseHistory=base.history({verbose:true});
   if(!baseHistory.length)throw Error("This opening does not have a valid starting line.");
   const params=new URLSearchParams({fen:base.fen(),moves:"12",topGames:"0"});
-  const response=await fetch("https://explorer.lichess.ovh/masters?"+params.toString(),{headers:{Accept:"application/json"}});
+  const response=await fetch(supabaseFunctionUrl("lichess-opening",new URLSearchParams({fen:params.get("fen"),source:"masters"})),{headers:{Accept:"application/json",...supabaseFunctionHeaders}});
   if(!response.ok)throw Error("The master opening database is temporarily unavailable.");
   const stats=await response.json();
   const roots=(stats.moves||[]).slice(0,8);
@@ -1056,7 +1056,7 @@ async function openLibraryVariationPage(item,returnPage="openings"){
    if(!first)continue;
    const replyParams=new URLSearchParams({fen:afterRoot.fen(),moves:"8",topGames:"0"});
    let replyStats=null;
-   try{const replyResponse=await fetch("https://explorer.lichess.ovh/masters?"+replyParams.toString(),{headers:{Accept:"application/json"}});if(replyResponse.ok)replyStats=await replyResponse.json()}catch{}
+   try{const replyResponse=await fetch(supabaseFunctionUrl("lichess-opening",new URLSearchParams({fen:afterRoot.fen(),source:"masters"})),{headers:{Accept:"application/json",...supabaseFunctionHeaders}});if(replyResponse.ok)replyStats=await replyResponse.json()}catch{}
    const reply=(replyStats?.moves||[]).find(move=>move.uci);
    if(!reply)continue;
    const complete=new Chess(base.fen());
