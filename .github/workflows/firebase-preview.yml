@@ -1,6 +1,9 @@
 name: Firebase preview deployment
 
 on:
+  push:
+    branches:
+      - firebase-hosting-migration
   workflow_dispatch:
 
 permissions:
