@@ -3806,7 +3806,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .zh-carousel-controls p{margin:0 10px 0 0;color:#9ba8bd;font-size:12px}
 .zh-carousel-controls button{width:38px;height:38px;border-radius:50%;border:1px solid rgba(169,153,220,.3);background:#151d32;color:#fff;font-size:25px;line-height:1;cursor:pointer}
 .zh-carousel-controls button:hover{background:#30234e;border-color:#a98bff}
-.zh-topic-carousel{display:flex;gap:18px;overflow-x:auto;overflow-y:hidden;padding:3px 2px 18px;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;scrollbar-width:thin;scrollbar-color:#66528f transparent}
+.zh-topic-carousel{display:flex;gap:18px;overflow-x:scroll;overflow-y:hidden;padding:3px 2px 18px;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x;scrollbar-width:thin;scrollbar-color:#66528f transparent}
 .zh-topic-carousel:focus-visible{outline:2px solid #a98bff;outline-offset:4px;border-radius:16px}
 .zh-topic-card{position:relative;display:block;flex:0 0 clamp(260px,31%,390px);height:300px;min-width:0;padding:0;overflow:hidden;text-align:left;border:1px solid rgba(183,190,218,.2);border-radius:20px;background:#151d32;box-shadow:0 14px 36px rgba(0,0,0,.2);cursor:pointer;scroll-snap-align:start;color:#fff;isolation:isolate;transition:transform .2s,border-color .2s,box-shadow .2s}
 .zh-topic-card:hover{transform:translateY(-4px);border-color:rgba(193,164,255,.65);box-shadow:0 20px 46px rgba(0,0,0,.3)}
@@ -6287,7 +6287,7 @@ html body #root .app-shell .page-content select option{
 .zh-repertoire-carousel-controls>span{margin-right:5px;color:var(--muted,#9ba8bd);font-size:11px}
 .zh-repertoire-carousel-controls button{width:36px;height:36px;flex:0 0 36px;border:1px solid rgba(169,153,220,.3);border-radius:50%;background:#151d32;color:#fff;font-size:24px;line-height:1;cursor:pointer}
 .zh-repertoire-carousel-controls button:hover{background:#30234e;border-color:#a98bff}
-.zh-repertoire-carousel{display:flex;gap:15px;overflow-x:auto;overflow-y:hidden;padding:5px 2px 17px;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;scrollbar-width:thin;scrollbar-color:#66528f transparent}
+.zh-repertoire-carousel{display:flex;gap:15px;overflow-x:scroll;overflow-y:hidden;padding:5px 2px 17px;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x;scrollbar-width:thin;scrollbar-color:#66528f transparent}
 .zh-repertoire-carousel:focus-visible{outline:2px solid #a98bff;outline-offset:4px;border-radius:15px}
 .zh-repertoire-opening-card{display:flex;flex:0 0 clamp(300px,36%,430px);flex-direction:column;min-width:0;overflow:hidden;padding:12px;border:1px solid var(--line,rgba(169,153,220,.2));border-radius:16px;background:linear-gradient(145deg,rgba(31,28,53,.96),rgba(17,23,39,.98));color:var(--text,#f3f0ff);text-align:left;cursor:pointer;scroll-snap-align:start;transition:transform .18s,border-color .18s,box-shadow .18s}
 .zh-repertoire-opening-card:hover{transform:translateY(-3px);border-color:rgba(178,143,255,.72);box-shadow:0 15px 34px rgba(0,0,0,.24)}
@@ -6321,7 +6321,7 @@ html body #root .app-shell .page-content select option{
 .zh-library-carousel-controls>span{font-size:10px;color:var(--muted,#9ba8bd);margin-right:4px}
 .zh-library-carousel-controls button{width:36px;height:36px;flex:0 0 36px;border:1px solid rgba(169,153,220,.3);border-radius:50%;background:#151d32;color:#fff;font-size:24px;line-height:1;cursor:pointer}
 .zh-library-carousel-controls button:hover{background:#30234e;border-color:#a98bff}
-.zh-library-opening-carousel{display:flex;gap:15px;overflow-x:auto;overflow-y:hidden;padding:5px 2px 17px;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;scrollbar-width:thin;scrollbar-color:#66528f transparent}
+.zh-library-opening-carousel{display:flex;gap:15px;overflow-x:scroll;overflow-y:hidden;padding:5px 2px 17px;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x;scrollbar-width:thin;scrollbar-color:#66528f transparent}
 .zh-library-opening-carousel:focus-visible{outline:2px solid #a98bff;outline-offset:4px;border-radius:15px}
 .zh-library-opening-card{display:flex;flex:0 0 clamp(300px,36%,430px);flex-direction:column;gap:0;min-width:0;overflow:hidden;padding:12px;border:1px solid var(--line,rgba(169,153,220,.2));border-radius:16px;background:linear-gradient(145deg,rgba(31,28,53,.96),rgba(17,23,39,.98));color:var(--text,#f3f0ff);text-align:left;cursor:pointer;scroll-snap-align:start;transition:transform .18s,border-color .18s,box-shadow .18s}
 .zh-library-opening-card:hover{transform:translateY(-3px);border-color:rgba(178,143,255,.72);box-shadow:0 15px 34px rgba(0,0,0,.24)}
@@ -6337,3 +6337,21 @@ html body #root .app-shell .page-content select option{
 .zh-library-carousel-hint span{color:#b79aff;font-size:15px}
 @media(max-width:700px){.zh-library-carousel-head{align-items:flex-start;flex-direction:column}.zh-library-carousel-controls{width:100%;justify-content:flex-end}.zh-library-carousel-controls>span{margin-right:auto}.zh-library-opening-card{flex-basis:82vw}}
 @media(prefers-reduced-motion:reduce){.zh-library-opening-carousel,.zh-library-opening-card{scroll-behavior:auto;transition:none}}
+
+/* iPad and touch-device horizontal carousel support. Keep the gesture on the
+   horizontal track so a swipe moves cards instead of activating a card. */
+.zh-topic-carousel,.zh-library-opening-carousel,.zh-repertoire-carousel{
+  overflow-x:scroll!important;
+  overflow-y:hidden!important;
+  touch-action:pan-x!important;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-x:contain;
+  scroll-snap-type:x proximity;
+  scrollbar-width:thin;
+}
+.zh-topic-card,.zh-library-opening-card,.zh-repertoire-opening-card{
+  touch-action:pan-x;
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
