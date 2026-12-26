@@ -3,6 +3,20 @@ import { dirname, join } from "node:path";
 import { Chess } from "chess.js";
 
 const output = join(process.cwd(), "public/data/opening-practice/petrov-damiano-1800.json");
+
+// Read local StackBlitz/Vite env files for this build-time generator only.
+for (const file of [".env", ".env.local", ".env.development", ".env.development.local"]) {
+  try {
+    const source = await readFile(join(process.cwd(), file), "utf8");
+    for (const raw of source.split(/\\r?\\n/)) {
+      const match = raw.match(/^\\s*(?:export\\s+)?([A-Za-z_][A-Za-z0-9_]*)\\s*=\\s*(.*?)\\s*$/);
+      if (!match || process.env[match[1]] !== undefined) continue;
+      let value = match[2];
+      if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) value = value.slice(1, -1);
+      process.env[match[1]] = value;
+    }
+  } catch {}
+}
 const token = process.env.LICHESS_API_TOKEN;
 const basePgn = "1. e4 e5 2. Nf3 Nf6 3. Nxe5 Nxe4";
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -19,12 +33,12 @@ async function existingCatalogueIsValid() {
   } catch { return false; }
 }
 
+if (await existingCatalogueIsValid() && process.env.FORCE_REBUILD_PETROV_CATALOGUE !== "true") {
+  console.log("Using the existing verified Petrov–Damiano catalogue (50 legal lines).");
+  process.exit(0);
+}
 if (!token) {
-  if (await existingCatalogueIsValid()) {
-    console.log("Using the existing verified Petrov–Damiano catalogue (50 legal lines).");
-    process.exit(0);
-  }
-  throw new Error("Cannot build the Petrov–Damiano catalogue: set LICHESS_API_TOKEN in the build environment.");
+  throw new Error("Cannot build the Petrov–Damiano catalogue: add LICHESS_API_TOKEN to .env.local (StackBlitz) or the build environment.");
 }
 
 const base = new Chess();
