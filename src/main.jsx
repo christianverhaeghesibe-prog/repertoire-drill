@@ -1236,6 +1236,7 @@ async function loadOpeningVariationLines(variation,forRepertoire=false){
    if(publishError)flash("50 verified lines are saved on this device. Shared publishing needs administrator access.");
    else flash("50 verified lines published to the shared catalogue.");
   }catch{flash("50 verified lines are ready on this device; shared publishing could not be confirmed.")}
+  return available;
  }catch(error){
   if(cachedLines?.length){setOpeningVariationLines(cachedLines);restoreSavedSelections(cachedLines);setOpeningVariationLinesError("");return cachedLines;}
   setOpeningVariationLinesError(error?.message||"Couldn't load practical lines. Please try again.");return null;
