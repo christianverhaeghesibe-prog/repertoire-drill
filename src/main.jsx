@@ -1231,7 +1231,11 @@ async function loadOpeningVariationLines(variation,forRepertoire=false){
   setOpeningVariationLines(available);restoreSavedSelections(available);
   try{storageSet(cacheKey,JSON.stringify({savedAt:Date.now(),lines:available}))}catch{}
   // Save the generated catalogue once. Only admins can write; every visitor can read it.
-  try{await supabase.from("opening_practice_lines").upsert({opening_id:String(selectedOpening.id),variation_key:String(variation.key),rating_band:"1800",lines:available,updated_at:new Date().toISOString()},{onConflict:"opening_id,variation_key,rating_band"})}catch{}
+  try{
+   const {error:publishError}=await supabase.from("opening_practice_lines").upsert({opening_id:String(selectedOpening.id),variation_key:String(variation.key),rating_band:"1800",lines:available,updated_at:new Date().toISOString()},{onConflict:"opening_id,variation_key,rating_band"});
+   if(publishError)flash("50 verified lines are saved on this device. Shared publishing needs administrator access.");
+   else flash("50 verified lines published to the shared catalogue.");
+  }catch{flash("50 verified lines are ready on this device; shared publishing could not be confirmed.")}
  }catch(error){
   if(cachedLines?.length){setOpeningVariationLines(cachedLines);restoreSavedSelections(cachedLines);setOpeningVariationLinesError("");}
   else setOpeningVariationLinesError(error?.message||"Couldn't load practical lines. Please try again.");
