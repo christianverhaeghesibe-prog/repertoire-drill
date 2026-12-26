@@ -113,7 +113,7 @@ export default function OnlineGame({roomId,user,onBack,gameInterface={}}){
  if(!room)return <div className="mw-online-game"><button onClick={onBack}><ArrowLeft/> Back</button><p>Loading game…</p></div>;
  const opponent=opponentId?(isWhite?"Black":"White"):"Waiting for opponent";
  const avatarOf=profile=>profile?.avatar_url||profile?.avatar||profile?.photo_url||profile?.picture||profile?.profile_image_url||profile?.user_metadata?.avatar_url||profile?.user_metadata?.picture||null;
- const initials=name=>(name||"Player").trim().split(/\\s+/).slice(0,2).map(part=>part[0]||"").join("").toUpperCase()||"P";
+ const initials=name=>(name||"Player").trim().split(/\s+/).slice(0,2).map(part=>part[0]||"").join("").toUpperCase()||"P";
  const isCompetitive=!!(room?.is_ranked||room?.ranked||room?.rated||room?.competitive||room?.game_type==="competitive");
  const submitPlayerReport=async()=>{if(!uid||!opponentId||!room)return;setReportBusy(true);setReportMessage("");try{const {error}=await supabase.rpc("report_online_player",{p_target_id:opponentId,p_game_id:roomId,p_reason:reportReason,p_details:reportDetails.trim()||null});if(error)throw error;setReportOpen(false);setReportDetails("");setReportMessage("Report submitted for review. Reports are confidential and do not automatically penalise a player.")}catch(e){setReportMessage(e.message||"Could not submit report.")}finally{setReportBusy(false)}};
 
