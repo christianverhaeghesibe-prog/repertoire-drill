@@ -73,10 +73,11 @@ async function buildLines(opening,variation,key){
  if(!prefix.length)throw new Error(opening.name+" variation "+key+" has no valid starting position.");
  const leaves=[];
  async function walk(fen,path,depth,firstStats){
-  if(depth===4){leaves.push({path,firstStats});return;}
-  const data=await explorer(fen),turn=new Chess(fen).turn();
-  const candidates=(data.moves||[]).filter(move=>move?.uci&&total(move)>0).sort((a,b)=>total(b)-total(a)).slice(0,3);
+  if(depth>=6||leaves.length>=50){if(path.length)leaves.push({path,firstStats});return;}
+  const data=await explorer(fen);
+  const candidates=(data.moves||[]).filter(move=>move?.uci&&total(move)>0).sort((a,b)=>total(b)-total(a)).slice(0,8);
   for(const candidate of candidates){
+   if(leaves.length>=50)break;
    const position=new Chess(fen),played=play(position,candidate.uci);if(!played)continue;
    const step={uci:played.from+played.to+(played.promotion||""),san:played.san,stats:{total:total(candidate),performance:Number(candidate.performance)||Number(candidate.averageOpponentRating)||1800}};
    await walk(position.fen(),[...path,step],depth+1,firstStats||step.stats);
