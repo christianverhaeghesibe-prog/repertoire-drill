@@ -6219,7 +6219,6 @@ html body #root .app-shell .page-content select option{
 .app-shell .board.flipped .square .chess-piece-svg{--zh-piece-angle:180deg}
 .app-shell .board.flipped .square:hover .chess-piece-svg{transform:rotate(180deg)!important}
 .app-shell .board .square:hover .chess-piece-svg{translate:0 -2px;scale:1.025}
-.app-shell .mw-piece-motion{transform:none!important}
 @keyframes mw-piece-natural{
   from{opacity:.35;translate:0 -5px;scale:.96}
   to{opacity:1;translate:0 0;scale:1}
