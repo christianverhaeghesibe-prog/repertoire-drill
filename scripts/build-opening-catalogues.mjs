@@ -85,13 +85,15 @@ async function buildLines(opening,variation,key){
  await walk(base.fen(),[],0,null);
  const unique=new Map();
  for(const leaf of leaves){
-  const game=new Chess();let legal=true;
-  for(const uci of [...prefix,...leaf.path.map(move=>move.uci)])if(!play(game,uci)){legal=false;break;}
+  // The variation PGN already contains the complete opening prefix, including
+  // any castling. Load it as PGN, then apply only the Explorer continuation.
+  const game=new Chess();game.loadPgn(variation.moves);let legal=true;
+  for(const move of leaf.path)if(!play(game,move.uci)){legal=false;break;}
   if(!legal)continue;
   const history=game.history({verbose:true}),uci=history.map(move=>move.from+move.to+(move.promotion||""));
   const lineKey=opening.id+":"+key+":"+leaf.path.map(move=>move.uci).join("-");
   if(unique.has(lineKey))continue;
-  const preview=new Chess();for(const move of history.slice(0,10))preview.move({from:move.from,to:move.to,promotion:move.promotion||"q"});
+  const preview=new Chess();preview.loadPgn(game.pgn());while(preview.history().length>10)preview.undo();
   const games=leaf.firstStats?.total||0,averageRating=Math.round(leaf.path.reduce((sum,move)=>sum+move.stats.performance,0)/Math.max(1,leaf.path.length));
   unique.set(lineKey,{id:"lichess-"+leaf.path.map(move=>move.uci).join("-"),key:"practice-"+unique.size,lineKey,name:"Practical human continuation",moves:game.pgn(),previewFen:preview.fen(),moveText:history.map((move,i)=>(i%2===0?Math.floor(i/2)+1+". ":"")+(i%2===1?" ":"")+move.san).join(" "),tactical:leaf.path.some(move=>/[x+#]/.test(move.san)),games,averageRating,humanWinRate:null,practicalScore:leaf.path.reduce((sum,move)=>sum+Math.log1p(move.stats.total),0)/Math.max(1,leaf.path.length),personalGames:0,source:"lichess-aggregate-1800",review:{},engineScore:null,engineDepth:0,engineBestMove:null,description:"A legal continuation selected from aggregate human games in the Lichess 1800 rating band.",validatedUci:uci});
  }
@@ -115,7 +117,7 @@ for(const opening of openings){
   const afterRoot=new Chess(base.fen());if(!play(afterRoot,root.uci))continue;
   const replies=await explorer(afterRoot.fen());
   for(const reply of (replies.moves||[]).filter(move=>move?.uci&&total(move)>0).sort((a,b)=>total(b)-total(a)).slice(0,8)){
-   const position=new Chess(base.fen());if(!play(position,root.uci)||!play(position,reply.uci))continue;
+   const position=new Chess();position.loadPgn(opening.moves);if(!play(position,root.uci)||!play(position,reply.uci))continue;
    const moves=position.pgn(),key=candidates.length,name=String(replies.opening?.name||"").trim()||opening.name+" · "+root.san+" "+reply.san;
    if(candidates.some(item=>item.moves===moves))continue;
    candidates.push({key:String(candidates.length),name,moves,games:total(root),description:"A distinct, legal variation branch selected from Lichess master-game statistics."});
