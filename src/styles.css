@@ -6258,3 +6258,25 @@ html body #root .app-shell .page-content select option{
 /* The floating animation layer is outside .board, so give it the same
    orientation counter-rotation explicitly. */
 .app-shell .board-animation-layer.flipped .chess-piece-svg{--zh-piece-angle:180deg}
+
+
+/* Variation-specific Practice Lines hub */
+.mw-practice-lines-hub{display:grid;gap:15px;margin-top:18px;padding:clamp(16px,2.2vw,24px);border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--card) 94%,transparent)}
+.mw-practice-lines-hub-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.mw-practice-lines-hub-head small{font:800 9px "DM Mono",monospace;letter-spacing:1.2px;color:var(--accent)}
+.mw-practice-lines-hub-head h2{margin:5px 0;font-size:20px}
+.mw-practice-lines-hub-head p{margin:0;color:var(--muted);font-size:12px;line-height:1.6}
+.mw-practice-lines-hub-head>span{padding:7px 10px;border:1px solid var(--line);border-radius:20px;color:var(--muted);font-size:10px;white-space:nowrap}
+.mw-practice-lines-list{display:grid;gap:9px}
+.mw-practice-lines-row{display:grid;grid-template-columns:78px minmax(0,1fr) auto;align-items:center;gap:13px;padding:11px;border:1px solid var(--line);border-radius:12px;background:rgba(127,110,190,.055)}
+.mw-practice-lines-board{width:78px;overflow:hidden;border-radius:8px}
+.mw-practice-lines-board .board{width:100%}
+.mw-practice-lines-copy{display:grid;gap:4px;min-width:0}
+.mw-practice-lines-copy small{color:var(--accent);font:800 8px "DM Mono",monospace;letter-spacing:.08em}
+.mw-practice-lines-copy b{font-size:13px;overflow-wrap:anywhere}
+.mw-practice-lines-copy span,.mw-practice-lines-copy em{font-size:10px;color:var(--muted);font-style:normal}
+.mw-practice-lines-empty{display:grid;justify-items:center;gap:10px;padding:30px;text-align:center;color:var(--muted)}
+.mw-practice-lines-empty b{color:var(--text);font-size:15px}
+.mw-practice-lines-empty p{max-width:520px;font-size:12px;line-height:1.6}
+.zh-opening-master-line .zh-opening-variation-moves p+p{margin-top:5px;color:var(--muted);font-size:11px}
+@media(max-width:620px){.mw-practice-lines-row{grid-template-columns:62px minmax(0,1fr)}.mw-practice-lines-board{width:62px}.mw-practice-lines-row>.primary{grid-column:2;justify-self:start}.mw-practice-lines-hub-head{flex-direction:column}}
