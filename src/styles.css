@@ -6362,3 +6362,13 @@ html body #root .app-shell .page-content select option{
 
 /* Let horizontal opening carousels receive swipes that begin on decorative board previews. */
 .zh-library-opening-board .board-wrap,.zh-repertoire-opening-board .board-wrap,.mw-practice-lines-opening-carousel .board-wrap{pointer-events:none!important;}
+
+/* Repertoire overview: one compact card per opening, never one card per saved line. */
+.zh-repertoire-selected .zh-repertoire-carousel{gap:14px;padding:8px 3px 18px;scroll-padding-inline:3px}
+.zh-repertoire-selected .zh-repertoire-opening-card{flex:0 0 clamp(230px,27%,310px);min-height:0;gap:12px;padding:11px;border-radius:17px;background:linear-gradient(145deg,rgba(37,31,62,.98),rgba(17,23,39,.99));border-color:rgba(169,143,232,.24)}
+.zh-repertoire-selected .zh-repertoire-opening-symbol{min-height:104px;gap:10px;border-radius:12px;background:radial-gradient(ellipse at 50% 12%,rgba(151,113,255,.28),transparent 72%),linear-gradient(135deg,rgba(117,86,190,.16),rgba(21,27,45,.82))}
+.zh-repertoire-selected .zh-repertoire-opening-copy{gap:6px;padding:0 3px 3px}
+.zh-repertoire-selected .zh-repertoire-opening-copy>b{font-size:16px;line-height:1.25;min-height:2.5em}
+.zh-repertoire-selected .zh-repertoire-opening-copy>em{margin-top:0}
+.zh-repertoire-selected .zh-repertoire-opening-card:focus-visible{outline:2px solid #b99aff;outline-offset:3px}
+@media(max-width:700px){.zh-repertoire-selected .zh-repertoire-opening-card{flex-basis:76vw;max-width:310px}}
