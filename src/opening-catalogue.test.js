@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getParentOpeningId, validateOpeningPracticeLines } from "./opening-catalogue.js";
+import { Chess } from "chess.js";
+import { collectOpeningLineLeaves, getParentOpeningId, validateOpeningPracticeLines } from "./opening-catalogue.js";
 
 const prefix = "1. e4 e5 2. Nf3 Nc6";
 const line = (id, moves) => ({ id, lineKey: id, moves });
@@ -13,6 +14,28 @@ test("groups named opening branches under their parent", () => {
   assert.equal(getParentOpeningId("qga"), "queens-gambit");
   assert.equal(getParentOpeningId("four-knights-english"), "english");
   assert.equal(getParentOpeningId("petrov"), "petrov");
+});
+
+test("expands a branching opening into at least 50 unique legal continuation candidates", async () => {
+  const fakeLichess = async fen => {
+    const board = new Chess(fen);
+    return {
+      source: "test-lichess",
+      moves: board.moves({ verbose: true }).slice(0, 3).map(move => ({
+        uci: move.from + move.to + (move.promotion || ""),
+        san: move.san,
+        white: 20,
+        draws: 10,
+        black: 20,
+        performance: 1800,
+      })),
+    };
+  };
+  const leaves = await collectOpeningLineLeaves(prefix, fakeLichess);
+  assert.ok(leaves.length >= 50, `Expected at least 50 leaves, got ${leaves.length}`);
+  const keys = leaves.map(leaf => leaf.path.map(move => move.uci).join("-"));
+  assert.equal(new Set(keys).size, keys.length);
+  assert.ok(leaves.every(leaf => leaf.path.length === 4));
 });
 
 test("accepts unique legal lines that continue the exact selected variation", () => {
