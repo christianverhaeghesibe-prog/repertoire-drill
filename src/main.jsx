@@ -999,9 +999,9 @@ async function loadOpeningVariationLines(variation){
   const prefix=base.history({verbose:true}).map(move=>move.from+move.to+(move.promotion||""));
   if(!prefix.length)throw Error("This variation has no valid starting position.");
   const rootFen=base.fen(),nodes=[{fen:rootFen,path:[],firstStats:null}],leaves=[];
-  // Three plies of human-played continuations, sampled from the 1800 rating band.
+  // Four plies of human-played continuations, sampled from the 1800 rating band.
   // Requests are deliberately sequential to respect Lichess API rate guidance.
-  for(let depth=0;depth<3&&nodes.length;depth++){
+  for(let depth=0;depth<4&&nodes.length;depth++){
    const next=[];
    for(const node of nodes){
     const data=await getStats(node.fen);
@@ -1011,7 +1011,7 @@ async function loadOpeningVariationLines(variation){
      const played=position.move({from:candidate.uci.slice(0,2),to:candidate.uci.slice(2,4),promotion:candidate.uci[4]||"q"});
      if(!played)continue;
      const path=[...node.path,{uci:played.from+played.to+(played.promotion||""),san:played.san,stats:candidate,source:data.source||"lichess"}];
-     if(depth===2)leaves.push({path,firstStats:node.firstStats||candidate,rootSource:data.source||"lichess"});
+     if(depth===3)leaves.push({path,firstStats:node.firstStats||candidate,rootSource:data.source||"lichess"});
      else next.push({fen:position.fen(),path,firstStats:node.firstStats||candidate});
     }
     await sleep(180);
