@@ -1951,7 +1951,7 @@ return <div className={"app-shell "+(sidebarCollapsed?"sidebar-collapsed ":"")+(
    <div className="zh-opening-variation-board"><Board fen={variation.previewFen} disabled orientation={selectedOpening.side}/></div>
    <div className="zh-opening-variation-moves"><small>MOVE SEQUENCE</small><p>{variation.moveText}</p></div>
    <p className="zh-opening-variation-description">{variation.description}</p>
-   <div className="zh-opening-variation-actions"><button className="primary" onClick={()=>practiseOpeningVariationCard(variation)}><Target size={14}/> Practice all lines</button><button className="chip" onClick={()=>loadOpeningVariationLines(variation)}><BookOpen size={14}/> Practice lines</button></div>
+   <div className="zh-opening-variation-actions"><button className="primary" onClick={()=>practiseOpeningVariationCard(variation)}><Target size={14}/> Practice all 50 lines</button></div>
   </article>
  })}</div>}
 </section>}
