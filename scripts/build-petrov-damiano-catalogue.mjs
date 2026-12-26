@@ -4,9 +4,25 @@ import { Chess } from "chess.js";
 
 const output = join(process.cwd(), "public/data/opening-practice/petrov-damiano-1800.json");
 
-// Lichess Opening Explorer's aggregate database endpoint is public.
-// A token may be supplied for environments that have one, but it is optional.
+// Lichess now requires authentication for Opening Explorer requests.
+// Read local StackBlitz env files because Vite does not automatically expose
+// server-side variables to this standalone Node build script.
+for (const file of [".env", ".env.local", ".env.development", ".env.development.local"]) {
+  try {
+    const source = await readFile(join(process.cwd(), file), "utf8");
+    for (const raw of source.split(/\\r?\\n/)) {
+      const match = raw.match(/^\\s*(?:export\\s+)?([A-Za-z_][A-Za-z0-9_]*)\\s*=\\s*(.*?)\\s*$/);
+      if (!match || process.env[match[1]] !== undefined) continue;
+      let value = match[2];
+      if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) value = value.slice(1, -1);
+      process.env[match[1]] = value;
+    }
+  } catch {}
+}
 const token = process.env.LICHESS_API_TOKEN;
+if (!token) {
+  throw new Error("Lichess now requires an authenticated token for Opening Explorer. Add LICHESS_API_TOKEN=your_token to the project's .env.local file, then restart StackBlitz.");
+}
 const basePgn = "1. e4 e5 2. Nf3 Nf6 3. Nxe5 Nxe4";
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const countGames = move => (Number(move?.white) || 0) + (Number(move?.draws) || 0) + (Number(move?.black) || 0);
@@ -44,13 +60,13 @@ async function explorer(fen) {
   for (let attempt = 0; attempt < 5; attempt++) {
     try {
       const response = await fetch(url, {
-        headers: token ? { Accept: "application/json", Authorization: "Bearer " + token } : { Accept: "application/json" },
+        headers: { Accept: "application/json", Authorization: "Bearer " + token, "User-Agent": "ZeroHeroChess opening catalogue builder" },
         signal: AbortSignal.timeout(15000)
       });
       if (response.ok) return await response.json();
       const retry = Math.max(1000, (Number(response.headers.get("Retry-After")) || 2) * 1000);
       if (response.status !== 429 && response.status < 500) {
-        throw new Error("Lichess Explorer returned HTTP " + response.status + ".");
+        throw new Error(response.status === 401 ? "Lichess rejected LICHESS_API_TOKEN (HTTP 401). Check that .env.local contains the current, valid token under the exact name LICHESS_API_TOKEN, with no extra spaces or quotes, then restart StackBlitz." : "Lichess Explorer returned HTTP " + response.status + ".");
       }
       lastError = new Error("Lichess Explorer is temporarily rate-limiting catalogue generation.");
       if (attempt < 4) await sleep(Math.min(retry, 15000) * (attempt > 0 ? attempt : 1));
