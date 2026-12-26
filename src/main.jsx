@@ -8,7 +8,7 @@ import SocialHub from "./SocialHub.jsx";
 import CommunityHub from "./CommunityHub.jsx";
 import OnlinePlay from "./OnlinePlay.jsx";
 import WatchHub from "./WatchHub.jsx";
-import{Activity,ArrowRight,BarChart3,BookOpen,Brain,Check,ChevronRight,CloudDownload,Crown,ExternalLink,FileUp,Headphones,Home,Library,Menu,PanelLeftClose,PanelLeftOpen,Plus,Puzzle,Radio,RefreshCw,Search,Settings as SettingsIcon,ShieldCheck,Target,Trophy,Trash2,X,Users}from"lucide-react";
+import{Activity,ArrowRight,BarChart3,BookOpen,Brain,Check,ChevronRight,CloudDownload,Crown,ExternalLink,FileUp,Flag,Headphones,Home,Library,Menu,PanelLeftClose,PanelLeftOpen,Plus,Puzzle,Radio,RefreshCw,Search,Settings as SettingsIcon,ShieldCheck,Target,Trophy,Trash2,X,Users}from"lucide-react";
 import"./styles.css";
 const KEY="gm-lines-data-v1";
 const storageGet=(key)=>{try{return window.localStorage.getItem(key)}catch{return null}};
@@ -858,7 +858,7 @@ async function loadOpeningVariationLines(variation){
   // Sample the Lichess Masters database at the variation position and at
   // several legal continuations. This finds distinct recorded games, not
   // invented move permutations.
-  while(queue.length&&scanned<48&&gameIds.size<200){
+  while(queue.length&&scanned<96&&gameIds.size<200){
    const batch=queue.splice(0,4);
    const results=await mapLimit(batch,4,async node=>{
     const params=new URLSearchParams({fen:node.fen,moves:"10",topGames:"15"});
@@ -868,8 +868,8 @@ async function loadOpeningVariationLines(variation){
    for(const result of results.filter(Boolean)){
     scanned++;
     for(const game of result.data.topGames||[])if(game?.id)gameIds.add(String(game.id));
-    if(result.node.depth>=4)continue;
-    for(const move of (result.data.moves||[]).slice(0,4)){
+    if(result.node.depth>=6)continue;
+    for(const move of (result.data.moves||[]).slice(0,5)){
      if(!move?.uci)continue;
      const position=new Chess(result.node.fen);
      const played=position.move({from:move.uci.slice(0,2),to:move.uci.slice(2,4),promotion:move.uci[4]||"q"});
@@ -900,11 +900,29 @@ async function loadOpeningVariationLines(variation){
   });
   const unique=new Map();
   for(const line of fetched.filter(Boolean))if(!unique.has(line.moves))unique.set(line.moves,line);
-  const lines=[...unique.values()].slice(0,200).map((line,index)=>({...line,key:"master-"+index,name:line.tactical?"Master continuation · tactical moments":"Master continuation"}));
-  if(!lines.length)throw Error("Lichess returned master games, but none matched this exact variation move order.");
+  let blockedKeys=new Set();
+  const blockedResult=await supabase.from("opening_line_blocks").select("line_key");
+  if(blockedResult.error)throw Error("The opening-line moderation database is not ready. Apply the new Supabase migration, then try again.");
+  blockedKeys=new Set((blockedResult.data||[]).map(row=>row.line_key));
+  const lines=[...unique.values()].map((line,index)=>({...line,key:"master-"+index,lineKey:selectedOpening.id+":"+variation.key+":"+line.id,name:line.tactical?"Master continuation · tactical moments":"Master continuation"})).filter(line=>!blockedKeys.has(line.lineKey)).slice(0,200);
+  if(!lines.length)throw Error("No unblocked master-game lines were found for this variation yet.");
   setOpeningVariationLines(lines);
  }catch(error){setOpeningVariationLinesError(error?.message||"Couldn't load master-game lines. Please try again.");}
  finally{setOpeningVariationLinesBusy(false)}
+}
+async function reportOpeningVariationLine(line){
+ if(!line?.lineKey||!line?.id)return;
+ const reason=window.prompt("Why should an admin review this line? (For example: incorrect move order or unsuitable continuation)","");
+ if(reason===null)return;
+ if(!reason.trim()){flash("Please add a short reason so the admin knows what to check.");return}
+ const {error}=await supabase.from("opening_line_reports").insert({
+  reporter_id:authSession?.user?.id||null,line_key:line.lineKey,source_game_id:String(line.id),
+  opening_id:selectedOpening?.id||"",opening_name:selectedOpening?.name||"Opening",
+  variation_key:selectedOpeningVariation?.key||"",variation_name:selectedOpeningVariation?.name||"Variation",
+  line_pgn:line.moves,reason:reason.trim().slice(0,500),status:"pending"
+ });
+ if(error){flash(error.message||"The line report could not be sent. Please try again.");return}
+ flash("Line sent to the administrator for review.");
 }
 function saveOpeningVariationCard(variation){
  if(!selectedOpening||!variation?.moves)return;
@@ -1479,8 +1497,8 @@ return <div className={"app-shell "+(sidebarCollapsed?"sidebar-collapsed ":"")+(
    return <article className="card zh-opening-master-line" key={masterLine.id||masterLine.key}>
     <div className="zh-opening-master-line-head"><b>LINE {lineIndex+1}</b>{masterLine.tactical&&<span>TACTICAL MOMENTS</span>}</div>
     <div className="zh-opening-master-line-board"><Board fen={masterLine.previewFen} disabled orientation={selectedOpening.side}/></div>
-    <div className="zh-opening-variation-moves"><small>RECORDED MOVE SEQUENCE</small><p>{masterLine.moveText}</p></div>
-    <div className="zh-opening-variation-actions"><button className={isSaved?"chip active":"chip"} onClick={()=>saveOpeningVariationCard(prepared)}>{isSaved?<Check size={14}/>:<Plus size={14}/>} {isSaved?"Added":"Add line"}</button><button className="primary" onClick={()=>practiseOpeningVariationCard(prepared)}><Target size={14}/> Practise</button></div>
+    <div className="zh-opening-variation-moves"><small>MASTER-GAME PRACTICE</small><p>The recorded continuation is hidden. Practise it on the board to reveal the moves as you play.</p></div>
+    <div className="zh-opening-variation-actions"><button className={isSaved?"chip active":"chip"} onClick={()=>saveOpeningVariationCard(prepared)}>{isSaved?<Check size={14}/>:<Plus size={14}/>} {isSaved?"Added":"Add line"}</button><button className="primary" onClick={()=>practiseOpeningVariationCard(prepared)}><Target size={14}/> Practise</button><button className="chip" onClick={()=>reportOpeningVariationLine(prepared)}><Flag size={14}/> Report line</button></div>
    </article>;
   })}</div><div className="zh-opening-lines-pagination"><span>Page {openingVariationLinePage+1} of {Math.ceil(openingVariationLines.length/20)}</span><div><button className="chip" disabled={openingVariationLinePage===0} onClick={()=>setOpeningVariationLinePage(page=>Math.max(0,page-1))}>Previous</button><button className="primary" disabled={(openingVariationLinePage+1)*20>=openingVariationLines.length} onClick={()=>setOpeningVariationLinePage(page=>page+1)}>Next lines</button></div></div></>}
  </section>}
