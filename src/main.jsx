@@ -612,8 +612,8 @@ async function fetchThemePuzzle(theme,difficulty="normal"){
  function validatePuzzle(data){return validateLichessPuzzle(data)}
 async function startUnlimitedPuzzle(theme="mix",difficulty){setPuzzleMode(theme==="daily"?"daily":theme==="mix"?"classic":"theme");setRushMode(0);setRushActive(false);setRushRemaining(0);setPage("puzzle-solve");await loadPuzzle(theme,difficulty)}
 function startTrainingPreset(){const difficulty=trainingIntensity==="casual"?"easier":trainingIntensity==="challenging"?"harder":trainingIntensity==="master"?"hardest":(puzzleRating<900?"easiest":puzzleRating<1200?"easier":puzzleRating<1600?"normal":puzzleRating<2000?"harder":"hardest");if(trainingFocus==="openings"){setPage("opening-study");return}if(trainingFocus==="endgames"){setPage("endgames");return}if(trainingFocus==="games"){setPage("games");return}startUnlimitedPuzzle("mix",difficulty)}
-async function fetchRushPuzzleBatch(){
- const difficulty=getRushPuzzleDifficulty(rushScore);
+async function fetchRushPuzzleBatch(scoreForDifficulty=rushScore){
+ const difficulty=getRushPuzzleDifficulty(scoreForDifficulty);
  const requestUrl="/api/lichess-puzzle?mode=storm&difficulty="+encodeURIComponent(difficulty)+"&_="+encodeURIComponent(String(Date.now())+"-"+String(puzzleLoadSequence.current));
  let batchFailure=null;
  try{
@@ -648,7 +648,7 @@ async function fetchRushPuzzleBatch(){
  // next-puzzle endpoint returns the same documented puzzle model and lets us
  // continue with a valid one-puzzle queue if batch data is unavailable or has
  // a shape we cannot normalize.
- const fallbackDifficulty=rushScore>=12?"hardest":rushScore>=7?"harder":rushScore>=3?"normal":"easier";
+ const fallbackDifficulty=getRushPuzzleDifficulty(scoreForDifficulty);
  try{
   const data=await fetchThemePuzzle("mix",fallbackDifficulty);
   const position=validatePuzzle(data);
@@ -680,7 +680,7 @@ function loadRushQueueItem(index){
  setPuzzleMessage("Find the best move. Puzzle difficulty increases throughout the run.");
  return true;
 }
-async function loadNextRushPuzzle(){
+async function loadNextRushPuzzle(scoreForDifficulty=rushScore){
  if(!rushSessionActiveRef.current||Date.now()>=rushDeadlineRef.current)return false;
  const nextIndex=rushQueueIndexRef.current+1;
  if(nextIndex<rushPuzzleQueueRef.current.length)return loadRushQueueItem(nextIndex);
@@ -688,7 +688,7 @@ async function loadNextRushPuzzle(){
  setPuzzleDone(true);
  setPuzzleMessage("Loading your next puzzle set…");
  try{
-  const nextBatch=await fetchRushPuzzleBatch();
+  const nextBatch=await fetchRushPuzzleBatch(scoreForDifficulty);
   if(!rushSessionActiveRef.current||Date.now()>=rushDeadlineRef.current)return false;
   rushPuzzleQueueRef.current=nextBatch;
   rushQueueIndexRef.current=-1;
@@ -702,6 +702,7 @@ async function loadNextRushPuzzle(){
  }finally{setBusy(false)}
 }
 async function startPuzzleRush(minutes){
+ if(![3,5].includes(minutes)||busy)return;
  rushSessionActiveRef.current=true;
  rushSeenPuzzleIdsRef.current.clear();
  rushPuzzleQueueRef.current=[];
@@ -722,7 +723,7 @@ async function startPuzzleRush(minutes){
  setBusy(true);
  setPage("puzzle-solve");
  try{
-  const batch=await fetchRushPuzzleBatch();
+  const batch=await fetchRushPuzzleBatch(0);
   if(!rushSessionActiveRef.current)return;
   rushPuzzleQueueRef.current=batch;
   if(!loadRushQueueItem(0))throw Error("ZeroHero could not load a playable puzzle.");
@@ -1035,7 +1036,7 @@ function tryPuzzleMove(from,to){
    setRushScore(nextScore);
    setPuzzleMessage(bonus?"Puzzle solved — +"+bonus+"s time bonus. Next puzzle…":"Puzzle solved. Loading the next puzzle…");
    setPuzzleDone(true);
-   loadNextRushPuzzle();
+   loadNextRushPuzzle(nextScore);
   }else{
    setPuzzleDone(true);
    setPuzzleMessage("Correct — full solution completed. Puzzle Elo updated.");
