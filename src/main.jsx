@@ -1188,7 +1188,7 @@ async function loadOpeningVariationLines(variation){
         const stm=fen.split(" ")[1]==="b"?-1:1,whiteScore=cp?Number(cp[1])/100*stm:(Number(mate[1])>0?100:-100)*stm,score=selectedOpening.side==="Black"?-whiteScore:whiteScore;
         latestLines[multipv]={score,depth,bestMove:pv[1].trim().split(/\s+/)[0]||null,pv:pv[1].trim().split(/\s+/).slice(0,8)};
        }
-      }else if(message.startsWith("bestmove "))done(resolve,{depth:latestDepth,lines:Object.values(latestLines).sort((a,b)=>a.score-b.score)});
+      }else if(message.startsWith("bestmove "))done(resolve,{depth:latestDepth,lines:Object.values(latestLines).sort((a,b)=>b.score-a.score)});
      };
      const onError=()=>done(reject,Error("Stockfish stopped during practice-line review."));
      const timer=setTimeout(()=>done(reject,Error("Stockfish timed out during practice-line review.")),16000);
