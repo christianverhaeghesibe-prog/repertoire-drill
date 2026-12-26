@@ -3,7 +3,7 @@ import{createKokoroTts,createWebSpeechTts,DEFAULT_KOKORO_MODEL}from"@superactive
 import{createRoot}from"react-dom/client";
 import{Chess}from"chess.js";
 import{validateLichessPuzzle,playLichessPuzzleMove,normalizeLichessBatchPuzzle,getRushPuzzleDifficulty}from"./puzzle-logic.js";
-import{getParentOpeningId,validateOpeningPracticeLines}from"./opening-catalogue.js";
+import{collectOpeningLineLeaves,getParentOpeningId,validateOpeningPracticeLines}from"./opening-catalogue.js";
 import{supabase,supabaseFunctionUrl,supabaseFunctionHeaders}from"./lib/supabase.js";
 import SocialHub from "./SocialHub.jsx";
 import CommunityHub from "./CommunityHub.jsx";
@@ -1154,31 +1154,7 @@ async function loadOpeningVariationLines(variation,forRepertoire=false){
    requestCache.set(fen,request);
    try{return await request}catch(error){requestCache.delete(fen);throw error}
   };
-  const nodes=[{fen:base.fen(),path:[],firstStats:null}],leaves=[];
-  // Controlled breadth limits upstream traffic while still creating up to 50 unique lines.
-  for(let depth=0;depth<4&&nodes.length;depth++){
-   const next=[];
-   for(const node of nodes){
-    const data=await getStats(node.fen),mover=new Chess(node.fen).turn();
-    const candidates=(data.moves||[]).filter(move=>move?.uci&&moveCount(move)>0).map(move=>{
-     const total=moveCount(move),white=Number(move.white)||0,black=Number(move.black)||0,draws=Number(move.draws)||0;
-     const moverWinRate=total?((mover==="w"?white:black)+draws*.5)/total:.5;
-     const performance=Number(move.performance)||Number(move.averageOpponentRating)||1800;
-     const performanceFit=Math.max(-1,Math.min(1,(performance-1800)/400));
-     return {...move,total,moverWinRate,performance,practicalScore:Math.log1p(total)*2.5+performanceFit*.7+(moverWinRate-.5)*1.2};
-    }).sort((a,b)=>b.practicalScore-a.practicalScore||b.total-a.total).slice(0,3);
-    for(const candidate of candidates){
-     const position=new Chess(node.fen),played=position.move({from:candidate.uci.slice(0,2),to:candidate.uci.slice(2,4),promotion:candidate.uci[4]||"q"});
-     if(!played)continue;
-     const step={uci:played.from+played.to+(played.promotion||""),san:played.san,stats:candidate};
-     const path=[...node.path,step];
-     if(depth===3)leaves.push({path,firstStats:node.firstStats||candidate,source:data.source||"lichess"});
-     else next.push({fen:position.fen(),path,firstStats:node.firstStats||candidate});
-    }
-    await sleep(900);
-   }
-   nodes.splice(0,nodes.length,...next);
-  }
+  const leaves=await collectOpeningLineLeaves(variation.moves,getStats,()=>sleep(900));
   const personalGames=(games||[]).filter(game=>game?.pgn),unique=new Map(),reviews=reviewStore();
   for(const leaf of leaves){
    const full=new Chess();let valid=true;
