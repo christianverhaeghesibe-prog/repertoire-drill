@@ -1356,7 +1356,7 @@ function practiseOpeningVariationCard(variation){
  // Opening Library is browse-and-add only. Training is started from Repertoire.
  saveOpeningVariationCard(variation);
 }
-function goToOpeningLibrary(){setSelectedOpening(null);setOpeningDetailReturn(false);setPage("openings");setMobile(false)}
+function goToOpeningLibrary(){setSelectedOpening(null);setSelectedOpeningVariation(null);setOpeningDetailReturn(false);setOpeningVariationReturnPage("openings");setOpeningVariationCards([]);setOpeningVariationPageError("");setOpeningVariationPageBusy(false);setOpeningVariationLines([]);setOpeningVariationLinesError("");setOpeningVariationLinesBusy(false);setOpeningVariationLinePage(0);setRepertoireLineSelection([]);setOpeningStats(null);setOpeningVariations([]);setOpeningEngineResults({});setOpeningEngineBusy(false);setOpeningEngineProgress(0);setActiveOpeningVariation(null);setPage("openings");setMobile(false)}
  async function openLibraryOpening(item){
  setSelectedOpening(item);setOpeningStats(null);setOpeningVariations([]);setOpeningEngineResults({});setOpeningEngineBusy(false);setOpeningEngineProgress(0);setActiveOpeningVariation(null);setOpeningStatsBusy(true);
  const requestWithRetry=async(url,options={},attempts=3)=>{
