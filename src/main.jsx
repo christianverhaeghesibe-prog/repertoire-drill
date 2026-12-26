@@ -385,14 +385,14 @@ async function runStockfish19Review(reviewData,onProgress=()=>{},maxPositions=12
     const onMessage=event=>{
      const line=String(event.data||"");
      if(line.startsWith("info ")&&/\\bscore\\s+(?:cp|mate)\\s+-?\\d+/.test(line)){
-      const depth=Number(line.match(/\\bdepth\\s+(\\d+)/)?.[1]||0);
-      const cp=line.match(/\\bscore\\s+cp\\s+(-?\\d+)/);
-      const mate=line.match(/\\bscore\\s+mate\\s+(-?\\d+)/);
-      const sideToWhite=fen.split(/\\s+/)[1]==="b"?-1:1;
+      const depth=Number(line.match(/\bdepth\s+(\d+)/)?.[1]||0);
+      const cp=line.match(/\bscore\s+cp\s+(-?\d+)/);
+      const mate=line.match(/\bscore\s+mate\s+(-?\d+)/);
+      const sideToWhite=fen.split(/\s+/)[1]==="b"?-1:1;
       const rawScore=cp?Number(cp[1])/100:mate?(Number(mate[1])>0?100:-100):null;
       const score=rawScore===null?null:rawScore*sideToWhite;
-      const pvMatch=line.match(/\\bpv\\s+(.+)$/);
-      const pv=pvMatch?pvMatch[1].trim().split(/\\s+/).filter(Boolean):[];
+      const pvMatch=line.match(/\bpv\s+(.+)$/);
+      const pv=pvMatch?pvMatch[1].trim().split(/\s+/).filter(Boolean):[];
       if(score!==null&&(!latest||depth>=latest.depth)){
        latest={score,cp:cp?Number(cp[1])*sideToWhite:null,mate:mate?Number(mate[1])*sideToWhite:null,bestMove:pv[0]||null,pv,depth,source:"Stockfish 19 Lite"};
       }
@@ -1151,8 +1151,8 @@ async function loadOpeningVariationLines(variation){
      const onMessage=e=>{
       const message=String(e.data||"");
       if(message.startsWith("info depth ")){
-       const depth=Number(message.match(/\\bdepth\\s+(\\d+)/)?.[1]||0),cp=message.match(/\\bscore\\s+cp\\s+(-?\\d+)/),mate=message.match(/\\bscore\\s+mate\\s+(-?\\d+)/),pv=message.match(/\\bpv\\s+(.+)$/);
-       if(cp||mate){const stm=fen.split(" ")[1]==="b"?-1:1,whiteScore=cp?Number(cp[1])/100*stm:(Number(mate[1])>0?100:-100)*stm,score=selectedOpening.side==="Black"?-whiteScore:whiteScore;if(!latest||depth>=latest.depth)latest={score,depth,bestMove:pv?.[1]?.split(/\\s+/)[0]||null}}
+       const depth=Number(message.match(/\bdepth\s+(\d+)/)?.[1]||0),cp=message.match(/\bscore\s+cp\s+(-?\d+)/),mate=message.match(/\bscore\s+mate\s+(-?\d+)/),pv=message.match(/\bpv\s+(.+)$/);
+       if(cp||mate){const stm=fen.split(" ")[1]==="b"?-1:1,whiteScore=cp?Number(cp[1])/100*stm:(Number(mate[1])>0?100:-100)*stm,score=selectedOpening.side==="Black"?-whiteScore:whiteScore;if(!latest||depth>=latest.depth)latest={score,depth,bestMove:pv?.[1]?.split(/\s+/)[0]||null}}
       }else if(message.startsWith("bestmove "))done(resolve,latest);
      };
      const onError=()=>done(reject,Error("Stockfish stopped during practice-line review."));
