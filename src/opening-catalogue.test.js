@@ -51,7 +51,7 @@ test("rejects incomplete or duplicate practice catalogues", () => {
   assert.match(validateOpeningPracticeLines([line("a", prefix + " 3. Bb5 a6")], prefix, 2).reason, /exactly 2/);
   assert.match(validateOpeningPracticeLines([
     line("same", prefix + " 3. Bb5 a6"),
-    line("same", prefix + " 3. Bc4 Nf6"),
+    line("same", prefix + " 3. Bc4 Nf6 4. d3 Bc5"),
   ], prefix, 2).reason, /duplicate line keys/);
 });
 
