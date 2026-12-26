@@ -2551,7 +2551,7 @@ body:has(.app-shell.opening-drill-mode){background:#10131b!important;overflow-x:
 .mw-motion-arcade{animation-name:mw-piece-arcade!important;animation-timing-function:cubic-bezier(.2,1.5,.4,1)!important}
 .mw-motion-dynamic{animation-name:mw-piece-dynamic!important;animation-timing-function:cubic-bezier(.15,.9,.2,1)!important}
 @keyframes mw-piece-natural{from{opacity:.35;translate:0 -10px;scale:.88}to{opacity:1;translate:0 0;scale:1}}
-@keyframes mw-piece-arcade{0%{opacity:.2;transform:rotate(calc(var(--piece-flip,0deg) - 14deg)) scale(.55)}70%{opacity:1;transform:rotate(calc(var(--piece-flip,0deg) + 4deg)) scale(1.13)}100%{transform:rotate(var(--piece-flip,0deg)) scale(1)}}
+@keyframes mw-piece-arcade{0%{opacity:.2;transform:scale(.88)}70%{opacity:1;transform:scale(1.04)}100%{transform:scale(1)}}
 @keyframes mw-piece-dynamic{0%{opacity:.25;translate:0 -17px;scale:.72}58%{opacity:1;translate:0 4px;scale:1.12}100%{translate:0 0;scale:1}}
 .mw-animation-test-button{margin-top:12px;padding:10px 15px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--text);font-weight:700;cursor:pointer}
 .mw-line-celebration{margin:12px auto;padding:16px;border-radius:12px;text-align:center;font-weight:800;animation:mw-celebration-pop .45s cubic-bezier(.2,1.2,.3,1) both}
@@ -6203,3 +6203,7 @@ html body #root .app-shell .page-content select option{
 .zh-analysis-redesign .micro{font-size:10px;line-height:1.5;color:var(--muted)}
 @media(max-width:900px){.zh-analysis-workspace{grid-template-columns:minmax(0,1fr) minmax(260px,.78fr)}.zh-analysis-board-wrap{padding:6px}}
 @media(max-width:700px){.zh-analysis-header{flex-wrap:wrap}.zh-analysis-match{order:-1;flex-basis:100%}.zh-analysis-workspace{grid-template-columns:1fr}.zh-analysis-side{display:grid;grid-template-columns:1fr}.zh-analysis-moves{min-height:260px}.zh-analysis-move-scroll{max-height:360px}.zh-analysis-board-wrap{padding:4px}.zh-analysis-nav{gap:5px}.zh-analysis-nav>span{order:-1;flex-basis:100%}}
+
+/* Keep moving pieces upright on rotated boards; movement animation must never spin chessmen. */
+.app-shell .board-animation-layer.flipped .chess-piece-svg{transform:rotate(180deg)!important;}
+.app-shell .board-animation-layer .chess-piece-svg{transform-origin:center;backface-visibility:hidden;}
