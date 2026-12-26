@@ -36,6 +36,21 @@ test("expands a branching opening into at least 50 unique legal continuation can
   const keys = leaves.map(leaf => leaf.path.map(move => move.uci).join("-"));
   assert.equal(new Set(keys).size, keys.length);
   assert.ok(leaves.every(leaf => leaf.path.length === 4));
+  const lines = leaves.slice(0, 50).map((leaf, index) => {
+    const game = new Chess();
+    game.loadPgn(prefix);
+    for (const step of leaf.path) {
+      const move = game.move({
+        from: step.uci.slice(0, 2),
+        to: step.uci.slice(2, 4),
+        promotion: step.uci[4] || "q",
+      });
+      assert.ok(move, "Every generated continuation move must be legal.");
+    }
+    return { id: "generated-" + index, lineKey: "generated-" + index, moves: game.pgn() };
+  });
+  const validated = validateOpeningPracticeLines(lines, prefix, 50);
+  assert.equal(validated.valid, true, validated.reason);
 });
 
 test("accepts unique legal lines that continue the exact selected variation", () => {
