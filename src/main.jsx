@@ -323,18 +323,18 @@ function buildMoveSupercoach(reviewData,reviewAnalysis,ply){
  else if(move.piece==="p")why="A pawn move changes the pawn structure permanently. It may claim space, open a line, support a piece, or create a weakness on the squares it leaves behind.";
  else if(move.piece==="n"||move.piece==="b")why="You develop a "+pieceNames[move.piece]+" to "+move.to+". Consider the squares it controls, the pieces it attacks, and whether it can be challenged or exchanged.";
  else why="You reposition your "+pieceNames[move.piece]+" to "+move.to+". Rooks and queens are strongest when their lines are open and they coordinate with other pieces.";
- let judgement=finding?.kind||"Not evaluated",engine=""; 
- if(finding?.kind==="Blunder")engine="Stockfish marks this as a blunder. The move gives up approximately "+Math.round((finding.loss||0)*100)+" centipawns compared with the best continuation. Look first for the opponent's forcing checks, captures, and threats.";
- else if(finding?.kind==="Mistake")engine="Stockfish marks this as a mistake, with an estimated loss of "+Math.round((finding.loss||0)*100)+" centipawns. The position remains playable, but a stronger continuation was available.";
- else if(finding?.kind==="Inaccuracy")engine="This is an inaccuracy: the engine sees a more precise move, although the practical damage is smaller than a mistake or blunder.";
- else if(finding?.kind==="Best move")engine="This move matches the engine's top choice in the analysed position.";
- else if(finding?.kind==="Good move")engine="This is a sound move according to the available engine evaluation.";
+ let judgement=finding?.kind||"Not evaluated",engine="",engineName=finding?.source||"The engine"; 
+ if(finding?.kind==="Blunder")engine=engineName+" marks this as a blunder. The move gives up approximately "+Math.round((finding.loss||0)*100)+" centipawns compared with the best continuation. Look first for the opponent's forcing checks, captures, and threats.";
+ else if(finding?.kind==="Mistake")engine=engineName+" marks this as a mistake, with an estimated loss of "+Math.round((finding.loss||0)*100)+" centipawns. The position remains playable, but a stronger continuation was available.";
+ else if(finding?.kind==="Inaccuracy")engine="This is an inaccuracy: "+engineName+" sees a more precise move, although the practical damage is smaller than a mistake or blunder.";
+ else if(finding?.kind==="Best move")engine="This move matches "+engineName+"'s top choice in the analysed position.";
+ else if(finding?.kind==="Good move")engine="This is a sound move according to "+engineName+" evaluation.";
  else engine="This move has not received a complete engine judgement. Treat the strategic explanation as guidance, not a confirmed engine verdict.";
  let alternative="No best continuation was recorded for this move.";
  if(finding?.bestLine?.length){try{const g=new Chess(reviewData.positions[ply-1]);const san=[];for(const uci of finding.bestLine.slice(0,6)){const m=g.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]||"q"});if(!m)break;san.push(m.san)}if(san.length)alternative="Engine's principal variation: "+san.join(" ")+". This is a sample continuation, not a forced line in every position."}catch{}}
  else if(finding?.bestMove){try{const g=new Chess(reviewData.positions[ply-1]);const m=g.move({from:finding.bestMove.slice(0,2),to:finding.bestMove.slice(2,4),promotion:finding.bestMove[4]||"q"});if(m)alternative="The engine's top alternative was "+m.san+". Compare what this move threatens and what it leaves defended."}catch{}}
  let evalText="Engine evaluation unavailable for this position.";
- if(before?.score!==undefined&&after?.score!==undefined)evalText="Position evaluation: "+(before.score>0?"+":"")+before.score.toFixed(2)+" before the move and "+(after.score>0?"+":"")+after.score.toFixed(2)+" after it (White's perspective).";
+ if(before?.score!==null&&before?.score!==undefined&&after?.score!==null&&after?.score!==undefined)evalText="Position evaluation: "+(before.score>0?"+":"")+before.score.toFixed(2)+" before the move and "+(after.score>0?"+":"")+after.score.toFixed(2)+" after it (White's perspective). Source: "+(before.source||after.source||"engine")+".";
  const lesson=finding?.kind==="Blunder"||finding?.kind==="Mistake"?"Pause before committing: list your opponent's checks, captures, and threats, then check whether your intended move allows one.":move.captured?"After every capture, calculate the likely recapture and compare the value and safety of the pieces involved.":move.piece==="p"?"Before pushing a pawn, check which squares become weaker and whether the pawn can be defended.":"Ask what changed after the move: which squares, threats, and pieces became more or less important?";
  return{title:side+" played "+move.san,judgement,why,engine,alternative,evalText,lesson};
 }
