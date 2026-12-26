@@ -1053,12 +1053,17 @@ async function openLibraryVariationPage(item,returnPage="openings"){
    if(!complete.move({from:root.uci.slice(0,2),to:root.uci.slice(2,4),promotion:root.uci[4]||"q"}))continue;
    if(!complete.move({from:reply.uci.slice(0,2),to:reply.uci.slice(2,4),promotion:reply.uci[4]||"q"}))continue;
    const total=(root.white||0)+(root.draws||0)+(root.black||0);
-   const label=replyStats?.opening?.name||("Popular continuation · "+root.san+" "+reply.san);
-   const card=makeCard(label,complete.pgn(),"A popular, legal continuation built from the Lichess Masters Opening Explorer.",total,candidates.length);
-   if(card)candidates.push(card);
+   const lichessName=String(replyStats?.opening?.name||"").trim();
+   const label=lichessName&&lichessName.toLowerCase()!==String(item.name).toLowerCase()
+    ?lichessName
+    :"Variation · "+root.san+" "+reply.san;
+   const branchKey=complete.history({verbose:true}).map(move=>move.from+move.to+(move.promotion||"")).join("-");
+   if(candidates.some(card=>card.branchKey===branchKey))continue;
+   const card=makeCard(label,complete.pgn(),"A distinct, legal variation branch selected from Lichess Masters game statistics.",total,candidates.length);
+   if(card){card.branchKey=branchKey;candidates.push(card);}
    if(candidates.length>=2)break;
   }
-  if(!candidates.length)throw Error("No verified master-game continuations were found for this opening yet.");
+  if(candidates.length!==2)throw Error("Lichess did not return two distinct, verifiable variations for this opening. Please try again later.");
   setOpeningVariationCards(candidates);
  }catch(error){setOpeningVariationPageError(error?.message||"Couldn't load opening variations. Please try again.");}
  finally{setOpeningVariationPageBusy(false)}
@@ -1107,7 +1112,7 @@ async function loadOpeningVariationLines(variation,forRepertoire=false){
   // The shared Supabase catalogue is the primary source: ordinary drills do not call Lichess.
   try{
    const stored=await supabase.from("opening_practice_lines").select("lines,updated_at").eq("opening_id",String(selectedOpening.id)).eq("variation_key",String(variation.key)).eq("rating_band","1800").maybeSingle();
-   if(!stored.error&&Array.isArray(stored.data?.lines)&&stored.data.lines.length){
+   if(!stored.error&&Array.isArray(stored.data?.lines)&&stored.data.lines.length===50&&new Set(stored.data.lines.map(line=>line.lineKey)).size===50){
     const blocked=await supabase.from("opening_line_blocks").select("line_key");
     if(!blocked.error){
      const blockedKeys=new Set((blocked.data||[]).map(row=>row.line_key));
@@ -1118,7 +1123,7 @@ async function loadOpeningVariationLines(variation,forRepertoire=false){
     }
    }
   }catch{}
-  try{const saved=JSON.parse(storageGet(cacheKey)||"null");if(Array.isArray(saved?.lines)&&saved.lines.length){cachedLines=saved.lines;if(Date.now()-(Number(saved.savedAt)||0)<7*24*60*60*1000){setOpeningVariationLines(saved.lines);setOpeningVariationLinesBusy(false);return;}}}catch{}
+  try{const saved=JSON.parse(storageGet(cacheKey)||"null");if(Array.isArray(saved?.lines)&&saved.lines.length===50&&new Set(saved.lines.map(line=>line.lineKey)).size===50){cachedLines=saved.lines;if(Date.now()-(Number(saved.savedAt)||0)<7*24*60*60*1000){setOpeningVariationLines(saved.lines);setOpeningVariationLinesBusy(false);return;}}}catch{}
   const requestCache=new Map();
   const getStats=async fen=>{
    if(requestCache.has(fen))return requestCache.get(fen);
@@ -1182,12 +1187,12 @@ async function loadOpeningVariationLines(variation,forRepertoire=false){
    unique.set(lineKey,{id:"lichess-"+leaf.path.map(move=>move.uci).join("-"),key:"practice-"+unique.size,lineKey,name:tactical?"Practical line · tactical idea":"Practical human continuation",moves:pgn,previewFen:preview.fen(),moveText:history.map((move,i)=>(i%2===0?Math.floor(i/2)+1+". ":"")+(i%2===1?" ":"")+move.san).join(" "),tactical,games:leaf.firstStats?.total||0,averageRating:Math.round(performance),humanWinRate,practicalScore,personalGames:personalCount,source:leaf.source,review:reviews[lineKey]||{},engineScore:null,engineDepth:0,engineBestMove:null,description:"A legal continuation sampled from common Lichess human replies in the 1800 rating band. Human popularity and engine strength are shown as separate signals."});
   }
   let available=[...unique.values()].sort((a,b)=>b.practicalScore-a.practicalScore||b.games-a.games).slice(0,50);
-  if(!available.length)throw Error("Lichess returned no playable continuations for this variation.");
+  if(available.length<50)throw Error("Lichess returned only "+available.length+" unique legal lines for this variation. ZeroHero will not label an incomplete set as 50 lines.");
   const blockedResult=await supabase.from("opening_line_blocks").select("line_key");
   if(blockedResult.error)throw Error("The line moderation service is temporarily unavailable.");
   const blockedKeys=new Set((blockedResult.data||[]).map(row=>row.line_key));
   available=available.filter(line=>!blockedKeys.has(line.lineKey));
-  if(!available.length)throw Error("No approved lines are available for this variation yet.");
+  if(available.length<50)throw Error("After moderation, only "+available.length+" of the 50 required lines remain available. Please retry later.");
   available.sort((a,b)=>{
    const ar=reviews[a.lineKey]||{},br=reviews[b.lineKey]||{},ad=Number(ar.dueAt)||0,bd=Number(br.dueAt)||0;
    return (ad<=Date.now()?0:1)-(bd<=Date.now()?0:1)||(Number(br.lapses)||0)-(Number(ar.lapses)||0)||b.practicalScore-a.practicalScore;
