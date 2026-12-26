@@ -1982,7 +1982,7 @@ return <div className={"app-shell "+(sidebarCollapsed?"sidebar-collapsed ":"")+(
  </section>}
 {page==="opening-variations"&&selectedOpening&&<section className="zh-opening-variations-page">
  <div className="zh-opening-variations-top"><button className="chip" onClick={()=>{setPage(openingVariationReturnPage);setSelectedOpening(null)}}><ArrowRight size={14} style={{transform:"rotate(180deg)"}}/> Back to {openingVariationReturnPage==="repertoire"?"Repertoire":"Opening Library"}</button><div className="zh-opening-variations-top-actions"><span>{selectedOpening.eco} · PLAY AS {selectedOpening.side.toUpperCase()}</span><button className="chip" onClick={()=>{setPage("openings");openLibraryOpening(selectedOpening)}}>Full opening analysis <ChevronRight size={14}/></button></div></div>
- <Heading eyebrow="OPENING VARIATIONS" title={selectedOpening.name} description="Explore each variation, then build practical training lines from human Lichess game statistics."/>
+ <Heading eyebrow="OPENING VARIATIONS" title={selectedOpening.name} description="Browse the variations and add the ones you want to keep in your Repertoire. Training is available from Repertoire." />
  {openingVariationPageBusy?<div className="card zh-opening-variations-loading"><span className="opening-loading-pulse"/><b>Finding popular variations</b><p>Checking legal move sequences and master-game data…</p></div>:openingVariationPageError?<div className="card zh-opening-variations-error"><b>Variations are temporarily unavailable</b><p>{openingVariationPageError}</p><button className="primary" onClick={()=>openLibraryVariationPage(selectedOpening)}>Try again</button></div>:<div className="zh-opening-variation-grid">{openingVariationCards.map((variation,index)=>{
   const savedId="library-"+selectedOpening.id+"-variation-"+variation.key;
   const isSaved=repertoire.some(entry=>entry.id===savedId);
@@ -1991,7 +1991,7 @@ return <div className={"app-shell "+(sidebarCollapsed?"sidebar-collapsed ":"")+(
    <div className="zh-opening-variation-board"><Board fen={variation.previewFen} disabled orientation={selectedOpening.side}/></div>
    <div className="zh-opening-variation-moves"><small>MOVE SEQUENCE</small><p>{variation.moveText}</p></div>
    <p className="zh-opening-variation-description">{variation.description}</p>
-   <div className="zh-opening-variation-actions">{openingVariationReturnPage==="repertoire"?<><button className="primary" onClick={()=>startSelectedRepertoireVariationTrainer(variation)}><Target size={14}/> Opening Trainer</button><button className="chip" onClick={()=>loadOpeningVariationLines(variation,true)}><Library size={14}/> Select lines</button></>:<button className="primary" onClick={()=>practiseOpeningVariationCard(variation)}><Target size={14}/> Practice all 50 lines</button>}</div>
+   <div className="zh-opening-variation-actions">{openingVariationReturnPage==="repertoire"?<><button className="primary" onClick={()=>startSelectedRepertoireVariationTrainer(variation)}><Target size={14}/> Opening Trainer</button><button className="chip" onClick={()=>loadOpeningVariationLines(variation,true)}><Library size={14}/> Select lines</button></>:<button className={isSaved?"chip active":"primary"} disabled={isSaved} onClick={()=>saveOpeningVariationCard(variation)}>{isSaved?<><Check size={14}/> Added to Repertoire</>:<><Plus size={14}/> Add to Repertoire</>}</button>}</div>
   </article>
  })}</div>}
 </section>}
