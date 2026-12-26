@@ -1083,6 +1083,12 @@ async function loadOpeningVariationLines(variation,forRepertoire=false){
  if(!selectedOpening||!variation?.moves)return;
  const destinationPage=forRepertoire?"repertoire-line-picker":"opening-variation-lines";
  if(forRepertoire)setRepertoireLineSelection([]);
+ const restoreSavedSelections=lines=>{
+  if(!forRepertoire)return;
+  const prefix="library-"+selectedOpening.id+"-variation-"+variation.key+"-practice-";
+  const savedIds=new Set(repertoire.filter(item=>item.id?.startsWith(prefix)).map(item=>String(item.id).slice(prefix.length)));
+  setRepertoireLineSelection(lines.filter(line=>savedIds.has(String(line.id))).map(line=>String(line.id)));
+ };
  if(selectedOpening.id==="petrov"&&variation.name==="Damiano Variation"){
   setSelectedOpeningVariation(variation);setOpeningVariationLines([]);setOpeningVariationLinesError("");setOpeningVariationLinePage(0);setOpeningLineMode("all");setOpeningVariationLinesBusy(true);setPage(destinationPage);
   try{
@@ -1097,7 +1103,7 @@ async function loadOpeningVariationLines(variation,forRepertoire=false){
    const reviews=(()=>{try{return JSON.parse(storageGet("mw-practice-lines-reviews")||"{}")}catch{return{}}})();
    const checked=validation.lines.map(line=>({...line,review:reviews[line.lineKey]||line.review||{}}));
    checked.sort((a,b)=>(Number(b.practicalScore)||0)-(Number(a.practicalScore)||0)||(Number(b.games)||0)-(Number(a.games)||0));
-   setOpeningVariationLines(checked);
+   setOpeningVariationLines(checked);restoreSavedSelections(checked);
   }catch(error){setOpeningVariationLinesError(error?.message||"The prepared practice catalogue could not be loaded.");}
   finally{setOpeningVariationLinesBusy(false)}
   return;
@@ -1122,11 +1128,11 @@ async function loadOpeningVariationLines(variation,forRepertoire=false){
      const reviews=reviewStore();
      const savedLines=stored.data.lines.filter(line=>!blockedKeys.has(line.lineKey)).map(line=>({...line,review:reviews[line.lineKey]||line.review||{}}));
      savedLines.sort((a,b)=>{const ar=reviews[a.lineKey]||{},br=reviews[b.lineKey]||{},ad=Number(ar.dueAt)||0,bd=Number(br.dueAt)||0;return (ad<=Date.now()?0:1)-(bd<=Date.now()?0:1)||(Number(br.lapses)||0)-(Number(ar.lapses)||0)||(Number(b.practicalScore)||0)-(Number(a.practicalScore)||0)});
-     if(savedLines.length===50){setOpeningVariationLines(savedLines);try{storageSet(cacheKey,JSON.stringify({savedAt:Date.now(),lines:savedLines}))}catch{}setOpeningVariationLinesBusy(false);return;}
+     if(savedLines.length===50){setOpeningVariationLines(savedLines);restoreSavedSelections(savedLines);try{storageSet(cacheKey,JSON.stringify({savedAt:Date.now(),lines:savedLines}))}catch{}setOpeningVariationLinesBusy(false);return;}
     }
    }
   }catch{}
-  try{const saved=JSON.parse(storageGet(cacheKey)||"null");if(validateOpeningPracticeLines(saved?.lines,variation.moves,50).valid){cachedLines=saved.lines;if(Date.now()-(Number(saved.savedAt)||0)<7*24*60*60*1000){setOpeningVariationLines(saved.lines);setOpeningVariationLinesBusy(false);return;}}}catch{}
+  try{const saved=JSON.parse(storageGet(cacheKey)||"null");if(validateOpeningPracticeLines(saved?.lines,variation.moves,50).valid){cachedLines=saved.lines;if(Date.now()-(Number(saved.savedAt)||0)<7*24*60*60*1000){setOpeningVariationLines(saved.lines);restoreSavedSelections(saved.lines);setOpeningVariationLinesBusy(false);return;}}}catch{}
   const requestCache=new Map();
   const getStats=async fen=>{
    if(requestCache.has(fen))return requestCache.get(fen);
@@ -1246,12 +1252,12 @@ async function loadOpeningVariationLines(variation,forRepertoire=false){
    }
   }catch(engineError){/* Human-game lines remain usable if engine review is unavailable. */}
   finally{if(worker)worker.terminate()}
-  setOpeningVariationLines(available);
+  setOpeningVariationLines(available);restoreSavedSelections(available);
   try{storageSet(cacheKey,JSON.stringify({savedAt:Date.now(),lines:available}))}catch{}
   // Save the generated catalogue once. Only admins can write; every visitor can read it.
   try{await supabase.from("opening_practice_lines").upsert({opening_id:String(selectedOpening.id),variation_key:String(variation.key),rating_band:"1800",lines:available,updated_at:new Date().toISOString()},{onConflict:"opening_id,variation_key,rating_band"})}catch{}
  }catch(error){
-  if(cachedLines?.length){setOpeningVariationLines(cachedLines);setOpeningVariationLinesError("");}
+  if(cachedLines?.length){setOpeningVariationLines(cachedLines);restoreSavedSelections(cachedLines);setOpeningVariationLinesError("");}
   else setOpeningVariationLinesError(error?.message||"Couldn't load practical lines. Please try again.");
  }finally{setOpeningVariationLinesBusy(false)}
 }
