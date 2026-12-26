@@ -217,7 +217,7 @@ begin
   update public.world_championships
     set bracket = jsonb_set(v_event.bracket, '{rounds}', v_rounds, false),
         status = case
-          when p_round = v_round_count - 1 then 'completed'
+          when p_round = coalesce((v_event.bracket->>'finalRound')::integer, v_round_count - 1) then 'completed'
           else status
         end,
         updated_at = now()
