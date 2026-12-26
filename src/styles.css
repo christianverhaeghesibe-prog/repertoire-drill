@@ -6308,3 +6308,32 @@ html body #root .app-shell .page-content select option{
 .zh-opening-lines-filter .toolbar{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 @media(max-width:700px){.zh-repertoire-opening-card{flex-basis:82vw}.zh-repertoire-carousel-controls{width:100%;justify-content:flex-end}.zh-repertoire-carousel-controls>span{margin-right:auto}.zh-opening-lines-filter{align-items:flex-start;flex-direction:column}.zh-opening-lines-filter .toolbar{justify-content:flex-start;width:100%}}
 @media(prefers-reduced-motion:reduce){.zh-repertoire-carousel,.zh-repertoire-opening-card{scroll-behavior:auto;transition:none}}
+
+
+/* Opening Library — workplace-style horizontal carousel with the library's real board previews. */
+.zh-library-carousel-section{margin-top:16px;display:grid;gap:12px;min-width:0}
+.zh-library-carousel-head{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:4px 2px}
+.zh-library-carousel-head>div:first-child{display:grid;gap:4px;min-width:0}
+.zh-library-carousel-head>div:first-child small{font:800 9px "DM Mono",monospace;letter-spacing:.13em;color:#c1a8ff}
+.zh-library-carousel-head>div:first-child b{font-size:16px}
+.zh-library-carousel-head>div:first-child span{font-size:11px;color:var(--muted,#a9b3c5);line-height:1.5}
+.zh-library-carousel-controls{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.zh-library-carousel-controls>span{font-size:10px;color:var(--muted,#9ba8bd);margin-right:4px}
+.zh-library-carousel-controls button{width:36px;height:36px;flex:0 0 36px;border:1px solid rgba(169,153,220,.3);border-radius:50%;background:#151d32;color:#fff;font-size:24px;line-height:1;cursor:pointer}
+.zh-library-carousel-controls button:hover{background:#30234e;border-color:#a98bff}
+.zh-library-opening-carousel{display:flex;gap:15px;overflow-x:auto;overflow-y:hidden;padding:5px 2px 17px;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;scrollbar-width:thin;scrollbar-color:#66528f transparent}
+.zh-library-opening-carousel:focus-visible{outline:2px solid #a98bff;outline-offset:4px;border-radius:15px}
+.zh-library-opening-card{display:flex;flex:0 0 clamp(300px,36%,430px);flex-direction:column;gap:0;min-width:0;overflow:hidden;padding:12px;border:1px solid var(--line,rgba(169,153,220,.2));border-radius:16px;background:linear-gradient(145deg,rgba(31,28,53,.96),rgba(17,23,39,.98));color:var(--text,#f3f0ff);text-align:left;cursor:pointer;scroll-snap-align:start;transition:transform .18s,border-color .18s,box-shadow .18s}
+.zh-library-opening-card:hover{transform:translateY(-3px);border-color:rgba(178,143,255,.72);box-shadow:0 15px 34px rgba(0,0,0,.24)}
+.zh-library-opening-board{display:block;width:100%;overflow:hidden;border-radius:10px;background:#111827}
+.zh-library-opening-board .board-wrap,.zh-library-opening-board .board{width:100%;max-width:100%;margin:0 auto}
+.zh-library-opening-copy{display:grid;gap:7px;padding:13px 3px 4px}
+.zh-library-opening-copy>small{font:800 9px "DM Mono",monospace;letter-spacing:.1em;color:#c1a8ff}
+.zh-library-opening-copy>b{font-size:18px;line-height:1.2}
+.zh-library-opening-copy>span{font-size:11px;color:var(--muted,#a9b3c5)}
+.zh-library-opening-copy>p{min-height:48px;margin:0;color:var(--muted,#a9b3c5);font-size:11px;line-height:1.5}
+.zh-library-opening-copy>em{display:flex;align-items:center;gap:5px;margin-top:3px;color:#d9caff;font-size:10px;font-style:normal;font-weight:800;letter-spacing:.04em}
+.zh-library-carousel-hint{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:0;color:var(--muted,#929bb0);font:800 9px "DM Mono",monospace;letter-spacing:.16em}
+.zh-library-carousel-hint span{color:#b79aff;font-size:15px}
+@media(max-width:700px){.zh-library-carousel-head{align-items:flex-start;flex-direction:column}.zh-library-carousel-controls{width:100%;justify-content:flex-end}.zh-library-carousel-controls>span{margin-right:auto}.zh-library-opening-card{flex-basis:82vw}}
+@media(prefers-reduced-motion:reduce){.zh-library-opening-carousel,.zh-library-opening-card{scroll-behavior:auto;transition:none}}
