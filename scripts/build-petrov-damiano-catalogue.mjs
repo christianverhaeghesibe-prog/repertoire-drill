@@ -4,19 +4,8 @@ import { Chess } from "chess.js";
 
 const output = join(process.cwd(), "public/data/opening-practice/petrov-damiano-1800.json");
 
-// Read local StackBlitz/Vite env files for this build-time generator only.
-for (const file of [".env", ".env.local", ".env.development", ".env.development.local"]) {
-  try {
-    const source = await readFile(join(process.cwd(), file), "utf8");
-    for (const raw of source.split(/\r?\n/)) {
-      const match = raw.match(/^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$/);
-      if (!match || process.env[match[1]] !== undefined) continue;
-      let value = match[2];
-      if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) value = value.slice(1, -1);
-      process.env[match[1]] = value;
-    }
-  } catch {}
-}
+// Lichess Opening Explorer's aggregate database endpoint is public.
+// A token may be supplied for environments that have one, but it is optional.
 const token = process.env.LICHESS_API_TOKEN;
 const basePgn = "1. e4 e5 2. Nf3 Nf6 3. Nxe5 Nxe4";
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -37,9 +26,6 @@ if (await existingCatalogueIsValid() && process.env.FORCE_REBUILD_PETROV_CATALOG
   console.log("Using the existing verified Petrov–Damiano catalogue (50 legal lines).");
   process.exit(0);
 }
-if (!token) {
-  throw new Error("Cannot build the Petrov–Damiano catalogue: add LICHESS_API_TOKEN to .env.local (StackBlitz) or the build environment.");
-}
 
 const base = new Chess();
 base.loadPgn(basePgn);
@@ -58,7 +44,7 @@ async function explorer(fen) {
   for (let attempt = 0; attempt < 5; attempt++) {
     try {
       const response = await fetch(url, {
-        headers: { Accept: "application/json", Authorization: "Bearer " + token },
+        headers: token ? { Accept: "application/json", Authorization: "Bearer " + token } : { Accept: "application/json" },
         signal: AbortSignal.timeout(15000)
       });
       if (response.ok) return await response.json();
