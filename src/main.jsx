@@ -208,7 +208,7 @@ function Board({fen,onMove,disabled=false,orientation="Black",arrows=[]}){
    {(userArrows.length>0||drawSource)&&<button type="button" title="Clear drawn arrows" onClick={()=>{setUserArrows([]);setDrawSource(null)}}><X size={14}/><span>Clear</span></button>}
   </div>
   <div className={"board"+(flipped?" flipped":"")}>{squares}</div>
-  {movingPiece&&<div className={"board-animation-layer"+(flipped?" flipped":"")} aria-hidden="true"><ChessPiece type={movingPiece.piece} pieceStyle={pieceStyle} className={(movingPiece.color==="w"?"white-piece":"black-piece")+" board-animation-piece"} /><style>{".board-animation-piece{left:"+animatedStyle.left+";top:"+animatedStyle.top+";transform:"+animatedStyle.transform+"}"}</style></div>}
+  {movingPiece&&<div className={"board-animation-layer"+(flipped?" flipped":"")} aria-hidden="true"><div className="board-animation-piece" style={animatedStyle}><ChessPiece type={movingPiece.piece} pieceStyle={pieceStyle} className={movingPiece.color==="w"?"white-piece":"black-piece"}/></div></div>}
   {allArrows.length>0&&<svg className={"board-arrows"+(flipped?" flipped":"")} viewBox="0 0 8 8" preserveAspectRatio="none" aria-label="Board arrows">
    <defs><marker id={"move-arrow-"+arrowId} markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0,0 L5,2.5 L0,5 Z" fill="#e1a62f"/></marker></defs>
    {allArrows.map((arrow,index)=>{const a=squarePosition(arrow.from),b=squarePosition(arrow.to);return <line key={index} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={index%2?"#2786c7":"#e1a62f"} strokeWidth=".13" strokeLinecap="round" opacity=".9" markerEnd={"url(#move-arrow-"+arrowId+")"}/>})}
