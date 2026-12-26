@@ -363,61 +363,51 @@ async function fetchLichessCloudEvaluation(fen){
   if(!response.ok)return null;
   const data=await response.json();
   if(!data?.found||!Array.isArray(data.pvs)||!data.pvs.length)return null;
+  // Cloud scores are normalised to White's point of view, matching the local Stockfish path.
+  const sideToWhite=String(fen).split(/\s+/)[1]==="b"?-1:1;
   const lines=data.pvs.map(line=>{
    const cp=line.cp!==null&&line.cp!==undefined&&Number.isFinite(Number(line.cp))?Number(line.cp):null;
    const mate=line.mate!==null&&line.mate!==undefined&&Number.isFinite(Number(line.mate))?Number(line.mate):null;
-   const score=cp!==null?cp/100:mate!==null?(mate>0?10:-10):null;
+   const rawScore=cp!==null?cp/100:mate!==null?(mate>0?10:-10):null;
+   const score=rawScore===null?null:rawScore*sideToWhite;
    const moves=String(line.moves||"").trim().split(/\s+/).filter(Boolean);
-   return{score,cp,mate,bestMove:moves[0]||null,pv:moves};
+   return{score,cp:cp===null?null:cp*sideToWhite,mate:mate===null?null:mate*sideToWhite,bestMove:moves[0]||null,pv:moves};
   }).filter(line=>line.score!==null);
   if(!lines.length)return null;
   return{...lines[0],lines,depth:Number(data.depth)||0,knodes:Number(data.knodes)||0,source:"Lichess Cloud"};
  }catch{return null}
 }
-async function runStockfish19Review(reviewData,onProgress,maxPositions=121,analysisDepth=16){
- const worker=new Worker("/engine/stockfish-19-lite-single.js");
- const waitForLine=(predicate,timeout=60000)=>new Promise((resolve,reject)=>{
-  const finish=(fn,value)=>{clearTimeout(timer);worker.removeEventListener("message",onMessage);worker.removeEventListener("error",onError);fn(value)};
-  const onMessage=event=>{const line=String(event.data||"");if(predicate(line))finish(resolve,line)};
-  const onError=event=>finish(reject,new Error("Stockfish could not load its browser engine files. Refresh after the latest deployment, then retry."));
-  const timer=setTimeout(()=>finish(reject,new Error("Stockfish did not initialise in time. Please retry.")),timeout);
-  worker.addEventListener("message",onMessage);worker.addEventListener("error",onError);
- });
- const sendAndWait=async(command,predicate,timeout)=>{const response=waitForLine(predicate,timeout);worker.postMessage(command);return await response};
- try{
-  await sendAndWait("uci",line=>line==="uciok",60000);
-  worker.postMessage("setoption name Hash value 48");
-  worker.postMessage("ucinewgame");
-  await sendAndWait("isready",line=>line==="readyok",30000);
-  const positions=reviewData.positions.slice(0,maxPositions),evaluations=[];
-  for(let i=0;i<positions.length;i++){
-   worker.postMessage("position fen "+positions[i]);
-   const result=await new Promise((resolve,reject)=>{
-    let latest=null;
-    const finish=(fn,value)=>{clearTimeout(timer);worker.removeEventListener("message",onMessage);worker.removeEventListener("error",onError);fn(value)};
-    const onMessage=event=>{
-     const line=String(event.data||"");
-     if(line.startsWith("info depth ")){
-      const depth=Number(line.match(/\bdepth\s+(\d+)/)?.[1]||0);
-      const cp=line.match(/\bscore\s+cp\s+(-?\d+)/),mate=line.match(/\bscore\s+mate\s+(-?\d+)/);
-      if(cp||mate){
-       const side=positions[i].split(" ")[1]==="b"?-1:1;
-       const score=cp?Number(cp[1])/100*side:Number(mate[1])>0?10*side:-10*side;
-       const pv=line.match(/\bpv\s+(.+)$/)?.[1]?.trim().split(/\s+/)||[];
-       if(!latest||depth>=latest.depth)latest={score,depth,mate:mate?Number(mate[1])*side:null,bestMove:pv[0]||null,pv};
-      }
-     }else if(line.startsWith("bestmove ")){finish(resolve,latest)}
-    };
-    const onError=()=>finish(reject,new Error("Stockfish stopped unexpectedly during analysis."));
-    const timer=setTimeout(()=>finish(reject,new Error("Stockfish analysis timed out on position "+(i+1)+".")),90000);
-    worker.addEventListener("message",onMessage);worker.addEventListener("error",onError);
-    worker.postMessage("go depth "+analysisDepth);
-   });
-   evaluations[i]=result||null;
-   onProgress(i+1,positions.length);
+async function runLichessCloudReview(reviewData,onProgress=()=>{},maxPositions=121){
+ const positions=reviewData.positions.slice(0,maxPositions);
+ const evaluations=new Array(positions.length).fill(null);
+ let cloudEvaluated=0,localEvaluated=0,cloudDone=0,engineError=null;
+ const missing=[];
+ let nextIndex=0;
+ const cloudWorker=async()=>{
+  while(true){
+   const index=nextIndex++;
+   if(index>=positions.length)return;
+   const evaluation=await fetchLichessCloudEvaluation(positions[index]);
+   if(evaluation){evaluations[index]=evaluation;cloudEvaluated++}
+   else missing.push(index);
+   cloudDone++;
+   onProgress(cloudDone,positions.length,"Lichess Cloud");
   }
-  return{evaluations,total:positions.length,limited:reviewData.positions.length>positions.length};
- }finally{worker.terminate()}
+ };
+ await Promise.all(Array.from({length:Math.min(4,positions.length)},()=>cloudWorker()));
+ if(missing.length){
+  try{
+   const localData={...reviewData,positions:missing.map(index=>positions[index])};
+   const localResult=await runStockfish19Review(localData,(done)=>onProgress(cloudDone+done,positions.length,"Stockfish"),missing.length,16);
+   localResult.evaluations.forEach((evaluation,index)=>{
+    const originalIndex=missing[index];
+    if(evaluation){evaluations[originalIndex]={...evaluation,source:"Stockfish 19 Lite"};localEvaluated++}
+   });
+  }catch(error){
+   engineError=error?.message||"Local Stockfish could not complete the remaining positions.";
+  }
+ }
+ return{evaluations,total:positions.length,limited:reviewData.positions.length>positions.length,cloudEvaluated,localEvaluated,engineError};
 }
 
 function buildWorldBracket(entries){
