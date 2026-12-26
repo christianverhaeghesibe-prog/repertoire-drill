@@ -1264,9 +1264,6 @@ function startPracticeDatabaseLine(line,index){
   });
   if(!sequence.length){flash("No playable practice lines are available in this variation.");return}
   setDrillQueue(sequence);setDrillQueueIndex(0);setDrillMissedQueue([]);setDrillQueuePhase("main");setActiveRecallSession(true);setDrillLineHadMistake(false);setPage("opening-drill");startDrill(sequence[0]);
- });
- if(!sequence.length){flash("No playable lines are available in this selection.");return}
- setDrillQueue(sequence);setDrillQueueIndex(0);setDrillMissedQueue([]);setDrillQueuePhase("main");setActiveRecallSession(true);setDrillLineHadMistake(false);setPage("opening-drill");startDrill(sequence[0]);
 }
 async function reportOpeningVariationLine(line){
  if(!line?.lineKey||!line?.id)return;
