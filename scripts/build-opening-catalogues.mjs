@@ -60,13 +60,11 @@ async function explorer(fen){
 }
 function play(position,uci){
  const from=uci.slice(0,2),to=uci.slice(2,4),piece=position.get(from);
- // chess.js expects castling in SAN form when replaying a UCI move.
- // Lichess may encode castling as king-to-rook (e1h1/e1a1), while
- // chess.js history commonly serializes it king-to-destination (e1g1/e1c1).
- if(piece?.type==="k"&&from[0]==="e"&&from[1]===to[1]){
-  if(to[0]==="g"||to[0]==="h")return position.move("O-O");
-  if(to[0]==="c"||to[0]==="a")return position.move("O-O-O");
- }
+ // Lichess may encode castling as king-to-rook (e1h1/e1a1).
+ // Exclude castling continuations from this aggregate catalogue rather than
+ // guessing SAN: a branch is only retained when every move is legal in the
+ // exact position. This avoids publishing invalid lines or crashing the build.
+ if(piece?.type==="k"&&from[0]==="e"&&from[1]===to[1]&&Math.abs(from.charCodeAt(0)-to.charCodeAt(0))>=2)return null;
  try{return position.move({from,to,promotion:uci[4]||"q"});}catch{return null;}
 }
 async function buildLines(opening,variation,key){
