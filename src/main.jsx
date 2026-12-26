@@ -2,7 +2,7 @@ import React,{useEffect,useId,useMemo,useRef,useState} from "react";
 import{createKokoroTts,createWebSpeechTts,DEFAULT_KOKORO_MODEL}from"@superactive/inbrowser-ai";
 import{createRoot}from"react-dom/client";
 import{Chess}from"chess.js";
-import{validateLichessPuzzle,playLichessPuzzleMove,normalizeLichessBatchPuzzle}from"./puzzle-logic.js";
+import{validateLichessPuzzle,playLichessPuzzleMove,normalizeLichessBatchPuzzle,getRushPuzzleDifficulty}from"./puzzle-logic.js";
 import{supabase}from"./lib/supabase.js";
 import SocialHub from "./SocialHub.jsx";
 import CommunityHub from "./CommunityHub.jsx";
@@ -613,7 +613,8 @@ async function fetchThemePuzzle(theme,difficulty="normal"){
 async function startUnlimitedPuzzle(theme="mix",difficulty){setPuzzleMode(theme==="daily"?"daily":theme==="mix"?"classic":"theme");setRushMode(0);setRushActive(false);setRushRemaining(0);setPage("puzzle-solve");await loadPuzzle(theme,difficulty)}
 function startTrainingPreset(){const difficulty=trainingIntensity==="casual"?"easier":trainingIntensity==="challenging"?"harder":trainingIntensity==="master"?"hardest":(puzzleRating<900?"easiest":puzzleRating<1200?"easier":puzzleRating<1600?"normal":puzzleRating<2000?"harder":"hardest");if(trainingFocus==="openings"){setPage("opening-study");return}if(trainingFocus==="endgames"){setPage("endgames");return}if(trainingFocus==="games"){setPage("games");return}startUnlimitedPuzzle("mix",difficulty)}
 async function fetchRushPuzzleBatch(){
- const requestUrl="/api/lichess-puzzle?mode=storm&_="+encodeURIComponent(String(Date.now())+"-"+String(puzzleLoadSequence.current));
+ const difficulty=getRushPuzzleDifficulty(rushScore);
+ const requestUrl="/api/lichess-puzzle?mode=storm&difficulty="+encodeURIComponent(difficulty)+"&_="+encodeURIComponent(String(Date.now())+"-"+String(puzzleLoadSequence.current));
  let batchFailure=null;
  try{
   const response=await fetchPuzzleResponse(requestUrl,25000);
@@ -630,11 +631,12 @@ async function fetchRushPuzzleBatch(){
    seenInResponse.add(id);
    try{valid.push(normalizeLichessBatchPuzzle(item))}catch(error){console.warn("Skipping an invalid puzzle",id,error?.message)}
   }
-  const fresh=valid.filter(item=>!RECENT_PUZZLE_IDS.has(item.puzzle.id));
-  const accepted=fresh.length?fresh:valid;
+  // Never recycle a previously seen puzzle just because the current batch
+  // happens to contain only recent IDs. Fall back to the single-puzzle feed instead.
+  const accepted=valid.filter(item=>!RECENT_PUZZLE_IDS.has(item.puzzle.id));
   accepted.sort((a,b)=>a.puzzle.rating-b.puzzle.rating);
   if(accepted.length)return accepted;
-  batchFailure=new Error("The batch contained no playable puzzles after validation.");
+  batchFailure=new Error("The batch contained no fresh playable puzzles after validation.");
  }catch(error){
   // Rate limits and configuration failures must be shown clearly; retrying
   // immediately would make the upstream service less reliable.
