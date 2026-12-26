@@ -1475,7 +1475,7 @@ return <div className={"app-shell "+(sidebarCollapsed?"sidebar-collapsed ":"")+(
    const lineIndex=openingVariationLinePage*20+index;
    const savedId="library-"+selectedOpening.id+"-variation-"+selectedOpeningVariation.key+"-master-"+lineIndex;
    const isSaved=repertoire.some(entry=>entry.id===savedId);
-   const prepared={...masterLine,key:"master-"+lineIndex,name:selectedOpening.name+" · "+selectedOpeningVariation.name+" · Line "+(lineIndex+1)};
+   const prepared={...masterLine,key:selectedOpeningVariation.key+"-master-"+lineIndex,name:selectedOpening.name+" · "+selectedOpeningVariation.name+" · Line "+(lineIndex+1)};
    return <article className="card zh-opening-master-line" key={masterLine.id||masterLine.key}>
     <div className="zh-opening-master-line-head"><b>LINE {lineIndex+1}</b>{masterLine.tactical&&<span>TACTICAL MOMENTS</span>}</div>
     <div className="zh-opening-master-line-board"><Board fen={masterLine.previewFen} disabled orientation={selectedOpening.side}/></div>
