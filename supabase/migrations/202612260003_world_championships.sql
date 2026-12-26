@@ -25,6 +25,13 @@ drop policy if exists "Signed-in players can view championships" on public.world
 create policy "Signed-in players can view championships"
   on public.world_championships for select to authenticated using (true);
 
+-- Remove any older function definitions whose return types may differ.
+drop function if exists public.create_world_championship(text);
+drop function if exists public.join_world_championship(uuid, text);
+drop function if exists public.leave_world_championship(uuid);
+drop function if exists public.start_world_championship(uuid, jsonb);
+drop function if exists public.report_world_championship_result(uuid, integer, integer, uuid, text);
+
 create or replace function public.create_world_championship(p_title text default 'World Championship')
 returns public.world_championships
 language plpgsql
