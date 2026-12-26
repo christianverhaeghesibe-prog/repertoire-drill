@@ -58,7 +58,12 @@ async function explorer(fen){
  }
  throw error||new Error("Lichess Explorer did not return data.");
 }
-function play(position,uci){return position.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]||"q"});}
+function play(position,uci){
+ const from=uci.slice(0,2);let to=uci.slice(2,4);
+ const piece=position.get(from);
+ if(piece?.type==="k"&&from[1]===to[1]&&Math.abs(from.charCodeAt(0)-to.charCodeAt(0))===3)to=to[0]>"e"?"g"+to[1]:"c"+to[1];
+ return position.move({from,to,promotion:uci[4]||"q"});
+}
 async function buildLines(opening,variation,key){
  const base=new Chess();base.loadPgn(variation.moves);
  const prefix=base.history({verbose:true}).map(move=>move.from+move.to+(move.promotion||""));
