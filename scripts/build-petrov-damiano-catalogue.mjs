@@ -64,7 +64,6 @@ async function explorer(fen) {
 
 const queue = [{ fen: base.fen(), path: [], firstStats: null }];
 const leaves = [];
-const seenPositions = new Set([base.fen()]);
 for (let depth = 0; depth < 4 && queue.length; depth++) {
   const next = [];
   for (const node of queue) {
@@ -99,12 +98,9 @@ for (let depth = 0; depth < 4 && queue.length; depth++) {
       };
       const path = [...node.path, step];
       if (depth === 3) leaves.push({ path, firstStats: node.firstStats || step.stats });
-      else if (!seenPositions.has(position.fen())) {
-        seenPositions.add(position.fen());
-        next.push({ fen: position.fen(), path, firstStats: node.firstStats || step.stats });
-      }
+      else next.push({ fen: position.fen(), path, firstStats: node.firstStats || step.stats });
     }
-    await sleep(850);
+    await sleep(1200);
   }
   queue.splice(0, queue.length, ...next);
 }
