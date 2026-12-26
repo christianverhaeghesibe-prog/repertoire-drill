@@ -6524,3 +6524,34 @@ html body #root .app-shell .page-content select option{
 .mw-opening-drill-auto-next{display:flex;flex-direction:column;gap:6px;margin-top:14px;padding:13px 15px;border:1px solid rgba(167,139,250,.28);border-left:3px solid #a78bfa;border-radius:12px;background:linear-gradient(135deg,rgba(124,87,190,.18),rgba(40,31,62,.32));}
 .mw-opening-drill-auto-next>b{font-size:13px;color:#e3d5ff;letter-spacing:.04em;}
 .mw-opening-drill-auto-next>span{font-size:12px;line-height:1.5;color:var(--muted,#b7b0c9);}
+
+
+/* Repertoire cards use the shared Board component so board and piece settings
+   stay consistent with the rest of ZeroHeroChess. */
+.zh-repertoire-selected .zh-repertoire-opening-board{
+  width:100%;
+  aspect-ratio:1;
+  overflow:hidden;
+  border-radius:12px;
+  background:var(--panel,rgba(15,20,34,.72));
+  display:grid;
+  place-items:center;
+}
+.zh-repertoire-selected .zh-repertoire-opening-board .board-wrap{
+  width:100%;
+  max-width:none;
+  margin:0;
+}
+.zh-repertoire-selected .zh-repertoire-opening-board .board{
+  width:100%;
+  max-width:none;
+  border-width:5px;
+  border-radius:8px;
+  box-shadow:0 8px 20px rgba(0,0,0,.22);
+}
+.zh-repertoire-selected .zh-repertoire-opening-board .board .square span{
+  font-size:11cqw;
+}
+@media(max-width:700px){
+  .zh-repertoire-selected .zh-repertoire-opening-board .board{border-width:4px}
+}
