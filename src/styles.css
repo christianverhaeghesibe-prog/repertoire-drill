@@ -6102,3 +6102,16 @@ html body #root .app-shell .page-content select option{
 @keyframes zh-versus-progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @media(max-width:520px){.zh-versus-content{padding:25px 16px;border-radius:18px}.zh-versus-players{gap:10px;margin:30px 0 25px}.zh-versus-avatar{width:76px;height:76px}.zh-versus-player b{font-size:14px}.zh-versus-player span{font-size:9px;letter-spacing:.07em}}
 @media(prefers-reduced-motion:reduce){.zh-versus-intro,.zh-versus-content,.zh-versus-player,.zh-versus-mark,.zh-versus-countdown,.zh-versus-progress i{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
+/* Custom Coach profile picture */
+.mw-coach-avatar-file{display:none!important}
+.zh-coach-portrait-wrap{display:flex;flex-direction:column;align-items:center;gap:9px;flex-shrink:0}
+.zh-coach-custom-portrait{width:104px;height:104px;display:block;object-fit:cover;object-position:center;border-radius:50%;border:2px solid #9bbd8c;box-shadow:0 0 0 5px #9bbd8c20}
+.zh-coach-edit-avatar{border:1px solid #9bbd8c66;background:#202b27;color:#e8f0e5;border-radius:999px;padding:7px 12px;font:inherit;font-size:12px;cursor:pointer}
+.zh-coach-edit-avatar:hover,.mw-coach-avatar-upload-actions .primary:hover{filter:brightness(1.12)}
+.zh-coach-chat-portrait{width:66px;height:66px;flex:0 0 66px}
+.zh-coach-chat-portrait .zh-coach-custom-portrait{width:66px;height:66px}
+.mw-coach-avatar-upload-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.mw-coach-avatar-upload-actions small{flex-basis:100%;color:var(--muted,#a9b3ad);font-size:12px}
+.mw-floating-coach-custom-avatar{width:54px;height:54px;display:block;object-fit:cover;object-position:center;border-radius:50%}
+@media(max-width:600px){.zh-coach-hero{gap:14px}.zh-coach-custom-portrait{width:84px;height:84px}.zh-coach-chat-portrait,.zh-coach-chat-portrait .zh-coach-custom-portrait{width:58px;height:58px}.zh-coach-chat-portrait{flex-basis:58px}}
