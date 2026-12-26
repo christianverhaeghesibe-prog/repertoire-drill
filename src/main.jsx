@@ -259,7 +259,29 @@ function getUserGameOutcome(game,lichessUsername,chessComUsername){
 function getGameTimeClass(game){const raw=String(game?.timeClass||"").toLowerCase().trim();const aliases={bullet:"bullet",ultrabullet:"bullet",blitz:"blitz",rapid:"rapid",classical:"classical",correspondence:"other",daily:"other",standard:"other"};if(aliases[raw])return aliases[raw];const pgn=String(game?.pgn||"");const header=pgn.match(/\[TimeControl\s+"([^"]+)"/i);const control=String(game?.timeControl||header?.[1]||"").trim();const match=control.match(/^(\d+)(?:\+(\d+))?/);if(match){const base=Number(match[1]),inc=Number(match[2]||0);const estimated=base+40*inc;if(estimated<=180)return"bullet";if(estimated<=600)return"blitz";if(estimated<=1800)return"rapid";return"classical"}return"other"}
 function getGameTimeMeta(game){const type=getGameTimeClass(game);const options={bullet:["🔥","Bullet"],blitz:["⚡","Blitz"],rapid:["🚀","Rapid"],classical:["♟️","Classical"],other:["🕰️","Daily / Other"]};const [emoji,label]=options[type]||options.other;return{type,emoji,label,control:game?.timeControl||label};}
 function getGameMoveCount(game){if(!game?.pgn)return null;try{const chess=new Chess();chess.loadPgn(game.pgn);return Math.ceil(chess.history().length/2)}catch{return null}}
-function getEstimatedGameAccuracy(findings,color){const scored=findings.filter(item=>item.loss!==null&&((item.ply%2===1?"white":"black")===color));if(!scored.length)return null;const total=scored.reduce((sum,item)=>sum+100*Math.exp(-0.00368208*Math.max(0,item.loss*100)),0);return Math.round(total/scored.length)}
+function lichessWinPercentFromCp(cp){
+ const bounded=Math.max(-1000,Math.min(1000,Number(cp)||0));
+ return 100/(1+Math.exp(-0.00368208*bounded));
+}
+function lichessMoveAccuracy(winLoss){
+ const loss=Math.max(0,Number(winLoss)||0);
+ return Math.max(0,Math.min(100,103.1668100711649*Math.exp(-0.04354415386753951*loss)-3.166924740191411));
+}
+function getEstimatedGameAccuracy(findings,color){
+ const scored=findings.filter(item=>item.winLoss!==null&&item.winLoss!==undefined&&((item.ply%2===1?"white":"black")===color)&&Number.isFinite(item.accuracy));
+ if(!scored.length)return null;
+ const accuracies=scored.map(item=>Math.max(0,Math.min(100,item.accuracy)));
+ const harmonic=accuracies.some(value=>value<=0)?0:accuracies.length/accuracies.reduce((sum,value)=>sum+1/value,0);
+ const windowSize=Math.max(2,Math.min(8,Math.round(scored.length/10)));
+ const weighted=scored.map((item,index)=>{
+  const window=scored.slice(Math.max(0,index-windowSize+1),index+1).map(entry=>Number(entry.winBefore)||0);
+  const mean=window.reduce((sum,value)=>sum+value,0)/Math.max(1,window.length);
+  const variance=window.reduce((sum,value)=>sum+(value-mean)**2,0)/Math.max(1,window.length);
+  return{accuracy:accuracies[index],weight:Math.max(.5,Math.min(12,Math.sqrt(variance)))};
+ });
+ const volatilityMean=weighted.reduce((sum,item)=>sum+item.accuracy*item.weight,0)/weighted.reduce((sum,item)=>sum+item.weight,0);
+ return Math.round(Math.max(0,Math.min(100,(volatilityMean+harmonic)/2)));
+}
 function reviewCoachText(reviewData,reviewAnalysis,reviewPly){
  if(!reviewData)return "Load a game to begin the review.";
  if(reviewPly===0)return "Starting position: both sides begin with equal material. The first priorities are to contest the centre, develop minor pieces, keep the king safe and coordinate your pieces. As you step through the game, compare each move with those goals.";
@@ -335,6 +357,48 @@ function buildSupercoachReport(reviewData,reviewAnalysis){
  return {counts,evaluated:reviewAnalysis.evaluated,total:reviewAnalysis.total,phase,keyMoment,focus,coverage:reviewAnalysis.evaluated/Math.max(1,reviewAnalysis.total)};
 }
 
+async function fetchLichessCloudEvaluation(fen){
+ try{
+  const response=await fetch("/api/lichess-cloud-eval?fen="+encodeURIComponent(fen)+"&multiPv=3",{headers:{Accept:"application/json"}});
+  if(!response.ok)return null;
+  const data=await response.json();
+  if(!data?.found||!Array.isArray(data.pvs)||!data.pvs.length)return null;
+  const turn=fen.split(" ")[1]||"w",side=turn==="b"?-1:1;
+  const lines=data.pvs.map(line=>{
+   const cp=Number.isFinite(Number(line.cp))?Number(line.cp):null;
+   const mate=Number.isFinite(Number(line.mate))?Number(line.mate):null;
+   const sideScore=cp!==null?cp/100:mate!==null?(mate>0?10:-10):null;
+   const moves=String(line.moves||"").trim().split(/\s+/).filter(Boolean);
+   return{score:sideScore===null?null:sideScore*side,cp,mate,bestMove:moves[0]||null,pv:moves};
+  }).filter(line=>line.score!==null);
+  if(!lines.length)return null;
+  return{...lines[0],lines,depth:Number(data.depth)||0,knodes:Number(data.knodes)||0,source:"Lichess Cloud"};
+ }catch{return null}
+}
+async function runLichessCloudReview(reviewData,onProgress,maxPositions=121,analysisDepth=16){
+ const positions=reviewData.positions.slice(0,maxPositions),evaluations=new Array(positions.length).fill(null);
+ let next=0,completed=0,cloudEvaluated=0;
+ const cloudWorkers=Array.from({length:3},async()=>{
+  while(true){
+   const index=next++;if(index>=positions.length)return;
+   const result=await fetchLichessCloudEvaluation(positions[index]);
+   if(result){evaluations[index]=result;cloudEvaluated++}
+   completed++;onProgress(completed,positions.length,"Checking Lichess Cloud");
+   await new Promise(resolve=>setTimeout(resolve,250));
+  }
+ });
+ await Promise.all(cloudWorkers);
+ const missing=positions.map((fen,index)=>({fen,index})).filter(item=>!evaluations[item.index]);
+ let localEvaluated=0,engineError=null;
+ if(missing.length){
+  try{
+   const local=await runStockfish19Review({positions:missing.map(item=>item.fen)},done=>onProgress(cloudEvaluated+done,positions.length,"Stockfish fallback"),missing.length,analysisDepth);
+   missing.forEach((item,index)=>{const result=local.evaluations[index];if(result){evaluations[item.index]={...result,source:"Stockfish 19 Lite"};localEvaluated++}});
+  }catch(error){engineError=error?.message||"The local Stockfish engine could not complete the remaining positions."}
+ }
+ if(!evaluations.some(Boolean))throw new Error(engineError||"Lichess Cloud has no stored evaluations for this game and the local Stockfish engine could not start.");
+ return{evaluations,total:positions.length,limited:reviewData.positions.length>positions.length,cloudEvaluated,localEvaluated,engineError};
+}
 async function runStockfish19Review(reviewData,onProgress,maxPositions=121,analysisDepth=16){
  const worker=new Worker("/engine/stockfish-19-lite-single.js");
  const waitForLine=(predicate,timeout=60000)=>new Promise((resolve,reject)=>{
@@ -1561,7 +1625,35 @@ function loadBlunderExercise(index){
  setBlunderExerciseIndex(index);setBlunderExerciseFen(item.fen);setBlunderSolved(false);setBlunderFeedback("Find the best move in this position. The engine's answer is hidden.");
 }
 async function selectReviewPosition(position,focusMove=position){setReviewPly(Math.max(0,Math.min(reviewData?.history?.length||0,position)));setReviewSelectedMovePly(focusMove||null)}
-async function runGameReview(){if(!reviewData?.positions?.length)return;setReviewBusy(true);setReviewAnalysis(null);setReviewProgress(0);try{const result=await runStockfish19Review(reviewData,(done)=>setReviewProgress(done));const evaluations=result.evaluations;const findings=reviewData.history.map((move,i)=>{const before=evaluations[i],after=evaluations[i+1];if(!before||!after||before.score===null||after.score===null)return{ply:i+1,move:move.san,kind:"Not evaluated",loss:null,bestMove:before?.bestMove||null,bestLine:before?.pv||[]};const whiteMove=i%2===0;const gain=whiteMove?after.score-before.score:before.score-after.score;const loss=Math.max(0,-gain);const kind=loss>=2?"Blunder":loss>=1?"Mistake":loss>=.5?"Inaccuracy":loss<.15?"Best move":"Good move";return{ply:i+1,move:move.san,kind,loss,bestMove:before.bestMove,bestLine:before.pv||[],depth:Math.min(before.depth||0,after.depth||0)}});findings.forEach(f=>recordCoachEvent(f.phase==="Opening"?"openings":f.phase==="Endgame"?"endgames":"middlegame",false,f.kind+" · "+f.move));recordCoachEvent("games",true,selectedGame?.opening||"Game review");const accuracy={white:getEstimatedGameAccuracy(findings,"white"),black:getEstimatedGameAccuracy(findings,"black"),method:"Stockfish estimate"};setGames(old=>old.map(game=>game.id===selectedGame.id?{...game,accuracy}:game));setReviewAnalysis({findings,evaluations,evaluated:evaluations.filter(Boolean).length,total:result.total,limited:result.limited,engine:"Stockfish 19 Lite · single-threaded · depth 16"});const reviewDate=new Date();const reviewKey=[reviewDate.getFullYear(),String(reviewDate.getMonth()+1).padStart(2,"0"),String(reviewDate.getDate()).padStart(2,"0")].join("-");setGameReviewDays(old=>({...old,[reviewKey]:(old[reviewKey]||0)+1}));markTrainingDay()}catch(error){flash("Stockfish review failed: "+(error?.message||"Unknown engine error"))}finally{setReviewBusy(false)}}
+async function runGameReview(){
+ if(!reviewData?.positions?.length)return;
+ setReviewBusy(true);setReviewAnalysis(null);setReviewProgress(0);
+ try{
+  const result=await runLichessCloudReview(reviewData,(done)=>setReviewProgress(done));
+  const evaluations=result.evaluations;
+  const findings=reviewData.history.map((move,i)=>{
+   const before=evaluations[i],after=evaluations[i+1];
+   if(!before||!after||before.score===null||after.score===null)return{ply:i+1,move:move.san,kind:"Not evaluated",loss:null,winLoss:null,accuracy:null,bestMove:before?.bestMove||null,bestLine:before?.pv||[],source:before?.source||null};
+   const whiteMove=i%2===0,moverSign=whiteMove?1:-1;
+   const beforeMover=before.score*moverSign,afterMover=after.score*moverSign;
+   const winBefore=lichessWinPercentFromCp(beforeMover*100),winAfter=lichessWinPercentFromCp(afterMover*100);
+   const winLoss=Math.max(0,winBefore-winAfter);
+   const loss=Math.max(0,beforeMover-afterMover);
+   const playedMove=move.from+move.to+(move.promotion||"");
+   const kind=winLoss>=30?"Blunder":winLoss>=20?"Mistake":winLoss>=10?"Inaccuracy":playedMove===before.bestMove?"Best move":"Good move";
+   return{ply:i+1,move:move.san,kind,loss,winLoss,winBefore,winAfter,accuracy:lichessMoveAccuracy(winLoss),bestMove:before.bestMove,bestLine:before.pv||[],depth:Math.min(before.depth||0,after.depth||0),source:before.source||after.source||"Stockfish"};
+  });
+  const phaseFor=ply=>{const ratio=ply/Math.max(1,reviewData.history.length);return ratio<.22?"Opening":ratio<.76?"Middlegame":"Endgame"};
+  findings.forEach(f=>recordCoachEvent(phaseFor(f.ply)==="Opening"?"openings":phaseFor(f.ply)==="Endgame"?"endgames":"middlegame",false,f.kind+" · "+f.move));
+  recordCoachEvent("games",true,selectedGame?.opening||"Game review");
+  const accuracy={white:getEstimatedGameAccuracy(findings,"white"),black:getEstimatedGameAccuracy(findings,"black"),method:"Lichess win% model"};
+  setGames(old=>old.map(game=>game.id===selectedGame.id?{...game,accuracy}:game));
+  setReviewAnalysis({findings,evaluations,evaluated:evaluations.filter(Boolean).length,total:result.total,limited:result.limited,cloudEvaluated:result.cloudEvaluated,localEvaluated:result.localEvaluated,engineError:result.engineError,engine:"Lichess Cloud + Stockfish 19 Lite · Lichess win% judgements"});
+  const reviewDate=new Date(),reviewKey=[reviewDate.getFullYear(),String(reviewDate.getMonth()+1).padStart(2,"0"),String(reviewDate.getDate()).padStart(2,"0")].join("-");
+  setGameReviewDays(old=>({...old,[reviewKey]:(old[reviewKey]||0)+1}));markTrainingDay();
+ }catch(error){flash("Game review failed: "+(error?.message||"Unknown engine error"))}
+ finally{setReviewBusy(false)}
+}
 const stat=[["Imported games",games.length,Activity],["Repertoire lines",repertoire.length,BookOpen],["Puzzles solved",solved,Target],["Training target","2200+",Trophy]];
 const dateKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");const todayKey=dateKey(new Date());const weekDates=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7)+i);return{key:dateKey(d),label:["M","T","W","T","F","S","S"][i]}});const activeWeekCount=weekDates.filter(d=>activeDays.includes(d.key)).length;let streakCursor=new Date();if(!activeDays.includes(dateKey(streakCursor)))streakCursor.setDate(streakCursor.getDate()-1);let currentStreak=0;while(activeDays.includes(dateKey(streakCursor))&&currentStreak<120){currentStreak++;streakCursor.setDate(streakCursor.getDate()-1)}
 const savedLibraryIds=new Set(repertoire.map(item=>item.id));
@@ -1722,7 +1814,7 @@ return <div className={"app-shell "+(sidebarCollapsed?"sidebar-collapsed ":"")+(
         <div className="zh-analysis-board-card">
           <div className="zh-analysis-evalbar">
             <div className="zh-analysis-eval-score"><small>ENGINE</small><b>{reviewAnalysis?.evaluations?.[reviewPly]?.score==null?"—":(reviewAnalysis.evaluations[reviewPly].score>0?"+":"")+reviewAnalysis.evaluations[reviewPly].score.toFixed(2)}</b></div>
-            <div className="zh-analysis-eval-track"><i style={{left:Math.max(1,Math.min(99,50+(reviewAnalysis?.evaluations?.[reviewPly]?.score||0)*8))+"%"}}/></div>
+            <div className="zh-analysis-eval-track"><i style={{left:lichessWinPercentFromCp((reviewAnalysis?.evaluations?.[reviewPly]?.score||0)*100)+"%"}}/></div>
             <span>{reviewAnalysis?.evaluations?.[reviewPly]?.depth?"Depth "+reviewAnalysis.evaluations[reviewPly].depth:"Stockfish analysis"}</span>
           </div>
           <div className="zh-analysis-board-wrap">
@@ -1747,7 +1839,7 @@ return <div className={"app-shell "+(sidebarCollapsed?"sidebar-collapsed ":"")+(
         </section>}
         <section className="zh-analysis-engine-panel">
           <div className="zh-analysis-engine-head"><div><small>COMPUTER ANALYSIS</small><b>{reviewAnalysis?"Game review results":"Analyse this game"}</b></div><button className="primary" disabled={reviewBusy} onClick={runGameReview}>{reviewBusy?"Analysing "+reviewProgress+"/"+Math.min(reviewData.positions.length,121):reviewAnalysis?"Analyse again":"Analyse game"}</button></div>
-          {reviewBusy?<div className="review-progress"><div style={{width:(reviewProgress/Math.min(reviewData.positions.length,121)*100)+"%"}}/><small>Stockfish is evaluating the game locally in your browser.</small></div>:reviewAnalysis?<><div className="zh-analysis-counts"><div><b>{reviewAnalysis.findings.filter(x=>x.kind==="Blunder").length}</b><small>Blunders</small></div><div><b>{reviewAnalysis.findings.filter(x=>x.kind==="Mistake").length}</b><small>Mistakes</small></div><div><b>{reviewAnalysis.findings.filter(x=>x.kind==="Inaccuracy").length}</b><small>Inaccuracies</small></div><div><b>{reviewAnalysis.evaluated}</b><small>Evaluated</small></div></div><div className="zh-analysis-findings">{reviewAnalysis.findings.filter(x=>["Blunder","Mistake","Inaccuracy"].includes(x.kind)).map(item=><button key={item.ply} onClick={()=>selectReviewPosition(item.ply-1,item.ply)} className={"zh-analysis-finding "+item.kind.toLowerCase()}><span>{Math.ceil(item.ply/2)}{item.ply%2?".":"…"} {item.move}</span><b>{item.kind}</b><small>{item.loss===null?"—":(item.loss*100).toFixed(0)+" cp"}</small></button>)}</div><p className="micro">Analysis is calculated locally with Stockfish. It is an estimate, not an official rating change.</p></>:<p className="micro">Run Stockfish to see move classifications, stronger alternatives and the evaluation graph. Analysis stays in this browser.</p>}
+          {reviewBusy?<div className="review-progress"><div style={{width:(reviewProgress/Math.min(reviewData.positions.length,121)*100)+"%"}}/><small>Checking Lichess Cloud evaluations first, then using local Stockfish for positions without stored analysis.</small></div>:reviewAnalysis?<><div className="zh-analysis-counts"><div><b>{reviewAnalysis.findings.filter(x=>x.kind==="Blunder").length}</b><small>Blunders</small></div><div><b>{reviewAnalysis.findings.filter(x=>x.kind==="Mistake").length}</b><small>Mistakes</small></div><div><b>{reviewAnalysis.findings.filter(x=>x.kind==="Inaccuracy").length}</b><small>Inaccuracies</small></div><div><b>{reviewAnalysis.evaluated}</b><small>Evaluated</small></div></div><div className="zh-analysis-findings">{reviewAnalysis.findings.filter(x=>["Blunder","Mistake","Inaccuracy"].includes(x.kind)).map(item=><button key={item.ply} onClick={()=>selectReviewPosition(item.ply-1,item.ply)} className={"zh-analysis-finding "+item.kind.toLowerCase()}><span>{Math.ceil(item.ply/2)}{item.ply%2?".":"…"} {item.move}</span><b>{item.kind}</b><small>{item.loss===null?"—":(item.loss*100).toFixed(0)+" cp"}</small></button>)}</div><p className="micro">Judgements use Lichess’s winning-chance thresholds. {reviewAnalysis.cloudEvaluated} positions came from Lichess Cloud and {reviewAnalysis.localEvaluated} from local Stockfish.{reviewAnalysis.engineError?" Some positions could not be completed: "+reviewAnalysis.engineError:""}</p></>:<p className="micro">Run Stockfish to see move classifications, stronger alternatives and the evaluation graph. Analysis stays in this browser.</p>}
         </section>
       </main>
       <aside className="zh-analysis-side">
