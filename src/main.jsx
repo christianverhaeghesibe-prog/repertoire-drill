@@ -1074,7 +1074,21 @@ async function loadOpeningVariationLines(variation){
   const prefix=base.history({verbose:true}).map(move=>move.from+move.to+(move.promotion||""));
   if(!prefix.length)throw Error("This variation has no valid starting position.");
   cacheKey="zh-practice-lines-v3:"+selectedOpening.id+":"+variation.key+":"+prefix.join("-");
-  try{const saved=JSON.parse(storageGet(cacheKey)||"null");if(Array.isArray(saved?.lines)&&saved.lines.length){cachedLines=saved.lines; if(Date.now()-(Number(saved.savedAt)||0)<7*24*60*60*1000){setOpeningVariationLines(saved.lines);setOpeningVariationLinesBusy(false);return;}}}catch{}
+  // The shared Supabase catalogue is the primary source: ordinary drills do not call Lichess.
+  try{
+   const stored=await supabase.from("opening_practice_lines").select("lines,updated_at").eq("opening_id",String(selectedOpening.id)).eq("variation_key",String(variation.key)).eq("rating_band","1800").maybeSingle();
+   if(!stored.error&&Array.isArray(stored.data?.lines)&&stored.data.lines.length){
+    const blocked=await supabase.from("opening_line_blocks").select("line_key");
+    if(!blocked.error){
+     const blockedKeys=new Set((blocked.data||[]).map(row=>row.line_key));
+     const reviews=reviewStore();
+     const savedLines=stored.data.lines.filter(line=>!blockedKeys.has(line.lineKey)).map(line=>({...line,review:reviews[line.lineKey]||line.review||{}}));
+     savedLines.sort((a,b)=>{const ar=reviews[a.lineKey]||{},br=reviews[b.lineKey]||{},ad=Number(ar.dueAt)||0,bd=Number(br.dueAt)||0;return (ad<=Date.now()?0:1)-(bd<=Date.now()?0:1)||(Number(br.lapses)||0)-(Number(ar.lapses)||0)||(Number(b.practicalScore)||0)-(Number(a.practicalScore)||0)});
+     if(savedLines.length){setOpeningVariationLines(savedLines);try{storageSet(cacheKey,JSON.stringify({savedAt:Date.now(),lines:savedLines}))}catch{}setOpeningVariationLinesBusy(false);return;}
+    }
+   }
+  }catch{}
+  try{const saved=JSON.parse(storageGet(cacheKey)||"null");if(Array.isArray(saved?.lines)&&saved.lines.length){cachedLines=saved.lines;if(Date.now()-(Number(saved.savedAt)||0)<7*24*60*60*1000){setOpeningVariationLines(saved.lines);setOpeningVariationLinesBusy(false);return;}}}catch{}
   const requestCache=new Map();
   const getStats=async fen=>{
    if(requestCache.has(fen))return requestCache.get(fen);
@@ -1182,6 +1196,8 @@ async function loadOpeningVariationLines(variation){
   finally{if(worker)worker.terminate()}
   setOpeningVariationLines(available);
   try{storageSet(cacheKey,JSON.stringify({savedAt:Date.now(),lines:available}))}catch{}
+  // Save the generated catalogue once. Only admins can write; every visitor can read it.
+  try{await supabase.from("opening_practice_lines").upsert({opening_id:String(selectedOpening.id),variation_key:String(variation.key),rating_band:"1800",lines:available,updated_at:new Date().toISOString()},{onConflict:"opening_id,variation_key,rating_band"})}catch{}
  }catch(error){
   if(cachedLines?.length){setOpeningVariationLines(cachedLines);setOpeningVariationLinesError("");}
   else setOpeningVariationLinesError(error?.message||"Couldn't load practical lines. Please try again.");
