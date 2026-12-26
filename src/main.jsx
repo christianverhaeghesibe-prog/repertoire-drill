@@ -1135,7 +1135,7 @@ async function loadOpeningVariationLines(variation,forRepertoire=false){
     let lastError=null;
     for(let attempt=0;attempt<4;attempt++){
      try{
-      const response=await fetch(supabaseFunctionUrl("lichess-opening",new URLSearchParams({fen})),{headers:{Accept:"application/json",...supabaseFunctionHeaders}});
+      const response=await fetch(supabaseFunctionUrl("lichess-opening",new URLSearchParams({fen,catalogue:"true"})),{headers:{Accept:"application/json",...supabaseFunctionHeaders}});
       if(response.ok)return await response.json();
       const data=await response.json().catch(()=>({}));
       const retryAfter=Number(response.headers.get("Retry-After"))||0;
