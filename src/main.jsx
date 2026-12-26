@@ -363,7 +363,7 @@ async function fetchLichessCloudEvaluation(fen){
   if(!response.ok)return null;
   const data=await response.json();
   if(!data?.found||!Array.isArray(data.pvs)||!data.pvs.length)return null;
-  const turn=fen.split(" ")[1]||"w",side=turn==="b"?-1:1;
+  
   const lines=data.pvs.map(line=>{
    const cp=Number.isFinite(Number(line.cp))?Number(line.cp):null;
    const mate=Number.isFinite(Number(line.mate))?Number(line.mate):null;
@@ -383,7 +383,7 @@ async function runLichessCloudReview(reviewData,onProgress,maxPositions=121,anal
    const index=next++;if(index>=positions.length)return;
    const result=await fetchLichessCloudEvaluation(positions[index]);
    if(result){evaluations[index]=result;cloudEvaluated++}
-   completed++;onProgress(completed,positions.length,"Checking Lichess Cloud");
+   completed++;onProgress(Math.round(completed/Math.max(1,positions.length)*positions.length*.5),positions.length,"Checking Lichess Cloud");
    await new Promise(resolve=>setTimeout(resolve,250));
   }
  });
@@ -392,11 +392,12 @@ async function runLichessCloudReview(reviewData,onProgress,maxPositions=121,anal
  let localEvaluated=0,engineError=null;
  if(missing.length){
   try{
-   const local=await runStockfish19Review({positions:missing.map(item=>item.fen)},done=>onProgress(cloudEvaluated+done,positions.length,"Stockfish fallback"),missing.length,analysisDepth);
+   const local=await runStockfish19Review({positions:missing.map(item=>item.fen)},done=>onProgress(Math.round(positions.length*.5+done/Math.max(1,missing.length)*positions.length*.5),positions.length,"Stockfish fallback"),missing.length,analysisDepth);
    missing.forEach((item,index)=>{const result=local.evaluations[index];if(result){evaluations[item.index]={...result,source:"Stockfish 19 Lite"};localEvaluated++}});
   }catch(error){engineError=error?.message||"The local Stockfish engine could not complete the remaining positions."}
  }
  if(!evaluations.some(Boolean))throw new Error(engineError||"Lichess Cloud has no stored evaluations for this game and the local Stockfish engine could not start.");
+ onProgress(positions.length,positions.length,"Review complete");
  return{evaluations,total:positions.length,limited:reviewData.positions.length>positions.length,cloudEvaluated,localEvaluated,engineError};
 }
 async function runStockfish19Review(reviewData,onProgress,maxPositions=121,analysisDepth=16){
