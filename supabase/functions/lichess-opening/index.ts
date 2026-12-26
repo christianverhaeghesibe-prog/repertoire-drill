@@ -19,9 +19,10 @@ Deno.serve(async (req) => {
   if (!fen) return json({ error: "A chess position is required." }, 400);
   const player = String(params.get("player") || "").trim().slice(0, 40);
   const color = params.get("color") === "black" ? "black" : "white";
+  const catalogueMode = params.get("catalogue") === "true";
   const token = Deno.env.get("LICHESS_API_TOKEN");
   if (!token) return json({ error: "The Lichess API token is not configured on the server." }, 503);
-  const key = [fen, player, color, "1800", "standard"].join("|");
+  const key = [fen, player, color, "1800", "standard", catalogueMode ? "catalogue" : "normal"].join("|");
   const cached = cache.get(key);
   if (cached && Date.now() - cached.savedAt < freshMs) return json({ ...cached.data, cached: true }, 200, "public, s-maxage=21600, stale-while-revalidate=86400");
   let request = inFlight.get(key);
@@ -49,8 +50,32 @@ Deno.serve(async (req) => {
             signal: AbortSignal.timeout(12000),
           });
           if (upstream.ok) {
-            const body = await upstream.json();
-            const data = { ...body, source: player ? "player" : "lichess", ratingBracket: player ? null : "1800", player: player || null };
+            let body = await upstream.json();
+            let source = player ? "player" : "lichess-1800";
+            // Rare opening branches can have too few 1800-band replies to build
+            // a complete 50-line set. In catalogue mode only, supplement those
+            // positions from Lichess Masters rather than inventing continuations.
+            if (catalogueMode && !player && (body.moves || []).filter((move: any) =>
+              (Number(move.white) || 0) + (Number(move.draws) || 0) + (Number(move.black) || 0) > 0
+            ).length < 3) {
+              const mastersUrl = new URL("https://explorer.lichess.org/masters");
+              mastersUrl.searchParams.set("fen", fen);
+              mastersUrl.searchParams.set("variant", "standard");
+              mastersUrl.searchParams.set("moves", "8");
+              mastersUrl.searchParams.set("topGames", "0");
+              const masters = await fetch(mastersUrl, {
+                headers: { Accept: "application/json", Authorization: "Bearer " + token },
+                signal: AbortSignal.timeout(12000),
+              });
+              if (masters.ok) {
+                const masterBody = await masters.json();
+                if (Array.isArray(masterBody.moves) && masterBody.moves.length >= 3) {
+                  body = masterBody;
+                  source = "lichess-masters-fallback";
+                }
+              }
+            }
+            const data = { ...body, source, ratingBracket: source === "lichess-1800" ? "1800" : null, player: player || null };
             cache.set(key, { savedAt: Date.now(), data });
             return data;
           }
