@@ -1064,6 +1064,31 @@ async function openLibraryVariationPage(item,returnPage="openings"){
 }
 async function loadOpeningVariationLines(variation){
  if(!selectedOpening||!variation?.moves)return;
+ if(selectedOpening.id==="petrov"&&variation.name==="Damiano Variation"){
+  setSelectedOpeningVariation(variation);setOpeningVariationLines([]);setOpeningVariationLinesError("");setOpeningVariationLinePage(0);setOpeningLineMode("all");setOpeningVariationLinesBusy(true);setPage("opening-variation-lines");
+  try{
+   const response=await fetch("/data/opening-practice/petrov-damiano-1800.json",{cache:"force-cache"});
+   if(!response.ok)throw Error("The shared 50-line catalogue has not been published in this deployment yet.");
+   const catalogue=await response.json();
+   if(catalogue?.openingId!=="petrov"||catalogue?.variationKey!=="0"||catalogue?.ratingBand!=="1800"||!Array.isArray(catalogue.lines)||catalogue.lines.length!==50)throw Error("The prepared catalogue is incomplete or has the wrong opening metadata.");
+   const prefixGame=new Chess();prefixGame.loadPgn(variation.moves);
+   const prefix=prefixGame.history({verbose:true}).map(move=>move.from+move.to+(move.promotion||""));
+   const reviews=(()=>{try{return JSON.parse(storageGet("mw-practice-lines-reviews")||"{}")}catch{return{}}})();
+   const checked=catalogue.lines.map(line=>{
+    try{
+     const game=new Chess();game.loadPgn(line.moves);
+     const history=game.history({verbose:true}),uci=history.map(move=>move.from+move.to+(move.promotion||""));
+     if(prefix.some((move,index)=>uci[index]!==move)||history.length!==prefix.length+4||!line.lineKey||!line.id)return null;
+     return {...line,review:reviews[line.lineKey]||line.review||{}};
+    }catch{return null}
+   }).filter(Boolean);
+   if(checked.length!==50||new Set(checked.map(line=>line.lineKey)).size!==50)throw Error("The catalogue failed its 50-line legal-move and uniqueness check.");
+   checked.sort((a,b)=>(Number(b.practicalScore)||0)-(Number(a.practicalScore)||0)||(Number(b.games)||0)-(Number(a.games)||0));
+   setOpeningVariationLines(checked);
+  }catch(error){setOpeningVariationLinesError(error?.message||"The prepared practice catalogue could not be loaded.");}
+  finally{setOpeningVariationLinesBusy(false)}
+  return;
+ }
  setSelectedOpeningVariation(variation);setOpeningVariationLines([]);setOpeningVariationLinesError("");setOpeningVariationLinePage(0);setOpeningLineMode("all");setOpeningVariationLinesBusy(true);setPage("opening-variation-lines");
  const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
  const moveCount=move=>(Number(move?.white)||0)+(Number(move?.draws)||0)+(Number(move?.black)||0);
@@ -1837,8 +1862,8 @@ return <div className={"app-shell "+(sidebarCollapsed?"sidebar-collapsed ":"")+(
 </div>}
 {page==="opening-variation-lines"&&selectedOpening&&selectedOpeningVariation&&<section className="zh-opening-variations-page">
   <div className="zh-opening-variations-top"><button className="chip" onClick={()=>{setPage("opening-variations");setSelectedOpeningVariation(null)}}><ArrowRight size={14} style={{transform:"rotate(180deg)"}}/> Back to {selectedOpening.name} variations</button><span>{selectedOpening.eco} · LICHESS GAMES · 1800 RATING BAND</span></div>
-  <Heading eyebrow="PRACTICE LINES" title={selectedOpeningVariation.name} description="Train practical continuations for this exact variation, sampled from real Lichess games in the 1800 rating band."/>
-  {openingVariationLinesBusy?<div className="card zh-opening-variations-loading"><span className="opening-loading-pulse"/><b>Building 50 practical continuations</b><p>Expanding common human replies from the Lichess 1800 rating band, then cross-checking the leading lines with Stockfish. Human popularity and engine strength are kept separate.</p></div>:openingVariationLinesError?<div className="card zh-opening-variations-error"><b>Practice lines are temporarily unavailable</b><p>{openingVariationLinesError}</p><button className="primary" onClick={()=>loadOpeningVariationLines(selectedOpeningVariation)}>Try again</button></div>:<><div className="card zh-opening-lines-summary"><b>{openingVariationLines.length} practical lines found</b><span>Lichess 1800 rating band · human reply statistics · every available line cross-checked by Stockfish 19</span><p>Popular human moves can differ from the engine’s top choice. Every line is checked with Stockfish MultiPV so you can compare the engine’s best continuation with alternative replies. Human popularity and engine strength are always shown separately.</p></div><div className="zh-opening-lines-filter"><div><b>Choose your training style</b><span>Practical replies or tactical/attacking ideas from the same variation.</span></div><div className="toolbar"><button className={openingLineMode==="all"?"chip active":"chip"} onClick={()=>{setOpeningLineMode("all");setOpeningVariationLinePage(0)}}>All lines</button><button className={openingLineMode==="practical"?"chip active":"chip"} onClick={()=>{setOpeningLineMode("practical");setOpeningVariationLinePage(0)}}>Practical</button><button className={openingLineMode==="attacking"?"chip active":"chip"} onClick={()=>{setOpeningLineMode("attacking");setOpeningVariationLinePage(0)}}>Tactical ideas</button></div></div><div className="zh-opening-master-lines-grid">{filteredPracticeLines.slice(openingVariationLinePage*20,(openingVariationLinePage+1)*20).map((masterLine,index)=>{
+  <Heading eyebrow="PRACTICE LINES" title={selectedOpeningVariation.name} description={selectedOpening.id==="petrov"&&selectedOpeningVariation.name==="Damiano Variation"?"Practise 50 prebuilt continuations shared by every ZeroHeroChess player. No account connection or on-demand generation is needed.":"Train practical continuations for this exact variation, sampled from real Lichess games in the 1800 rating band."}/>
+  {openingVariationLinesBusy?<div className="card zh-opening-variations-loading"><span className="opening-loading-pulse"/><b>{selectedOpening.id==="petrov"&&selectedOpeningVariation.name==="Damiano Variation"?"Loading prepared practice lines":"Building practical continuations"}</b><p>{selectedOpening.id==="petrov"&&selectedOpeningVariation.name==="Damiano Variation"?"Opening the shared, prevalidated 50-line catalogue.":"Expanding common human replies from the Lichess 1800 rating band."}</p></div>:openingVariationLinesError?<div className="card zh-opening-variations-error"><b>Practice lines are temporarily unavailable</b><p>{openingVariationLinesError}</p><button className="primary" onClick={()=>loadOpeningVariationLines(selectedOpeningVariation)}>Try again</button></div>:<><div className="card zh-opening-lines-summary"><b>{openingVariationLines.length} practical lines found</b><span>{selectedOpening.id==="petrov"&&selectedOpeningVariation.name==="Damiano Variation"?"50 prebuilt lines · aggregate 1800 rating-band games · legal moves validated":"Lichess 1800 rating band · human reply statistics"}</span><p>Popular human moves can differ from an engine’s top choice. Human popularity and engine strength are separate signals; engine alternatives are shown when analysis is available.</p></div><div className="zh-opening-lines-filter"><div><b>Choose your training style</b><span>Practical replies or tactical/attacking ideas from the same variation.</span></div><div className="toolbar"><button className={openingLineMode==="all"?"chip active":"chip"} onClick={()=>{setOpeningLineMode("all");setOpeningVariationLinePage(0)}}>All lines</button><button className={openingLineMode==="practical"?"chip active":"chip"} onClick={()=>{setOpeningLineMode("practical");setOpeningVariationLinePage(0)}}>Practical</button><button className={openingLineMode==="attacking"?"chip active":"chip"} onClick={()=>{setOpeningLineMode("attacking");setOpeningVariationLinePage(0)}}>Tactical ideas</button></div></div><div className="zh-opening-master-lines-grid">{filteredPracticeLines.slice(openingVariationLinePage*20,(openingVariationLinePage+1)*20).map((masterLine,index)=>{
    const lineIndex=openingVariationLinePage*20+index;
    const savedId="library-"+selectedOpening.id+"-variation-"+selectedOpeningVariation.key+"-practice-"+masterLine.id;
    const isSaved=repertoire.some(entry=>entry.id===savedId);
