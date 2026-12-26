@@ -1250,15 +1250,20 @@ function savePracticeDatabaseLine(line,index){
  flash("Practice line saved to your repertoire.");
 }
 function startPracticeDatabaseLine(line,index){
- if(!selectedOpening||!selectedOpeningVariation||!line?.moves)return;
- const startAt=filteredPracticeLines.findIndex(item=>item.id===line.id);
- const ordered=startAt>=0?[...filteredPracticeLines.slice(startAt),...filteredPracticeLines.slice(0,startAt)]:[line];
- const remaining=ordered.length?ordered:[line];
- const sequence=remaining.filter(item=>item?.moves).map(item=>{
-  const originalIndex=openingVariationLines.findIndex(entry=>entry.id===item.id);
-  const lineNumber=originalIndex>=0?originalIndex+1:index+1;
-  const practiceKey=item.lineKey||selectedOpening.id+":"+selectedOpeningVariation.key+":"+item.id;
-  return {id:"practice-"+practiceKey,name:selectedOpening.name+" · "+selectedOpeningVariation.name+" · Line "+lineNumber,colour:selectedOpening.side,eco:selectedOpening.eco,moves:item.moves,practiceKey,returnPage:"opening-variation-lines",sourceStats:{games:item.games||0,averageRating:item.averageRating||null,personalGames:item.personalGames||0}};
+  if(!selectedOpening||!selectedOpeningVariation||!line?.moves)return;
+  // A line card starts a complete recall session, not a one-line session.
+  // Keep the clicked line first, then cycle through every validated catalogue line.
+  const source=openingVariationLines.filter(item=>item?.moves);
+  const startAt=source.findIndex(item=>item.id===line.id);
+  const ordered=startAt>=0?[...source.slice(startAt),...source.slice(0,startAt)]:source;
+  const sequence=ordered.map(item=>{
+   const originalIndex=openingVariationLines.findIndex(entry=>entry.id===item.id);
+   const lineNumber=originalIndex>=0?originalIndex+1:index+1;
+   const practiceKey=item.lineKey||selectedOpening.id+":"+selectedOpeningVariation.key+":"+item.id;
+   return {id:"practice-"+practiceKey,name:selectedOpening.name+" · "+selectedOpeningVariation.name+" · Line "+lineNumber,colour:selectedOpening.side,moves:item.moves,practiceKey,returnPage:"opening-variation-lines",sourceStats:{games:item.games||0,averageRating:item.averageRating||null,personalGames:item.personalGames||0}};
+  });
+  if(!sequence.length){flash("No playable practice lines are available in this variation.");return}
+  setDrillQueue(sequence);setDrillQueueIndex(0);setDrillMissedQueue([]);setDrillQueuePhase("main");setActiveRecallSession(true);setDrillLineHadMistake(false);setPage("opening-drill");startDrill(sequence[0]);
  });
  if(!sequence.length){flash("No playable lines are available in this selection.");return}
  setDrillQueue(sequence);setDrillQueueIndex(0);setDrillMissedQueue([]);setDrillQueuePhase("main");setActiveRecallSession(true);setDrillLineHadMistake(false);setPage("opening-drill");startDrill(sequence[0]);
