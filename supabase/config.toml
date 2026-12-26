@@ -1,0 +1,10 @@
+# Local Supabase CLI configuration.
+# Public read-only proxy functions do not require a signed-in user.
+[functions.lichess-puzzle]
+verify_jwt = false
+
+[functions.lichess-opening]
+verify_jwt = false
+
+[functions.lichess-cloud-eval]
+verify_jwt = false
