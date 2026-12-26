@@ -1,0 +1,90 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { Chess } from "chess.js";
+import { collectOpeningLineLeaves, getParentOpeningId, validateOpeningPracticeLines } from "./opening-catalogue.js";
+
+const prefix = "1. e4 e5 2. Nf3 Nc6";
+const line = (id, moves) => ({ id, lineKey: id, moves });
+
+test("groups named opening branches under their parent", () => {
+  assert.equal(getParentOpeningId("sicilian-najdorf"), "sicilian");
+  assert.equal(getParentOpeningId("sicilian-dragon"), "sicilian");
+  assert.equal(getParentOpeningId("french-winawer"), "french");
+  assert.equal(getParentOpeningId("caro-advance"), "caro");
+  assert.equal(getParentOpeningId("qga"), "queens-gambit");
+  assert.equal(getParentOpeningId("four-knights-english"), "english");
+  assert.equal(getParentOpeningId("petrov"), "petrov");
+});
+
+test("expands a branching opening into at least 50 unique legal continuation candidates", async () => {
+  const fakeLichess = async fen => {
+    const board = new Chess(fen);
+    return {
+      source: "test-lichess",
+      moves: board.moves({ verbose: true }).slice(0, 3).map(move => ({
+        uci: move.from + move.to + (move.promotion || ""),
+        san: move.san,
+        white: 20,
+        draws: 10,
+        black: 20,
+        performance: 1800,
+      })),
+    };
+  };
+  const leaves = await collectOpeningLineLeaves(prefix, fakeLichess);
+  assert.ok(leaves.length >= 50, `Expected at least 50 leaves, got ${leaves.length}`);
+  const keys = leaves.map(leaf => leaf.path.map(move => move.uci).join("-"));
+  assert.equal(new Set(keys).size, keys.length);
+  assert.ok(leaves.every(leaf => leaf.path.length === 4));
+  const lines = leaves.slice(0, 50).map((leaf, index) => {
+    const game = new Chess();
+    game.loadPgn(prefix);
+    for (const step of leaf.path) {
+      const move = game.move({
+        from: step.uci.slice(0, 2),
+        to: step.uci.slice(2, 4),
+        promotion: step.uci[4] || "q",
+      });
+      assert.ok(move, "Every generated continuation move must be legal.");
+    }
+    return { id: "generated-" + index, lineKey: "generated-" + index, moves: game.pgn() };
+  });
+  const validated = validateOpeningPracticeLines(lines, prefix, 50);
+  assert.equal(validated.valid, true, validated.reason);
+});
+
+test("accepts unique legal lines that continue the exact selected variation", () => {
+  const result = validateOpeningPracticeLines([
+    line("a", prefix + " 3. Bb5 a6 4. Ba4 Nf6"),
+    line("b", prefix + " 3. Bc4 Nf6 4. d3 Bc5"),
+  ], prefix, 2);
+  assert.equal(result.valid, true);
+  assert.equal(result.lines.length, 2);
+});
+
+test("rejects incomplete or duplicate practice catalogues", () => {
+  assert.match(validateOpeningPracticeLines([line("a", prefix + " 3. Bb5 a6")], prefix, 2).reason, /exactly 2/);
+  assert.match(validateOpeningPracticeLines([
+    { id: "one", lineKey: "same", moves: prefix + " 3. Bb5 a6 4. Ba4 Nf6" },
+    { id: "two", lineKey: "same", moves: prefix + " 3. Bc4 Nf6 4. d3 Bc5" },
+  ], prefix, 2).reason, /duplicate line keys/);
+});
+
+test("rejects duplicate move sequences even when their IDs differ", () => {
+  const result = validateOpeningPracticeLines([
+    line("one", prefix + " 3. Bb5 a6 4. Ba4 Nf6"),
+    line("two", prefix + " 3. Bb5 a6 4. Ba4 Nf6"),
+  ], prefix, 2);
+  assert.equal(result.valid, false);
+  assert.match(result.reason, /duplicate move sequences/);
+});
+
+test("rejects illegal moves and lines from another variation", () => {
+  const illegal = validateOpeningPracticeLines([line("bad", prefix + " 3. Qh5 Qh4")], prefix, 1);
+  assert.equal(illegal.valid, false);
+  assert.match(illegal.reason, /illegal/);
+  const wrongPrefix = validateOpeningPracticeLines([
+    line("wrong-prefix", "1. d4 d5 2. c4 e6 3. Nf3 Nf6"),
+  ], prefix, 1);
+  assert.equal(wrongPrefix.valid, false);
+});

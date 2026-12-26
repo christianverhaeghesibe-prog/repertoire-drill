@@ -3,6 +3,7 @@ import{createKokoroTts,createWebSpeechTts,DEFAULT_KOKORO_MODEL}from"@superactive
 import{createRoot}from"react-dom/client";
 import{Chess}from"chess.js";
 import{validateLichessPuzzle,playLichessPuzzleMove,normalizeLichessBatchPuzzle,getRushPuzzleDifficulty}from"./puzzle-logic.js";
+import{collectOpeningLineLeaves,getParentOpeningId,validateOpeningPracticeLines}from"./opening-catalogue.js";
 import{supabase,supabaseFunctionUrl,supabaseFunctionHeaders}from"./lib/supabase.js";
 import SocialHub from "./SocialHub.jsx";
 import CommunityHub from "./CommunityHub.jsx";
@@ -75,14 +76,13 @@ const OPENING_LIBRARY=[
 {id:"bird",name:"Bird's Opening",eco:"A02",side:"White",category:"Flank Opening",tag:"Unusual",description:"White claims kingside space with f4 and steers the game into distinctive structures.",moves:"1. f4 d5 2. Nf3 Nf6 3. e3 e6 4. b3 Be7 5. Bb2 O-O"},
 {id:"polish",name:"Polish Opening",eco:"A00",side:"White",category:"Flank Opening",tag:"Unusual",description:"An offbeat b4 system that grabs queenside space and can surprise an unprepared opponent.",moves:"1. b4 e5 2. Bb2 f6 3. b5 d5 4. e3 Be6 5. Nf3"}
 ];
-const OPENING_PARENT_IDS={"sicilian-najdorf":"sicilian","sicilian-dragon":"sicilian","sicilian-accelerated":"sicilian","sicilian-sveshnikov":"sicilian","french-advance":"french","french-winawer":"french","caro-advance":"caro","qga":"queens-gambit","four-knights-english":"english"};
 function getParentLibraryOpening(item){
  const rawId=String(item?.id||"").replace(/^library-/,"");
  const byId=[...OPENING_LIBRARY].sort((a,b)=>b.id.length-a.id.length).find(opening=>rawId===opening.id||rawId.startsWith(opening.id+"-"));
  const byName=[...OPENING_LIBRARY].sort((a,b)=>b.name.length-a.name.length).find(opening=>{const name=String(item?.name||"").trim();return name===opening.name||name.startsWith(opening.name+" · ")||name.startsWith(opening.name+":")});
  const matched=byId||byName;
  if(!matched)return null;
- const parentId=OPENING_PARENT_IDS[matched.id]||matched.id;
+ const parentId=getParentOpeningId(matched.id);
  return OPENING_LIBRARY.find(opening=>opening.id===parentId)||matched;
 }
 function openingArrows(pgn){try{const g=new Chess();g.loadPgn(pgn);return g.history({verbose:true}).slice(0,8).map(m=>({from:m.from,to:m.to,side:m.color}))}catch{return []}}
@@ -1031,7 +1031,7 @@ async function openLibraryVariationPage(item,returnPage="openings"){
    try{
     const fen="rnbqkb1r/pppp1ppp/5n2/4N3/4P3/8/PPPP1PPP/RNBQKB1R b KQkq - 0 3";
     const params=new URLSearchParams({fen,moves:"12",topGames:"0"});
-    const response=await fetch("https://explorer.lichess.ovh/masters?"+params.toString(),{headers:{Accept:"application/json"}});
+    const response=await fetch(supabaseFunctionUrl("lichess-opening",new URLSearchParams({fen:params.get("fen"),source:"masters"})),{headers:{Accept:"application/json",...supabaseFunctionHeaders}});
     if(response.ok){
      const stats=await response.json();
      const byUci=new Map((stats.moves||[]).map(move=>[move.uci,move]));
@@ -1045,7 +1045,7 @@ async function openLibraryVariationPage(item,returnPage="openings"){
   const baseHistory=base.history({verbose:true});
   if(!baseHistory.length)throw Error("This opening does not have a valid starting line.");
   const params=new URLSearchParams({fen:base.fen(),moves:"12",topGames:"0"});
-  const response=await fetch("https://explorer.lichess.ovh/masters?"+params.toString(),{headers:{Accept:"application/json"}});
+  const response=await fetch(supabaseFunctionUrl("lichess-opening",new URLSearchParams({fen:params.get("fen"),source:"masters"})),{headers:{Accept:"application/json",...supabaseFunctionHeaders}});
   if(!response.ok)throw Error("The master opening database is temporarily unavailable.");
   const stats=await response.json();
   const roots=(stats.moves||[]).slice(0,8);
@@ -1056,7 +1056,7 @@ async function openLibraryVariationPage(item,returnPage="openings"){
    if(!first)continue;
    const replyParams=new URLSearchParams({fen:afterRoot.fen(),moves:"8",topGames:"0"});
    let replyStats=null;
-   try{const replyResponse=await fetch("https://explorer.lichess.ovh/masters?"+replyParams.toString(),{headers:{Accept:"application/json"}});if(replyResponse.ok)replyStats=await replyResponse.json()}catch{}
+   try{const replyResponse=await fetch(supabaseFunctionUrl("lichess-opening",new URLSearchParams({fen:afterRoot.fen(),source:"masters"})),{headers:{Accept:"application/json",...supabaseFunctionHeaders}});if(replyResponse.ok)replyStats=await replyResponse.json()}catch{}
    const reply=(replyStats?.moves||[]).find(move=>move.uci);
    if(!reply)continue;
    const complete=new Chess(base.fen());
@@ -1064,12 +1064,13 @@ async function openLibraryVariationPage(item,returnPage="openings"){
    if(!complete.move({from:reply.uci.slice(0,2),to:reply.uci.slice(2,4),promotion:reply.uci[4]||"q"}))continue;
    const total=(root.white||0)+(root.draws||0)+(root.black||0);
    const lichessName=String(replyStats?.opening?.name||"").trim();
-   const label=lichessName&&lichessName.toLowerCase()!==String(item.name).toLowerCase()
-    ?lichessName
-    :"Variation · "+root.san+" "+reply.san;
    const branchKey=complete.history({verbose:true}).map(move=>move.from+move.to+(move.promotion||"")).join("-");
    if(candidates.some(card=>card.branchKey===branchKey))continue;
-   const card=makeCard(label,complete.pgn(),"A distinct, legal variation branch selected from Lichess Masters game statistics.",total,candidates.length);
+   const branchLabel=lichessName&&lichessName.toLowerCase()!==String(item.name).toLowerCase()
+    ?lichessName
+    :String(item.name)+" · "+root.san+" "+reply.san;
+   const uniqueLabel=candidates.some(card=>card.name===branchLabel)?branchLabel+" ("+root.san+" "+reply.san+")":branchLabel;
+   const card=makeCard(uniqueLabel,complete.pgn(),"A distinct, legal variation branch selected from Lichess Masters game statistics.",total,candidates.length);
    if(card){card.branchKey=branchKey;candidates.push(card);}
    if(candidates.length>=2)break;
   }
@@ -1082,6 +1083,12 @@ async function loadOpeningVariationLines(variation,forRepertoire=false){
  if(!selectedOpening||!variation?.moves)return;
  const destinationPage=forRepertoire?"repertoire-line-picker":"opening-variation-lines";
  if(forRepertoire)setRepertoireLineSelection([]);
+ const restoreSavedSelections=lines=>{
+  if(!forRepertoire)return;
+  const prefix="library-"+selectedOpening.id+"-variation-"+variation.key+"-practice-";
+  const savedIds=new Set(repertoire.filter(item=>item.id?.startsWith(prefix)).map(item=>String(item.id).slice(prefix.length)));
+  setRepertoireLineSelection(lines.filter(line=>savedIds.has(String(line.id))).map(line=>String(line.id)));
+ };
  if(selectedOpening.id==="petrov"&&variation.name==="Damiano Variation"){
   setSelectedOpeningVariation(variation);setOpeningVariationLines([]);setOpeningVariationLinesError("");setOpeningVariationLinePage(0);setOpeningLineMode("all");setOpeningVariationLinesBusy(true);setPage(destinationPage);
   try{
@@ -1091,20 +1098,12 @@ async function loadOpeningVariationLines(variation,forRepertoire=false){
     if(!contentType.includes("application/json"))throw Error("The practice-line catalogue URL returned a website page instead of JSON. The catalogue has not been generated in this environment yet. Restart the StackBlitz dev server and check that LICHESS_API_TOKEN is set in .env.local.");
     const catalogue=await response.json();
    if(catalogue?.openingId!=="petrov"||catalogue?.variationKey!=="0"||catalogue?.ratingBand!=="1800"||!Array.isArray(catalogue.lines)||catalogue.lines.length!==50)throw Error("The prepared catalogue is incomplete or has the wrong opening metadata.");
-   const prefixGame=new Chess();prefixGame.loadPgn(variation.moves);
-   const prefix=prefixGame.history({verbose:true}).map(move=>move.from+move.to+(move.promotion||""));
+   const validation=validateOpeningPracticeLines(catalogue.lines,variation.moves,50);
+   if(!validation.valid)throw Error("The Petrov–Damiano catalogue failed validation: "+validation.reason);
    const reviews=(()=>{try{return JSON.parse(storageGet("mw-practice-lines-reviews")||"{}")}catch{return{}}})();
-   const checked=catalogue.lines.map(line=>{
-    try{
-     const game=new Chess();game.loadPgn(line.moves);
-     const history=game.history({verbose:true}),uci=history.map(move=>move.from+move.to+(move.promotion||""));
-     if(prefix.some((move,index)=>uci[index]!==move)||history.length!==prefix.length+4||!line.lineKey||!line.id)return null;
-     return {...line,review:reviews[line.lineKey]||line.review||{}};
-    }catch{return null}
-   }).filter(Boolean);
-   if(checked.length!==50||new Set(checked.map(line=>line.lineKey)).size!==50)throw Error("The catalogue failed its 50-line legal-move and uniqueness check.");
+   const checked=validation.lines.map(line=>({...line,review:reviews[line.lineKey]||line.review||{}}));
    checked.sort((a,b)=>(Number(b.practicalScore)||0)-(Number(a.practicalScore)||0)||(Number(b.games)||0)-(Number(a.games)||0));
-   setOpeningVariationLines(checked);
+   setOpeningVariationLines(checked);restoreSavedSelections(checked);
   }catch(error){setOpeningVariationLinesError(error?.message||"The prepared practice catalogue could not be loaded.");}
   finally{setOpeningVariationLinesBusy(false)}
   return;
@@ -1122,18 +1121,18 @@ async function loadOpeningVariationLines(variation,forRepertoire=false){
   // The shared Supabase catalogue is the primary source: ordinary drills do not call Lichess.
   try{
    const stored=await supabase.from("opening_practice_lines").select("lines,updated_at").eq("opening_id",String(selectedOpening.id)).eq("variation_key",String(variation.key)).eq("rating_band","1800").maybeSingle();
-   if(!stored.error&&Array.isArray(stored.data?.lines)&&stored.data.lines.length===50&&new Set(stored.data.lines.map(line=>line.lineKey)).size===50){
+   if(!stored.error&&validateOpeningPracticeLines(stored.data?.lines,variation.moves,50).valid){
     const blocked=await supabase.from("opening_line_blocks").select("line_key");
     if(!blocked.error){
      const blockedKeys=new Set((blocked.data||[]).map(row=>row.line_key));
      const reviews=reviewStore();
      const savedLines=stored.data.lines.filter(line=>!blockedKeys.has(line.lineKey)).map(line=>({...line,review:reviews[line.lineKey]||line.review||{}}));
      savedLines.sort((a,b)=>{const ar=reviews[a.lineKey]||{},br=reviews[b.lineKey]||{},ad=Number(ar.dueAt)||0,bd=Number(br.dueAt)||0;return (ad<=Date.now()?0:1)-(bd<=Date.now()?0:1)||(Number(br.lapses)||0)-(Number(ar.lapses)||0)||(Number(b.practicalScore)||0)-(Number(a.practicalScore)||0)});
-     if(savedLines.length===50){setOpeningVariationLines(savedLines);try{storageSet(cacheKey,JSON.stringify({savedAt:Date.now(),lines:savedLines}))}catch{}setOpeningVariationLinesBusy(false);return;}
+     if(savedLines.length===50){setOpeningVariationLines(savedLines);restoreSavedSelections(savedLines);try{storageSet(cacheKey,JSON.stringify({savedAt:Date.now(),lines:savedLines}))}catch{}setOpeningVariationLinesBusy(false);return;}
     }
    }
   }catch{}
-  try{const saved=JSON.parse(storageGet(cacheKey)||"null");if(Array.isArray(saved?.lines)&&saved.lines.length===50&&new Set(saved.lines.map(line=>line.lineKey)).size===50){cachedLines=saved.lines;if(Date.now()-(Number(saved.savedAt)||0)<7*24*60*60*1000){setOpeningVariationLines(saved.lines);setOpeningVariationLinesBusy(false);return;}}}catch{}
+  try{const saved=JSON.parse(storageGet(cacheKey)||"null");if(validateOpeningPracticeLines(saved?.lines,variation.moves,50).valid){cachedLines=saved.lines;if(Date.now()-(Number(saved.savedAt)||0)<7*24*60*60*1000){setOpeningVariationLines(saved.lines);restoreSavedSelections(saved.lines);setOpeningVariationLinesBusy(false);return;}}}catch{}
   const requestCache=new Map();
   const getStats=async fen=>{
    if(requestCache.has(fen))return requestCache.get(fen);
@@ -1141,7 +1140,7 @@ async function loadOpeningVariationLines(variation,forRepertoire=false){
     let lastError=null;
     for(let attempt=0;attempt<4;attempt++){
      try{
-      const response=await fetch(supabaseFunctionUrl("lichess-opening",new URLSearchParams({fen})),{headers:{Accept:"application/json",...supabaseFunctionHeaders}});
+      const response=await fetch(supabaseFunctionUrl("lichess-opening",new URLSearchParams({fen,catalogue:"true"})),{headers:{Accept:"application/json",...supabaseFunctionHeaders}});
       if(response.ok)return await response.json();
       const data=await response.json().catch(()=>({}));
       const retryAfter=Number(response.headers.get("Retry-After"))||0;
@@ -1155,31 +1154,7 @@ async function loadOpeningVariationLines(variation,forRepertoire=false){
    requestCache.set(fen,request);
    try{return await request}catch(error){requestCache.delete(fen);throw error}
   };
-  const nodes=[{fen:base.fen(),path:[],firstStats:null}],leaves=[];
-  // Controlled breadth limits upstream traffic while still creating up to 50 unique lines.
-  for(let depth=0;depth<4&&nodes.length;depth++){
-   const next=[];
-   for(const node of nodes){
-    const data=await getStats(node.fen),mover=new Chess(node.fen).turn();
-    const candidates=(data.moves||[]).filter(move=>move?.uci&&moveCount(move)>0).map(move=>{
-     const total=moveCount(move),white=Number(move.white)||0,black=Number(move.black)||0,draws=Number(move.draws)||0;
-     const moverWinRate=total?((mover==="w"?white:black)+draws*.5)/total:.5;
-     const performance=Number(move.performance)||Number(move.averageOpponentRating)||1800;
-     const performanceFit=Math.max(-1,Math.min(1,(performance-1800)/400));
-     return {...move,total,moverWinRate,performance,practicalScore:Math.log1p(total)*2.5+performanceFit*.7+(moverWinRate-.5)*1.2};
-    }).sort((a,b)=>b.practicalScore-a.practicalScore||b.total-a.total).slice(0,3);
-    for(const candidate of candidates){
-     const position=new Chess(node.fen),played=position.move({from:candidate.uci.slice(0,2),to:candidate.uci.slice(2,4),promotion:candidate.uci[4]||"q"});
-     if(!played)continue;
-     const step={uci:played.from+played.to+(played.promotion||""),san:played.san,stats:candidate};
-     const path=[...node.path,step];
-     if(depth===3)leaves.push({path,firstStats:node.firstStats||candidate,source:data.source||"lichess"});
-     else next.push({fen:position.fen(),path,firstStats:node.firstStats||candidate});
-    }
-    await sleep(900);
-   }
-   nodes.splice(0,nodes.length,...next);
-  }
+  const leaves=await collectOpeningLineLeaves(variation.moves,getStats,()=>sleep(900));
   const personalGames=(games||[]).filter(game=>game?.pgn),unique=new Map(),reviews=reviewStore();
   for(const leaf of leaves){
    const full=new Chess();let valid=true;
@@ -1196,13 +1171,15 @@ async function loadOpeningVariationLines(variation,forRepertoire=false){
    const practicalScore=leaf.path.reduce((sum,move)=>sum+Math.log1p(Number(move.stats?.total)||0),0)/Math.max(1,leaf.path.length)+(humanWinRate-.5)*1.2;
    unique.set(lineKey,{id:"lichess-"+leaf.path.map(move=>move.uci).join("-"),key:"practice-"+unique.size,lineKey,name:tactical?"Practical line · tactical idea":"Practical human continuation",moves:pgn,previewFen:preview.fen(),moveText:history.map((move,i)=>(i%2===0?Math.floor(i/2)+1+". ":"")+(i%2===1?" ":"")+move.san).join(" "),tactical,games:leaf.firstStats?.total||0,averageRating:Math.round(performance),humanWinRate,practicalScore,personalGames:personalCount,source:leaf.source,review:reviews[lineKey]||{},engineScore:null,engineDepth:0,engineBestMove:null,description:"A legal continuation sampled from common Lichess human replies in the 1800 rating band. Human popularity and engine strength are shown as separate signals."});
   }
-  let available=[...unique.values()].sort((a,b)=>b.practicalScore-a.practicalScore||b.games-a.games).slice(0,50);
+  let available=[...unique.values()].sort((a,b)=>b.practicalScore-a.practicalScore||b.games-a.games);
   if(available.length<50)throw Error("Lichess returned only "+available.length+" unique legal lines for this variation. ZeroHero will not label an incomplete set as 50 lines.");
   const blockedResult=await supabase.from("opening_line_blocks").select("line_key");
   if(blockedResult.error)throw Error("The line moderation service is temporarily unavailable.");
   const blockedKeys=new Set((blockedResult.data||[]).map(row=>row.line_key));
-  available=available.filter(line=>!blockedKeys.has(line.lineKey));
+  available=available.filter(line=>!blockedKeys.has(line.lineKey)).slice(0,50);
   if(available.length<50)throw Error("After moderation, only "+available.length+" of the 50 required lines remain available. Please retry later.");
+  const catalogueValidation=validateOpeningPracticeLines(available,variation.moves,50);
+  if(!catalogueValidation.valid)throw Error("The generated catalogue failed its final validation: "+catalogueValidation.reason);
   available.sort((a,b)=>{
    const ar=reviews[a.lineKey]||{},br=reviews[b.lineKey]||{},ad=Number(ar.dueAt)||0,bd=Number(br.dueAt)||0;
    return (ad<=Date.now()?0:1)-(bd<=Date.now()?0:1)||(Number(br.lapses)||0)-(Number(ar.lapses)||0)||b.practicalScore-a.practicalScore;
@@ -1251,12 +1228,16 @@ async function loadOpeningVariationLines(variation,forRepertoire=false){
    }
   }catch(engineError){/* Human-game lines remain usable if engine review is unavailable. */}
   finally{if(worker)worker.terminate()}
-  setOpeningVariationLines(available);
+  setOpeningVariationLines(available);restoreSavedSelections(available);
   try{storageSet(cacheKey,JSON.stringify({savedAt:Date.now(),lines:available}))}catch{}
   // Save the generated catalogue once. Only admins can write; every visitor can read it.
-  try{await supabase.from("opening_practice_lines").upsert({opening_id:String(selectedOpening.id),variation_key:String(variation.key),rating_band:"1800",lines:available,updated_at:new Date().toISOString()},{onConflict:"opening_id,variation_key,rating_band"})}catch{}
+  try{
+   const {error:publishError}=await supabase.from("opening_practice_lines").upsert({opening_id:String(selectedOpening.id),variation_key:String(variation.key),rating_band:"1800",lines:available,updated_at:new Date().toISOString()},{onConflict:"opening_id,variation_key,rating_band"});
+   if(publishError)flash("50 verified lines are saved on this device. Shared publishing needs administrator access.");
+   else flash("50 verified lines published to the shared catalogue.");
+  }catch{flash("50 verified lines are ready on this device; shared publishing could not be confirmed.")}
  }catch(error){
-  if(cachedLines?.length){setOpeningVariationLines(cachedLines);setOpeningVariationLinesError("");}
+  if(cachedLines?.length){setOpeningVariationLines(cachedLines);restoreSavedSelections(cachedLines);setOpeningVariationLinesError("");}
   else setOpeningVariationLinesError(error?.message||"Couldn't load practical lines. Please try again.");
  }finally{setOpeningVariationLinesBusy(false)}
 }
@@ -1266,7 +1247,9 @@ function startSelectedRepertoireVariationTrainer(variation){
  const chosen=repertoire.filter(item=>item.id?.startsWith(prefix)&&item.moves?.trim());
  if(!chosen.length){flash("Choose the lines for this variation first.");loadOpeningVariationLines(variation,true);return}
  const sequence=chosen.map((item,index)=>({id:item.id,name:item.name||selectedOpening.name+" · "+variation.name+" · Line "+(index+1),colour:item.colour||selectedOpening.side,moves:item.moves,practiceKey:item.practiceKey||item.id,returnPage:"repertoire"}));
- const valid=sequence.filter(item=>{try{const game=new Chess();game.loadPgn(item.moves);return game.history().length>0}catch{return false}});
+ const invalid=sequence.some(item=>!validateOpeningPracticeLines([{id:item.id,lineKey:item.practiceKey||item.id,moves:item.moves}],variation.moves,1).valid);
+ if(invalid){flash("One or more saved lines do not match this variation. Please select the lines again.");loadOpeningVariationLines(variation,true);return}
+ const valid=sequence;
  if(!valid.length){flash("The selected lines could not be validated. Please review your selection.");return}
  setDrillQueue(valid);setDrillQueueIndex(0);setDrillMissedQueue([]);setDrillQueuePhase("main");setActiveRecallSession(true);setDrillLineHadMistake(false);setPage("opening-drill");startDrill(valid[0]);
 }
@@ -1274,11 +1257,14 @@ function saveSelectedRepertoireLines(){
  if(!selectedOpening||!selectedOpeningVariation)return;
  const prefix="library-"+selectedOpening.id+"-variation-"+selectedOpeningVariation.key+"-practice-";
  const selectedIds=new Set(repertoireLineSelection.map(String));
- const chosen=openingVariationLines.filter(line=>selectedIds.has(String(line.id)));
+ const validation=validateOpeningPracticeLines(openingVariationLines,selectedOpeningVariation.moves,50);
+ if(!validation.valid){flash("This variation does not have a complete, verified set of 50 lines: "+validation.reason);return}
+ const chosen=validation.lines.filter(line=>selectedIds.has(String(line.id)));
  const additions=chosen.map(line=>{
   const index=openingVariationLines.findIndex(entry=>entry.id===line.id);
   return {id:prefix+line.id,name:selectedOpening.name+" · "+selectedOpeningVariation.name+" · Practice line "+(index+1),colour:selectedOpening.side,eco:selectedOpening.eco,moves:line.moves,description:line.description,practiceKey:line.lineKey};
  }).filter(item=>item.moves?.trim());
+ if(additions.length!==selectedIds.size||additions.length!==chosen.length){flash("Some selected lines could not be saved. Nothing was changed.");return}
  const retained=repertoire.filter(item=>!item.id?.startsWith(prefix)||selectedIds.has(String(item.id).slice(prefix.length)));
  const merged=[...additions.filter(item=>!retained.some(existing=>existing.id===item.id)),...retained];
  setRep(merged);
@@ -1953,7 +1939,7 @@ return <div className={"app-shell "+(sidebarCollapsed?"sidebar-collapsed ":"")+(
 {page==="opening-variation-lines"&&selectedOpening&&selectedOpeningVariation&&<section className="zh-opening-variations-page">
   <div className="zh-opening-variations-top"><button className="chip" onClick={()=>{setPage("opening-variations");setSelectedOpeningVariation(null)}}><ArrowRight size={14} style={{transform:"rotate(180deg)"}}/> Back to {selectedOpening.name} variations</button><span>{selectedOpening.eco} · LICHESS GAMES · 1800 RATING BAND</span></div>
   <Heading eyebrow="LINE LIBRARY" title={selectedOpeningVariation.name} description={selectedOpening.id==="petrov"&&selectedOpeningVariation.name==="Damiano Variation"?"Practise 50 prebuilt continuations shared by every ZeroHeroChess player. No account connection or on-demand generation is needed.":"Train practical continuations for this exact variation, sampled from real Lichess games in the 1800 rating band."}/>
-  {openingVariationLinesBusy?<div className="card zh-opening-variations-loading"><span className="opening-loading-pulse"/><b>{selectedOpening.id==="petrov"&&selectedOpeningVariation.name==="Damiano Variation"?"Loading prepared line library":"Building practical continuations"}</b><p>{selectedOpening.id==="petrov"&&selectedOpeningVariation.name==="Damiano Variation"?"Opening the shared, prevalidated 50-line catalogue.":"Expanding common human replies from the Lichess 1800 rating band."}</p></div>:openingVariationLinesError?<div className="card zh-opening-variations-error"><b>Practice lines are temporarily unavailable</b><p>{openingVariationLinesError}</p><button className="primary" onClick={()=>loadOpeningVariationLines(selectedOpeningVariation)}>Try again</button></div>:<><div className="card zh-opening-lines-summary"><b>{openingVariationLines.length} practical lines found</b><span>{selectedOpening.id==="petrov"&&selectedOpeningVariation.name==="Damiano Variation"?"50 prebuilt lines · aggregate 1800 rating-band games · legal moves validated":"Lichess 1800 rating band · human reply statistics"}</span><p>Popular human moves can differ from an engine’s top choice. Human popularity and engine strength are separate signals; engine alternatives are shown when analysis is available.</p></div><div className="zh-opening-lines-filter"><div><b>Choose your training style</b><span>Practical replies or tactical/attacking ideas from the same variation.</span></div><div className="toolbar"><button className={openingLineMode==="all"?"chip active":"chip"} onClick={()=>{setOpeningLineMode("all");setOpeningVariationLinePage(0)}}>All lines</button><button className={openingLineMode==="practical"?"chip active":"chip"} onClick={()=>{setOpeningLineMode("practical");setOpeningVariationLinePage(0)}}>Practical</button><button className={openingLineMode==="attacking"?"chip active":"chip"} onClick={()=>{setOpeningLineMode("attacking");setOpeningVariationLinePage(0)}}>Tactical ideas</button></div></div><div className="zh-opening-master-lines-grid">{filteredPracticeLines.slice(openingVariationLinePage*20,(openingVariationLinePage+1)*20).map((masterLine,index)=>{
+  {openingVariationLinesBusy?<div className="card zh-opening-variations-loading"><span className="opening-loading-pulse"/><b>{selectedOpening.id==="petrov"&&selectedOpeningVariation.name==="Damiano Variation"?"Loading prepared line library":"Building practical continuations"}</b><p>{selectedOpening.id==="petrov"&&selectedOpeningVariation.name==="Damiano Variation"?"Opening the shared, prevalidated 50-line catalogue.":"Expanding common human replies from the Lichess 1800 rating band."}</p></div>:openingVariationLinesError?<div className="card zh-opening-variations-error"><b>Practice lines are temporarily unavailable</b><p>{openingVariationLinesError}</p><button className="primary" onClick={()=>loadOpeningVariationLines(selectedOpeningVariation)}>Try again</button></div>:<><div className="card zh-opening-lines-summary"><b>{openingVariationLines.length} verified lines found</b><span>{selectedOpening.id==="petrov"&&selectedOpeningVariation.name==="Damiano Variation"?"50 prebuilt lines · aggregate 1800 rating-band games · legal moves validated":"Lichess 1800-band games, with Masters data used when a branch is too sparse"}</span><p>Popular human moves can differ from an engine’s top choice. Human popularity and engine strength are separate signals; engine alternatives are shown when analysis is available.</p></div><div className="zh-opening-lines-filter"><div><b>Choose your training style</b><span>Practical replies or tactical/attacking ideas from the same variation.</span></div><div className="toolbar"><button className={openingLineMode==="all"?"chip active":"chip"} onClick={()=>{setOpeningLineMode("all");setOpeningVariationLinePage(0)}}>All lines</button><button className={openingLineMode==="practical"?"chip active":"chip"} onClick={()=>{setOpeningLineMode("practical");setOpeningVariationLinePage(0)}}>Practical</button><button className={openingLineMode==="attacking"?"chip active":"chip"} onClick={()=>{setOpeningLineMode("attacking");setOpeningVariationLinePage(0)}}>Tactical ideas</button></div></div><div className="zh-opening-master-lines-grid">{filteredPracticeLines.slice(openingVariationLinePage*20,(openingVariationLinePage+1)*20).map((masterLine,index)=>{
    const lineIndex=openingVariationLinePage*20+index;
    const savedId="library-"+selectedOpening.id+"-variation-"+selectedOpeningVariation.key+"-practice-"+masterLine.id;
    const isSaved=repertoire.some(entry=>entry.id===savedId);
