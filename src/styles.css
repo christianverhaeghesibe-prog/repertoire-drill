@@ -6506,3 +6506,15 @@ html body #root .app-shell .page-content select option{
 .app-shell .page-content .zh-library-carousel-head {
   padding: 13px 16px;
 }
+
+
+/* Clear, numbered practice-line cards with consistent purple hierarchy. */
+.zh-opening-master-line{border:1px solid rgba(167,139,250,.2);background:linear-gradient(155deg,rgba(39,31,61,.96),rgba(22,20,36,.98));}
+.zh-opening-master-line-head{align-items:flex-start;}
+.zh-opening-master-line-number{display:flex;flex-direction:column;gap:4px;min-width:0;}
+.zh-opening-master-line-number>b{font-size:15px;letter-spacing:.1em;color:#d9c5ff;}
+.zh-opening-master-line-number>small{font-size:10px;font-weight:800;letter-spacing:.09em;color:var(--muted,#aaa5bd);}
+.zh-opening-master-line-tags{display:flex;justify-content:flex-end;align-items:center;gap:6px;flex-wrap:wrap;}
+.zh-opening-master-line .zh-opening-variation-moves{padding:12px 14px;border:1px solid rgba(167,139,250,.16);border-radius:12px;background:rgba(9,8,18,.28);}
+.zh-opening-master-line .zh-opening-variation-moves>small{color:#c7adff;letter-spacing:.12em;}
+.zh-opening-master-line .zh-opening-variation-moves p{line-height:1.65;}
