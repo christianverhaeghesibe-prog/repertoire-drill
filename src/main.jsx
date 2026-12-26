@@ -26,7 +26,7 @@ const prepareBackgroundBlob=file=>new Promise((resolve,reject)=>{const sourceUrl
 const read=()=>{try{return JSON.parse(storageGet(KEY)||"{}")}catch{return{}}};
 const saved=read();
 const START="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
-const nav=[["home","Overview",Home],["online-play","Casual",Activity],["ranked","Competitive",Trophy],["openings","Opening library",BookOpen],["repertoire","Repertoire",Library],["playing-style","Playing style",Activity],["explorer","Opening explorer",Search],["opening-study","Opening exercises",BookOpen],["games","My games",Activity],["world-championship","World Championship",Trophy],["watch","Watch",Radio],["friends","Friends & Social",Users],["community","Community & Fair Play",ShieldCheck],["puzzles","Puzzle trainer",Puzzle],["blunder-replay","Blunder replay",Activity],["endgames","Endgame study",Target],["middlegame","Middlegame plans",Brain],["coach-hub","Coach",Brain],["training-calendar","Training calendar",BarChart3],["progress","Progress",BarChart3],["settings","Settings",SettingsIcon],["profile","Profile",Users]];
+const nav=[["home","Overview",Home],["online-play","Casual",Activity],["ranked","Competitive",Trophy],["openings","Opening library",BookOpen],["repertoire","Repertoire",Library],["playing-style","Playing style",Activity],["explorer","Opening explorer",Search],["opening-study","Practice Lines",BookOpen],["games","My games",Activity],["world-championship","World Championship",Trophy],["watch","Watch",Radio],["friends","Friends & Social",Users],["community","Community & Fair Play",ShieldCheck],["puzzles","Puzzle trainer",Puzzle],["blunder-replay","Blunder replay",Activity],["endgames","Endgame study",Target],["middlegame","Middlegame plans",Brain],["coach-hub","Coach",Brain],["training-calendar","Training calendar",BarChart3],["progress","Progress",BarChart3],["settings","Settings",SettingsIcon],["profile","Profile",Users]];
 const glyph={wk:"♚",wq:"♛",wr:"♜",wb:"♝",wn:"♞",wp:"♟",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟"};
 const OPENING_LIBRARY=[
 {id:"petrov",name:"Petrov Defence",eco:"C42",side:"Black",category:"Open Game",tag:"Solid",description:"A reliable response to 1.e4 that challenges White in the centre and often leads to balanced, strategic positions.",moves:"1. e4 e5 2. Nf3 Nf6 3. Nxe5 d6 4. Nf3 Nxe4 5. d4 d5 6. Bd3 Bd6"},
@@ -977,85 +977,84 @@ async function loadOpeningVariationLines(variation){
  if(!selectedOpening||!variation?.moves)return;
  setSelectedOpeningVariation(variation);setOpeningVariationLines([]);setOpeningVariationLinesError("");setOpeningVariationLinePage(0);setOpeningVariationLinesBusy(true);setPage("opening-variation-lines");
  const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
- const request=async(url,attempts=4)=>{
-  let lastError;
-  for(let attempt=0;attempt<attempts;attempt++){
-   try{
-    const response=await fetch(url,{headers:{Accept:url.includes("/pgn/")?"application/x-chess-pgn, text/plain":"application/json"},cache:"force-cache"});
-    if(response.ok)return response;
-    if(response.status!==429&&response.status<500)throw Error("Lichess returned "+response.status+".");
-    lastError=Error("The Lichess master database is busy ("+response.status+").");
-   }catch(error){lastError=error}
-   if(attempt<attempts-1)await sleep(350*Math.pow(2,attempt));
+ const getStats=async fen=>{
+  const params=new URLSearchParams({fen});
+  const personalName=String(username||"").trim();
+  if(personalName){params.set("player",personalName);params.set("color",selectedOpening.side==="Black"?"black":"white")}
+  let response=await fetch("/api/lichess-opening?"+params.toString(),{headers:{Accept:"application/json"},cache:"no-store"});
+  if(!response.ok){const data=await response.json().catch(()=>({}));throw Error(data.error||"Lichess opening statistics are unavailable.");}
+  let data=await response.json();
+  if(personalName&&!(data.moves||[]).length){
+   const fallback=new URLSearchParams({fen});
+   response=await fetch("/api/lichess-opening?"+fallback.toString(),{headers:{Accept:"application/json"},cache:"no-store"});
+   if(!response.ok){const fallbackError=await response.json().catch(()=>({}));throw Error(fallbackError.error||"Lichess opening statistics are unavailable.");}
+   data=await response.json();
   }
-  throw lastError||Error("The Lichess master database could not be reached.");
+  return data;
  };
- const mapLimit=async(items,limit,fn)=>{
-  const output=new Array(items.length);let next=0;
-  const workers=Array.from({length:Math.min(limit,items.length)},async()=>{
-   while(true){const index=next++;if(index>=items.length)return;try{output[index]=await fn(items[index],index)}catch{output[index]=null}}
-  });
-  await Promise.all(workers);return output;
- };
+ const moveCount=move=>(Number(move?.white)||0)+(Number(move?.draws)||0)+(Number(move?.black)||0);
+ const reviewStore=()=>{try{return JSON.parse(storageGet("mw-practice-lines-reviews")||"{}")}catch{return{}}};
  try{
-  const openingGame=new Chess();openingGame.loadPgn(variation.moves);
-  const prefix=openingGame.history({verbose:true}).map(move=>move.from+move.to+(move.promotion||""));
+  const base=new Chess();base.loadPgn(variation.moves);
+  const prefix=base.history({verbose:true}).map(move=>move.from+move.to+(move.promotion||""));
   if(!prefix.length)throw Error("This variation has no valid starting position.");
-  const queue=[{fen:openingGame.fen(),depth:0}],seenPositions=new Set([openingGame.fen()]),gameIds=new Set();
-  let scanned=0;
-  // Sample the Lichess Masters database at the variation position and at
-  // several legal continuations. This finds distinct recorded games, not
-  // invented move permutations.
-  while(queue.length&&scanned<96&&gameIds.size<200){
-   const batch=queue.splice(0,4);
-   const results=await mapLimit(batch,4,async node=>{
-    const params=new URLSearchParams({fen:node.fen,moves:"10",topGames:"15"});
-    const response=await request("https://explorer.lichess.ovh/masters?"+params.toString());
-    return {node,data:await response.json()};
-   });
-   for(const result of results.filter(Boolean)){
-    scanned++;
-    for(const game of result.data.topGames||[])if(game?.id)gameIds.add(String(game.id));
-    if(result.node.depth>=6)continue;
-    for(const move of (result.data.moves||[]).slice(0,5)){
-     if(!move?.uci)continue;
-     const position=new Chess(result.node.fen);
-     const played=position.move({from:move.uci.slice(0,2),to:move.uci.slice(2,4),promotion:move.uci[4]||"q"});
+  const rootFen=base.fen(),nodes=[{fen:rootFen,path:[],firstStats:null}],leaves=[];
+  // Three plies of human-played continuations, sampled from the 1800 rating band.
+  // Requests are deliberately sequential to respect Lichess API rate guidance.
+  for(let depth=0;depth<3&&nodes.length;depth++){
+   const next=[];
+   for(const node of nodes){
+    const data=await getStats(node.fen);
+    const candidates=(data.moves||[]).filter(move=>move?.uci&&moveCount(move)>0).sort((a,b)=>moveCount(b)-moveCount(a)).slice(0,2);
+    for(const candidate of candidates){
+     const position=new Chess(node.fen);
+     const played=position.move({from:candidate.uci.slice(0,2),to:candidate.uci.slice(2,4),promotion:candidate.uci[4]||"q"});
      if(!played)continue;
-     const fen=position.fen();
-     if(!seenPositions.has(fen)){seenPositions.add(fen);queue.push({fen,depth:result.node.depth+1})}
+     const path=[...node.path,{uci:played.from+played.to+(played.promotion||""),san:played.san,stats:candidate,source:data.source||"lichess"}];
+     if(depth===2)leaves.push({path,firstStats:node.firstStats||candidate,rootSource:data.source||"lichess"});
+     else next.push({fen:position.fen(),path,firstStats:node.firstStats||candidate});
     }
+    await sleep(180);
    }
+   nodes.splice(0,nodes.length,...next);
   }
-  const ids=[...gameIds].slice(0,200);
-  if(!ids.length)throw Error("No master games were found for this variation yet.");
-  const fetched=await mapLimit(ids,4,async id=>{
-   const response=await request("https://explorer.lichess.ovh/masters/pgn/"+encodeURIComponent(id));
-   const pgn=await response.text();
-   const master=new Chess();master.loadPgn(pgn);
-   const history=master.history({verbose:true});
-   const actual=history.map(move=>move.from+move.to+(move.promotion||""));
-   if(actual.length<prefix.length||!prefix.every((uci,index)=>actual[index]===uci))return null;
-   const lineHistory=history.slice(0,Math.min(history.length,prefix.length+20));
-   const line=new Chess();
-   for(const move of lineHistory)if(!line.move({from:move.from,to:move.to,promotion:move.promotion||"q"}))return null;
-   const played=line.history({verbose:true});
-   if(played.length<=prefix.length)return null;
-   const tactical=played.slice(prefix.length).some(move=>move.san.includes("+")||move.san.includes("#")||move.san.includes("x"));
+  const personalGames=(games||[]).filter(game=>game?.pgn);
+  const lines=leaves.map((leaf,index)=>{
+   const full=new Chess();
+   for(const uci of [...prefix,...leaf.path.map(move=>move.uci)]){
+    if(!full.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]||"q"}))return null;
+   }
+   const history=full.history({verbose:true});
+   const lineUci=history.map(move=>move.from+move.to+(move.promotion||""));
    const preview=new Chess();
-   for(const move of played.slice(0,Math.min(10,played.length)))preview.move({from:move.from,to:move.to,promotion:move.promotion||"q"});
-   return {id,name:"Master game continuation",moves:line.pgn(),description:tactical?"Recorded master-game continuation with tactical moments after the selected variation.":"Recorded master-game continuation from the Lichess Masters database.",previewFen:preview.fen(),moveText:played.map((move,index)=>(index%2===0?Math.floor(index/2)+1+". ":"")+(index%2===1?" ":"")+move.san).join(" "),tactical};
-  });
-  const unique=new Map();
-  for(const line of fetched.filter(Boolean))if(!unique.has(line.moves))unique.set(line.moves,line);
+   for(const move of history.slice(0,Math.min(10,history.length)))preview.move({from:move.from,to:move.to,promotion:move.promotion||"q"});
+   const pgn=full.pgn();
+   const lineKey=selectedOpening.id+":"+variation.key+":"+leaf.path.map(move=>move.uci).join("-");
+   const total=moveCount(leaf.firstStats);
+   let personalCount=0;
+   for(const game of personalGames){
+    try{const imported=new Chess();imported.loadPgn(game.pgn);const played=imported.history({verbose:true}).map(move=>move.from+move.to+(move.promotion||""));if(lineUci.every((uci,i)=>played[i]===uci))personalCount++}catch{}
+   }
+   const reviews=reviewStore()[lineKey]||{};
+   const tactical=leaf.path.some(move=>/[x+#]/.test(move.san));
+   return {id:"lichess-"+leaf.path.map(move=>move.uci).join("-"),key:"practice-"+index,lineKey,name:tactical?"Practical line · tactical idea":"Practical human continuation",moves:pgn,previewFen:preview.fen(),moveText:history.map((move,i)=>(i%2===0?Math.floor(i/2)+1+". ":"")+(i%2===1?" ":"")+move.san).join(" "),tactical,games:total,averageRating:Number(leaf.firstStats?.averageRating)||null,personalGames:personalCount,source:leaf.rootSource,review:reviews,description:"A legal continuation sampled from Lichess games in the 1800 rating band."};
+  }).filter(Boolean);
+  if(!lines.length)throw Error("No practical continuations were found for this variation yet. Try again later.");
   let blockedKeys=new Set();
   const blockedResult=await supabase.from("opening_line_blocks").select("line_key");
-  if(blockedResult.error)throw Error("The opening-line moderation database is not ready. Apply the new Supabase migration, then try again.");
+  if(blockedResult.error)throw Error("The opening-line moderation database is not ready. Apply its Supabase migration, then try again.");
   blockedKeys=new Set((blockedResult.data||[]).map(row=>row.line_key));
-  const lines=[...unique.values()].map((line,index)=>({...line,key:"master-"+index,lineKey:selectedOpening.id+":"+variation.key+":"+line.id,name:line.tactical?"Master continuation · tactical moments":"Master continuation"})).filter(line=>!blockedKeys.has(line.lineKey)).slice(0,200);
-  if(!lines.length)throw Error("No unblocked master-game lines were found for this variation yet.");
-  setOpeningVariationLines(lines);
- }catch(error){setOpeningVariationLinesError(error?.message||"Couldn't load master-game lines. Please try again.");}
+  const available=lines.filter(line=>!blockedKeys.has(line.lineKey));
+  if(!available.length)throw Error("All currently found lines for this variation are awaiting moderation.");
+  const reviews=reviewStore();
+  available.sort((a,b)=>{
+   const ar=reviews[a.lineKey]||{},br=reviews[b.lineKey]||{};
+   const ad=Number(ar.dueAt)||0,bd=Number(br.dueAt)||0;
+   const aDue=ad<=Date.now()?0:1,bDue=bd<=Date.now()?0:1;
+   return aDue-bDue||(Number(br.lapses)||0)-(Number(ar.lapses)||0)||(b.games||0)-(a.games||0);
+  });
+  setOpeningVariationLines(available);
+ }catch(error){setOpeningVariationLinesError(error?.message||"Couldn't load practical lines. Please try again.");}
  finally{setOpeningVariationLinesBusy(false)}
 }
 async function reportOpeningVariationLine(line){
