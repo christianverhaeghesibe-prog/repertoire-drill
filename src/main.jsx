@@ -109,7 +109,112 @@ function ChessPiece({type,className="",pieceStyle="cburnett"}){
  const names={k:"King",q:"Queen",r:"Rook",b:"Bishop",n:"Knight",p:"Pawn"};
  return <img className={"chess-piece-svg "+className} src={`https://lichess1.org/assets/piece/${theme}/${color}${letter}.svg`} alt={(white?"White ":"Black ")+(names[String(type||"p").toLowerCase()]||"chess piece")} draggable="false" loading="eager"/>;
 }
-function Board({fen,onMove,disabled=false,orientation="Black",arrows=[]}){const game=useMemo(()=>{try{return new Chess(fen)}catch{return new Chess()}},[fen]);const [from,setFrom]=useState(null);const [targets,setTargets]=useState([]);const [moveMethod,setMoveMethod]=useState(()=>storageGet("mw-move-method")||"both");const [pieceStyle,setPieceStyle]=useState(()=>{const saved=storageGet("gm-lines-piece-style");return PIECE_THEMES.includes(saved)?saved:"cburnett"});const [effects,setEffects]=useState(()=>({speed:storageGet("mw-piece-animation-speed")||"medium",style:storageGet("mw-piece-animation-style")||"natural"}));const [soundsEnabled,setSoundsEnabled]=useState(()=>storageGet("mw-board-sounds")!=="false");useEffect(()=>{const update=e=>setMoveMethod(e.detail||storageGet("mw-move-method")||"both");const updateEffects=e=>setEffects({speed:e.detail?.pieceAnimationSpeed||"medium",style:e.detail?.pieceAnimationStyle||"natural"});const updateSounds=e=>setSoundsEnabled(e.detail!==false);const updatePieces=e=>setPieceStyle(PIECE_THEMES.includes(e.detail)?e.detail:"cburnett");window.addEventListener("mw-piece-style",updatePieces);window.addEventListener("mw-move-method",update);window.addEventListener("mw-board-effects",updateEffects);window.addEventListener("mw-board-sounds",updateSounds);return()=>{window.removeEventListener("mw-piece-style",updatePieces);window.removeEventListener("mw-move-method",update);window.removeEventListener("mw-board-effects",updateEffects);window.removeEventListener("mw-board-sounds",updateSounds)}},[]);const performMove=(start,end)=>{if(!onMove)return;if(soundsEnabled){const candidate=game.moves({square:start,verbose:true}).find(m=>m.to===end);const next=new Chess(game.fen());let result=null;try{result=next.move({from:start,to:end,promotion:"q"})}catch{}if(result){playBoardSound(next.isCheck()?"check":result.captured?"capture":"move")}}onMove(start,end)};const flipped=orientation==="Black";const squares=[];for(let r=0;r<8;r++)for(let c=0;c<8;c++){const sq="abcdefgh"[c]+(8-r),p=game.get(sq);squares.push(<button type="button" key={sq} disabled={disabled} draggable={!disabled&&moveMethod!=="click"&&!!p&&p.color===game.turn()} onDragStart={e=>{if(!p||p.color!==game.turn())return;setFrom(sq);setTargets(game.moves({square:sq,verbose:true}).map(m=>m.to));e.dataTransfer.setData("text/plain",sq);e.dataTransfer.effectAllowed="move"}} onDragOver={e=>{if(!disabled&&moveMethod!=="click"&&from)e.preventDefault()}} onDrop={e=>{e.preventDefault();const start=e.dataTransfer.getData("text/plain")||from;if(!disabled&&moveMethod!=="click"&&start&&targets.includes(sq)){performMove(start,sq);setFrom(null);setTargets([])}}} className={"square "+((r+c)%2?"dark":"light")+(from===sq?" selected":"")+(targets.includes(sq)?" target":"")} onClick={()=>{if(disabled||moveMethod==="drag")return;if(from&&targets.includes(sq)){performMove(from,sq);setFrom(null);setTargets([]);return}if(p&&p.color===game.turn()){setFrom(sq);setTargets(game.moves({square:sq,verbose:true}).map(m=>m.to))}else{setFrom(null);setTargets([])}}}>{p&&<ChessPiece key={sq+"-"+p.color+"-"+p.type} type={p.type} pieceStyle={pieceStyle} className={(p.color==="w"?"white-piece":"black-piece")+" mw-piece-motion mw-motion-"+effects.style+" mw-speed-"+effects.speed}/>}{c===0&&<i>{8-r}</i>}{r===7&&<em>{"abcdefgh"[c]}</em>}</button>)}return <div className="board-wrap"><div className={"board"+(flipped?" flipped":"")}>{squares}</div>{arrows.length>0&&<svg className={"board-arrows"+(flipped?" flipped":"")} viewBox="0 0 8 8" preserveAspectRatio="none"><defs><marker id="move-arrow" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0,0 L5,2.5 L0,5 Z" fill="#e1a62f"/></marker></defs>{arrows.map((a,i)=>{const x1="abcdefgh".indexOf(a.from[0])+.5,y1=8-Number(a.from[1])+.5,x2="abcdefgh".indexOf(a.to[0])+.5,y2=8-Number(a.to[1])+.5;return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke={i%2?"#2786c7":"#e1a62f"} strokeWidth=".13" strokeLinecap="round" opacity=".88" markerEnd="url(#move-arrow)"/>})}</svg>}</div>}
+function Board({fen,onMove,disabled=false,orientation="Black",arrows=[]}){
+ const game=useMemo(()=>{try{return new Chess(fen)}catch{return new Chess()}},[fen]);
+ const [from,setFrom]=useState(null),[targets,setTargets]=useState([]);
+ const [moveMethod,setMoveMethod]=useState(()=>storageGet("mw-move-method")||"both");
+ const [pieceStyle,setPieceStyle]=useState(()=>{const saved=storageGet("gm-lines-piece-style");return PIECE_THEMES.includes(saved)?saved:"cburnett"});
+ const [effects,setEffects]=useState(()=>({speed:storageGet("mw-piece-animation-speed")||"medium",style:storageGet("mw-piece-animation-style")||"natural"}));
+ const [soundsEnabled,setSoundsEnabled]=useState(()=>storageGet("mw-board-sounds")!=="false");
+ const [drawMode,setDrawMode]=useState(false),[drawSource,setDrawSource]=useState(null),[userArrows,setUserArrows]=useState([]);
+ const [movingPiece,setMovingPiece]=useState(null);
+ const drawingRef=useRef(null),suppressClickRef=useRef(false),animationId=useRef(0);
+ const arrowId=useId().replace(/:/g,"");
+ useEffect(()=>{
+  const update=e=>setMoveMethod(e.detail||storageGet("mw-move-method")||"both");
+  const updateEffects=e=>setEffects({speed:e.detail?.pieceAnimationSpeed||"medium",style:e.detail?.pieceAnimationStyle||"natural"});
+  const updateSounds=e=>setSoundsEnabled(e.detail!==false);
+  const updatePieces=e=>setPieceStyle(PIECE_THEMES.includes(e.detail)?e.detail:"cburnett");
+  window.addEventListener("mw-piece-style",updatePieces);window.addEventListener("mw-move-method",update);window.addEventListener("mw-board-effects",updateEffects);window.addEventListener("mw-board-sounds",updateSounds);
+  return()=>{window.removeEventListener("mw-piece-style",updatePieces);window.removeEventListener("mw-move-method",update);window.removeEventListener("mw-board-effects",updateEffects);window.removeEventListener("mw-board-sounds",updateSounds)}
+ },[]);
+ useEffect(()=>{
+  if(!movingPiece||movingPiece.stage!==0)return;
+  const id=movingPiece.id;
+  const frame=requestAnimationFrame(()=>setMovingPiece(current=>current?.id===id?{...current,stage:1}:current));
+  const timer=setTimeout(()=>setMovingPiece(current=>current?.id===id?null:current),260);
+  return()=>{cancelAnimationFrame(frame);clearTimeout(timer)};
+ },[movingPiece?.id]);
+ const flipped=orientation==="Black";
+ const performMove=(start,end)=>{
+  if(!onMove)return;
+  const candidate=game.moves({square:start,verbose:true}).find(move=>move.to===end);
+  if(!candidate)return;
+  const next=new Chess(game.fen());let result=null;
+  try{result=next.move({from:start,to:end,promotion:"q"})}catch{}
+  if(!result)return;
+  if(soundsEnabled)playBoardSound(next.isCheck()?"check":result.captured?"capture":"move");
+  if(!result.flags?.includes("k")&&!result.flags?.includes("q")){
+   setMovingPiece({id:++animationId.current,from:start,to:end,piece:result.piece,color:result.color,stage:0});
+  }else setMovingPiece(null);
+  onMove(start,end);
+ };
+ const allArrows=[...arrows,...userArrows];
+ const squarePosition=square=>({x:"abcdefgh".indexOf(square?.[0])+.5,y:8-Number(square?.[1])+.5});
+ const squareClick=sq=>{
+  if(disabled)return;
+  if(drawMode){
+   if(!drawSource)setDrawSource(sq);
+   else{if(drawSource!==sq)setUserArrows(current=>[...current,{from:drawSource,to:sq}]);setDrawSource(null)}
+   return;
+  }
+  const p=game.get(sq);
+  if(from&&targets.includes(sq)){performMove(from,sq);setFrom(null);setTargets([]);return}
+  if(p&&p.color===game.turn()){setFrom(sq);setTargets(game.moves({square:sq,verbose:true}).map(move=>move.to))}
+  else{setFrom(null);setTargets([])}
+ };
+ const pointerDown=(event,sq)=>{
+  if(disabled)return;
+  if(event.button===2||event.shiftKey){event.preventDefault();drawingRef.current=sq;suppressClickRef.current=true;return}
+  if(drawMode||event.button!==0||moveMethod==="click")return;
+  const p=game.get(sq);
+  if(p&&p.color===game.turn()){
+   event.preventDefault();setFrom(sq);setTargets(game.moves({square:sq,verbose:true}).map(move=>move.to));
+  }
+ };
+ const pointerUp=(event,sq)=>{
+  if(drawingRef.current){
+   const startSquare=drawingRef.current;drawingRef.current=null;
+   if(startSquare!==sq)setUserArrows(current=>[...current,{from:startSquare,to:sq}]);
+   suppressClickRef.current=true;return;
+  }
+  if(disabled||drawMode||moveMethod==="click")return;
+  if(from&&targets.includes(sq)){
+   event.preventDefault();performMove(from,sq);setFrom(null);setTargets([]);suppressClickRef.current=true;
+  }
+ };
+ const squares=[];
+ for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+  const sq="abcdefgh"[c]+(8-r),p=game.get(sq),hideDestination=!!movingPiece&&movingPiece.to===sq;
+  squares.push(<button type="button" key={sq} disabled={disabled} draggable={false}
+   onContextMenu={event=>event.preventDefault()}
+   onPointerDown={event=>pointerDown(event,sq)}
+   onPointerUp={event=>pointerUp(event,sq)}
+   onPointerCancel={()=>{drawingRef.current=null}}
+   className={"square "+((r+c)%2?"dark":"light")+(from===sq?" selected":"")+(targets.includes(sq)?" target":"")+(drawSource===sq?" draw-source":"")}
+   onClick={()=>{if(suppressClickRef.current){suppressClickRef.current=false;return}squareClick(sq)}}>
+   {p&&!hideDestination&&<ChessPiece key={sq+"-"+p.color+"-"+p.type} type={p.type} pieceStyle={pieceStyle} className={(p.color==="w"?"white-piece":"black-piece")+" mw-piece-motion mw-motion-"+effects.style+" mw-speed-"+effects.speed}/>}
+   {r===0&&<i>{8-r}</i>}{r===7&&<em>{"abcdefgh"[c]}</em>}
+  </button>);
+ }
+ let animatedStyle={};
+ if(movingPiece){
+  const fromPos=squarePosition(movingPiece.from),toPos=squarePosition(movingPiece.to);
+  animatedStyle={left:(fromPos.x-.5)*12.5+"%",top:(fromPos.y-.5)*12.5+"%",transform:movingPiece.stage===1?"translate3d("+((toPos.x-fromPos.x)*100)+"%,"+((toPos.y-fromPos.y)*100)+"%,0) rotate("+(flipped?180:0)+"deg)":"translate3d(0,0,0) rotate("+(flipped?180:0)+"deg)"};
+ }
+ return <div className="board-wrap" onContextMenu={event=>event.preventDefault()}>
+  <div className="board-draw-tools">
+   <button type="button" className={drawMode?"active":""} title={drawMode?"Exit arrow drawing":"Draw arrows"} aria-label="Toggle arrow drawing" onClick={()=>{setDrawMode(value=>!value);setDrawSource(null)}}><ArrowRight size={15}/><span>{drawMode?"Drawing":"Arrows"}</span></button>
+   {(userArrows.length>0||drawSource)&&<button type="button" title="Clear drawn arrows" onClick={()=>{setUserArrows([]);setDrawSource(null)}}><X size={14}/><span>Clear</span></button>}
+  </div>
+  <div className={"board"+(flipped?" flipped":"")}>{squares}</div>
+  {movingPiece&&<div className={"board-animation-layer"+(flipped?" flipped":"")} aria-hidden="true"><ChessPiece type={movingPiece.piece} pieceStyle={pieceStyle} className={(movingPiece.color==="w"?"white-piece":"black-piece")+" board-animation-piece"} /><style>{".board-animation-piece{left:"+animatedStyle.left+";top:"+animatedStyle.top+";transform:"+animatedStyle.transform+"}"}</style></div>}
+  {allArrows.length>0&&<svg className={"board-arrows"+(flipped?" flipped":"")} viewBox="0 0 8 8" preserveAspectRatio="none" aria-label="Board arrows">
+   <defs><marker id={"move-arrow-"+arrowId} markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0,0 L5,2.5 L0,5 Z" fill="#e1a62f"/></marker></defs>
+   {allArrows.map((arrow,index)=>{const a=squarePosition(arrow.from),b=squarePosition(arrow.to);return <line key={index} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={index%2?"#2786c7":"#e1a62f"} strokeWidth=".13" strokeLinecap="round" opacity=".9" markerEnd={"url(#move-arrow-"+arrowId+")"}/>})}
+  </svg>}
+ </div>;
+}
 
 function getUserGameOutcome(game,lichessUsername,chessComUsername){
   if(["win","loss","draw"].includes(game?.outcome))return game.outcome;
