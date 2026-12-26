@@ -753,6 +753,7 @@ useEffect(()=>()=>{coachTtsRef.current?.dispose?.();coachTtsRef.current=null},[]
 
 useEffect(()=>{if(lineCelebration==="none")return;const timer=window.setTimeout(()=>setLineCelebration("none"),2400);return()=>window.clearTimeout(timer)},[lineCelebration]);useEffect(()=>{if(!drill||drillIndex<drill.moves.length||!drillQueue.length||(!(activeRecallSession||drill.returnPage==="opening-variation-lines")&&drillQueue.length<2))return;const timer=window.setTimeout(()=>nextQueuedDrill(),1100);return()=>window.clearTimeout(timer)},[drill,drillIndex,drillQueueIndex,drillQueue,activeRecallSession,drillQueuePhase,drillMissedQueue]);
 useEffect(()=>{storageSet("mw-move-method",moveMethod);window.dispatchEvent(new CustomEvent("mw-move-method",{detail:moveMethod}))},[moveMethod]);useEffect(()=>{storageSet("mw-board-sounds",String(boardSounds));window.dispatchEvent(new CustomEvent("mw-board-sounds",{detail:boardSounds}))},[boardSounds]);useEffect(()=>{const prefs={showOpponentTheme,resultAnimations,specialThemes,winCelebration,pieceAnimationSpeed,pieceAnimationStyle};Object.entries(prefs).forEach(([k,v])=>storageSet("mw-"+({showOpponentTheme:"show-opponent-theme",resultAnimations:"result-animations",specialThemes:"special-themes",winCelebration:"win-celebration",pieceAnimationSpeed:"piece-animation-speed",pieceAnimationStyle:"piece-animation-style"}[k]),String(v)));window.dispatchEvent(new CustomEvent("mw-board-effects",{detail:prefs}))},[showOpponentTheme,resultAnimations,specialThemes,winCelebration,pieceAnimationSpeed,pieceAnimationStyle]);useEffect(()=>{storageSet("gm-lines-visual-theme",visualTheme);storageSet("gm-lines-piece-style",pieceStyle);window.dispatchEvent(new CustomEvent("mw-piece-style",{detail:pieceStyle}));storageSet("mw-move-method",moveMethod);storageSet("mw-board-preset",boardPreset);storageSet("mw-board-light",customLight);storageSet("mw-board-dark",customDark);storageSet("mw-board-frame",customFrame);storageSet("mw-background",customBackground);storageSet("mw-background-active",String(customBackgroundActive))},[visualTheme,pieceStyle,boardPreset,customLight,customDark,customFrame,customBackground,customBackgroundActive]);
+useEffect(()=>{if(page!=="repertoire-line-picker"||!selectedOpening||!selectedOpeningVariation||!openingVariationLines.length)return;const prefix="library-"+selectedOpening.id+"-variation-"+selectedOpeningVariation.key+"-practice-";setRepertoireLineSelection(openingVariationLines.filter(line=>repertoire.some(item=>item.id===prefix+line.id)).map(line=>String(line.id)))},[page,selectedOpening,selectedOpeningVariation,openingVariationLines]);
 const flash=m=>{setNotice(m);window.setTimeout(()=>setNotice(""),5000)};
 const PUZZLE_THEMES=[
 ["daily","Daily puzzle"],["mix","Healthy mix"],
@@ -1244,18 +1245,31 @@ async function loadOpeningVariationLines(variation,forRepertoire=false){
   else setOpeningVariationLinesError(error?.message||"Couldn't load practical lines. Please try again.");
  }finally{setOpeningVariationLinesBusy(false)}
 }
+function startSelectedRepertoireVariationTrainer(variation){
+ if(!selectedOpening||!variation?.moves)return;
+ const prefix="library-"+selectedOpening.id+"-variation-"+variation.key+"-practice-";
+ const chosen=repertoire.filter(item=>item.id?.startsWith(prefix)&&item.moves?.trim());
+ if(!chosen.length){flash("Choose the lines for this variation first.");loadOpeningVariationLines(variation,true);return}
+ const sequence=chosen.map((item,index)=>({id:item.id,name:item.name||selectedOpening.name+" · "+variation.name+" · Line "+(index+1),colour:item.colour||selectedOpening.side,moves:item.moves,practiceKey:item.practiceKey||item.id,returnPage:"repertoire"}));
+ const valid=sequence.filter(item=>{try{const game=new Chess();game.loadPgn(item.moves);return game.history().length>0}catch{return false}});
+ if(!valid.length){flash("The selected lines could not be validated. Please review your selection.");return}
+ setDrillQueue(valid);setDrillQueueIndex(0);setDrillMissedQueue([]);setDrillQueuePhase("main");setActiveRecallSession(true);setDrillLineHadMistake(false);setPage("opening-drill");startDrill(valid[0]);
+}
 function saveSelectedRepertoireLines(){
- if(!selectedOpening||!selectedOpeningVariation||!repertoireLineSelection.length)return;
- const chosen=openingVariationLines.filter(line=>repertoireLineSelection.includes(String(line.id)));
+ if(!selectedOpening||!selectedOpeningVariation)return;
+ const prefix="library-"+selectedOpening.id+"-variation-"+selectedOpeningVariation.key+"-practice-";
+ const selectedIds=new Set(repertoireLineSelection.map(String));
+ const chosen=openingVariationLines.filter(line=>selectedIds.has(String(line.id)));
  const additions=chosen.map(line=>{
   const index=openingVariationLines.findIndex(entry=>entry.id===line.id);
-  return {id:"library-"+selectedOpening.id+"-variation-"+selectedOpeningVariation.key+"-practice-"+line.id,name:selectedOpening.name+" · "+selectedOpeningVariation.name+" · Practice line "+(index+1),colour:selectedOpening.side,eco:selectedOpening.eco,moves:line.moves,description:line.description,practiceKey:line.lineKey};
- }).filter(item=>!repertoire.some(existing=>existing.id===item.id));
- if(!additions.length){flash("Those lines are already in your repertoire.");return}
- setRep(old=>[...additions.filter(item=>!old.some(existing=>existing.id===item.id)),...old]);
+  return {id:prefix+line.id,name:selectedOpening.name+" · "+selectedOpeningVariation.name+" · Practice line "+(index+1),colour:selectedOpening.side,eco:selectedOpening.eco,moves:line.moves,description:line.description,practiceKey:line.lineKey};
+ }).filter(item=>item.moves?.trim());
+ const retained=repertoire.filter(item=>!item.id?.startsWith(prefix)||selectedIds.has(String(item.id).slice(prefix.length)));
+ const merged=[...additions.filter(item=>!retained.some(existing=>existing.id===item.id)),...retained];
+ setRep(merged);
  setRepertoireLineSelection([]);
  setPage("repertoire");
- flash(additions.length+" selected "+(additions.length===1?"line":"lines")+" added to your repertoire.");
+ flash(selectedIds.size+" selected "+(selectedIds.size===1?"line":"lines")+" saved for "+selectedOpeningVariation.name+".");
 }
 function savePracticeDatabaseLine(line,index){
  if(!selectedOpening||!selectedOpeningVariation||!line?.moves)return;
@@ -1944,11 +1958,11 @@ return <div className={"app-shell "+(sidebarCollapsed?"sidebar-collapsed ":"")+(
  <Heading eyebrow="BUILD YOUR REPERTOIRE" title={selectedOpeningVariation.name} description="Select only the continuations you want to keep. These selected lines will be available in your Variation Trainer."/>
  {openingVariationLinesBusy?<div className="card zh-opening-variations-loading"><span className="opening-loading-pulse"/><b>Loading available lines</b><p>Preparing the legal continuations for this variation…</p></div>:openingVariationLinesError?<div className="card zh-opening-variations-error"><b>Lines are temporarily unavailable</b><p>{openingVariationLinesError}</p><button className="primary" onClick={()=>loadOpeningVariationLines(selectedOpeningVariation,true)}>Try again</button></div>:<><div className="card zh-opening-lines-summary"><b>{openingVariationLines.length} available lines</b><span>{repertoireLineSelection.length} selected · {openingVariationLines.filter(line=>repertoire.some(item=>item.id==="library-"+selectedOpening.id+"-variation-"+selectedOpeningVariation.key+"-practice-"+line.id)).length} already in your repertoire</span><p>Choose the lines you want to add. Existing repertoire lines will be kept and won't be duplicated.</p></div>
  <div className="zh-repertoire-line-picker-list" style={{display:"grid",gap:12,marginTop:16}}>
- {openingVariationLines.map((line,index)=>{const id="library-"+selectedOpening.id+"-variation-"+selectedOpeningVariation.key+"-practice-"+line.id;const alreadySaved=repertoire.some(item=>item.id===id);const checked=repertoireLineSelection.includes(String(line.id));return <label key={line.id||index} className="card" style={{display:"flex",alignItems:"flex-start",gap:14,padding:16,cursor:alreadySaved?"default":"pointer",opacity:alreadySaved?.72:1}}>
-  <input type="checkbox" checked={alreadySaved||checked} disabled={alreadySaved} onChange={event=>setRepertoireLineSelection(old=>event.target.checked?[...old,String(line.id)]:old.filter(value=>value!==String(line.id)))} style={{width:18,height:18,marginTop:3,accentColor:"var(--accent,#8b5cf6)",flexShrink:0}}/>
+ {openingVariationLines.map((line,index)=>{const id="library-"+selectedOpening.id+"-variation-"+selectedOpeningVariation.key+"-practice-"+line.id;const alreadySaved=repertoire.some(item=>item.id===id);const checked=repertoireLineSelection.includes(String(line.id));return <label key={line.id||index} className="card" style={{display:"flex",alignItems:"flex-start",gap:14,padding:16,cursor:"pointer",opacity:alreadySaved?.9:1}}>
+  <input type="checkbox" checked={checked} onChange={event=>setRepertoireLineSelection(old=>event.target.checked?[...old,String(line.id)]:old.filter(value=>value!==String(line.id)))} style={{width:18,height:18,marginTop:3,accentColor:"var(--accent,#8b5cf6)",flexShrink:0}}/>
   <span style={{display:"grid",gap:6,minWidth:0,flex:1}}><b>Line {index+1}{alreadySaved?" · Already in repertoire":""}</b><span style={{fontSize:13,opacity:.8,lineHeight:1.55}}>{line.moveText||line.moves||"Move sequence unavailable"}</span><small style={{opacity:.7}}>{Number(line.games||0).toLocaleString()} human games{line.averageRating?" · average rating "+Math.round(line.averageRating):""}</small></span>
  </label>})}
- </div><div className="zh-opening-variation-actions" style={{position:"sticky",bottom:12,zIndex:2,marginTop:18,padding:12,background:"var(--panel,rgba(20,20,30,.96))",borderRadius:14,justifyContent:"space-between"}}><span>{repertoireLineSelection.length} selected</span><button className="primary" disabled={!repertoireLineSelection.length} onClick={saveSelectedRepertoireLines}><Check size={14}/> Add selected lines to Repertoire</button></div></>}
+ </div><div className="zh-opening-variation-actions" style={{position:"sticky",bottom:12,zIndex:2,marginTop:18,padding:12,background:"var(--panel,rgba(20,20,30,.96))",borderRadius:14,justifyContent:"space-between"}}><span>{repertoireLineSelection.length} selected</span><button className="primary" onClick={saveSelectedRepertoireLines}><Check size={14}/> Save selected lines</button></div></>}
  </section>}
 {page==="opening-variation-lines"&&selectedOpening&&selectedOpeningVariation&&<section className="zh-opening-variations-page">
   <div className="zh-opening-variations-top"><button className="chip" onClick={()=>{setPage("opening-variations");setSelectedOpeningVariation(null)}}><ArrowRight size={14} style={{transform:"rotate(180deg)"}}/> Back to {selectedOpening.name} variations</button><span>{selectedOpening.eco} · LICHESS GAMES · 1800 RATING BAND</span></div>
@@ -1977,7 +1991,7 @@ return <div className={"app-shell "+(sidebarCollapsed?"sidebar-collapsed ":"")+(
    <div className="zh-opening-variation-board"><Board fen={variation.previewFen} disabled orientation={selectedOpening.side}/></div>
    <div className="zh-opening-variation-moves"><small>MOVE SEQUENCE</small><p>{variation.moveText}</p></div>
    <p className="zh-opening-variation-description">{variation.description}</p>
-   <div className="zh-opening-variation-actions">{openingVariationReturnPage==="repertoire"?<button className="primary" onClick={()=>loadOpeningVariationLines(variation,true)}><Library size={14}/> Choose lines for repertoire</button>:<button className="primary" onClick={()=>practiseOpeningVariationCard(variation)}><Target size={14}/> Practice all 50 lines</button>}</div>
+   <div className="zh-opening-variation-actions">{openingVariationReturnPage==="repertoire"?<><button className="primary" onClick={()=>startSelectedRepertoireVariationTrainer(variation)}><Target size={14}/> Opening Trainer</button><button className="chip" onClick={()=>loadOpeningVariationLines(variation,true)}><Library size={14}/> Select lines</button></>:<button className="primary" onClick={()=>practiseOpeningVariationCard(variation)}><Target size={14}/> Practice all 50 lines</button>}</div>
   </article>
  })}</div>}
 </section>}
