@@ -6115,3 +6115,18 @@ html body #root .app-shell .page-content select option{
 .mw-coach-avatar-upload-actions small{flex-basis:100%;color:var(--muted,#a9b3ad);font-size:12px}
 .mw-floating-coach-custom-avatar{width:54px;height:54px;display:block;object-fit:cover;object-position:center;border-radius:50%}
 @media(max-width:600px){.zh-coach-hero{gap:14px}.zh-coach-custom-portrait{width:84px;height:84px}.zh-coach-chat-portrait,.zh-coach-chat-portrait .zh-coach-custom-portrait{width:58px;height:58px}.zh-coach-chat-portrait{flex-basis:58px}}
+
+
+/* Lichess-style move selection and board arrow in game review */
+.mw-review-move-list{margin-top:14px;padding:14px;border:1px solid var(--border,rgba(150,150,170,.2));border-radius:13px;background:var(--surface-1,rgba(20,20,35,.28))}
+.mw-review-move-list-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.mw-review-move-list-head b{font-size:10px;letter-spacing:.1em}
+.mw-review-move-list-head span{font-size:10px;color:var(--muted,#9295a8)}
+.mw-review-move-list-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:5px;max-height:250px;overflow:auto}
+.mw-review-move-row{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1fr);align-items:center;gap:3px;padding:3px;border-radius:7px;background:var(--surface-2,rgba(120,120,145,.08))}
+.mw-review-move-number{font-size:10px;color:var(--muted,#9295a8);text-align:center}
+.mw-review-move-row button{min-width:0;padding:6px 7px;border:0;border-radius:5px;background:transparent;color:var(--text,inherit);font:inherit;font-size:12px;text-align:center;cursor:pointer}
+.mw-review-move-row button:hover{background:rgba(125,110,190,.16)}
+.mw-review-move-row button.active{background:rgba(105,153,111,.28);color:var(--text,#fff);box-shadow:inset 0 0 0 1px rgba(117,170,123,.48);font-weight:800}
+.app-shell .board-arrows{pointer-events:none}
+@media(max-width:620px){.mw-review-move-list-head{align-items:flex-start;flex-direction:column;gap:4px}.mw-review-move-list-grid{grid-template-columns:1fr 1fr}}
