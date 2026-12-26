@@ -31,12 +31,16 @@ export function validateOpeningPracticeLines(lines, variationPgn, expectedCount 
   } catch {
     return { valid: false, reason: "The selected variation does not contain a valid PGN." };
   }
+  const seenIds = new Set();
   const seenKeys = new Set();
   const seenSequences = new Set();
   const validated = [];
   for (const line of lines) {
     if (!line || !line.id || !line.lineKey || !line.moves) {
       return { valid: false, reason: "A practice line is missing its ID, unique key, or PGN." };
+    }
+    if (seenIds.has(String(line.id))) {
+      return { valid: false, reason: "The practice set contains duplicate line IDs." };
     }
     if (seenKeys.has(String(line.lineKey))) {
       return { valid: false, reason: "The practice set contains duplicate line keys." };
@@ -53,6 +57,7 @@ export function validateOpeningPracticeLines(lines, variationPgn, expectedCount 
       if (seenSequences.has(sequence)) {
         return { valid: false, reason: "The practice set contains duplicate move sequences." };
       }
+      seenIds.add(String(line.id));
       seenKeys.add(String(line.lineKey));
       seenSequences.add(sequence);
       validated.push(line);
