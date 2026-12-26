@@ -6254,3 +6254,7 @@ html body #root .app-shell .page-content select option{
 .mw-online-board-tools{display:flex;justify-content:flex-end;align-items:center;gap:8px;min-height:22px;margin:-2px 0 5px}
 .mw-online-board-tools small{font-size:9px;color:var(--muted,#a9b3c5)}
 .mw-online-board-tools button{border:1px solid rgba(183,145,255,.32);border-radius:6px;background:rgba(95,65,145,.2);color:#e8ddff;padding:3px 7px;font-size:9px;cursor:pointer}
+
+/* The floating animation layer is outside .board, so give it the same
+   orientation counter-rotation explicitly. */
+.app-shell .board-animation-layer.flipped .chess-piece-svg{--zh-piece-angle:180deg}
