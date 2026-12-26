@@ -1,0 +1,43 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { getParentOpeningId, validateOpeningPracticeLines } from "./opening-catalogue.js";
+
+const prefix = "1. e4 e5 2. Nf3 Nc6";
+const line = (id, moves) => ({ id, lineKey: id, moves });
+
+test("groups named opening branches under their parent", () => {
+  assert.equal(getParentOpeningId("sicilian-najdorf"), "sicilian");
+  assert.equal(getParentOpeningId("sicilian-dragon"), "sicilian");
+  assert.equal(getParentOpeningId("french-winawer"), "french");
+  assert.equal(getParentOpeningId("caro-advance"), "caro");
+  assert.equal(getParentOpeningId("qga"), "queens-gambit");
+  assert.equal(getParentOpeningId("four-knights-english"), "english");
+  assert.equal(getParentOpeningId("petrov"), "petrov");
+});
+
+test("accepts unique legal lines that continue the exact selected variation", () => {
+  const result = validateOpeningPracticeLines([
+    line("a", prefix + " 3. Bb5 a6"),
+    line("b", prefix + " 3. Bc4 Nf6"),
+  ], prefix, 2);
+  assert.equal(result.valid, true);
+  assert.equal(result.lines.length, 2);
+});
+
+test("rejects incomplete or duplicate practice catalogues", () => {
+  assert.match(validateOpeningPracticeLines([line("a", prefix + " 3. Bb5 a6")], prefix, 2).reason, /exactly 2/);
+  assert.match(validateOpeningPracticeLines([
+    line("same", prefix + " 3. Bb5 a6"),
+    line("same", prefix + " 3. Bc4 Nf6"),
+  ], prefix, 2).reason, /duplicate line keys/);
+});
+
+test("rejects illegal moves and lines from another variation", () => {
+  const illegal = validateOpeningPracticeLines([line("bad", prefix + " 3. Qh5 Qh4")], prefix, 1);
+  assert.equal(illegal.valid, false);
+  assert.match(illegal.reason, /illegal/);
+  const wrongPrefix = validateOpeningPracticeLines([
+    line("wrong-prefix", "1. d4 d5 2. c4 e6 3. Nf3 Nf6"),
+  ], prefix, 1);
+  assert.equal(wrongPrefix.valid, false);
+});
