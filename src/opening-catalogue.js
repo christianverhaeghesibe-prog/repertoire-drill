@@ -17,6 +17,68 @@ export function getParentOpeningId(openingId) {
   return OPENING_PARENT_IDS[id] || id;
 }
 
+/**
+ * Expand a variation into distinct four-ply Lichess continuations.
+ * getStats is injected so the branching logic can be tested without network access.
+ */
+export async function collectOpeningLineLeaves(variationPgn, getStats, delay = () => Promise.resolve()) {
+  const base = new Chess();
+  base.loadPgn(String(variationPgn || ""));
+  if (!base.history().length) throw new Error("The selected variation has no legal starting moves.");
+  const nodes = [{ fen: base.fen(), path: [], firstStats: null }];
+  const leaves = [];
+  const moveCount = move => (Number(move?.white) || 0) + (Number(move?.draws) || 0) + (Number(move?.black) || 0);
+
+  for (let depth = 0; depth < 4 && nodes.length; depth++) {
+    const next = [];
+    for (const node of nodes) {
+      const data = await getStats(node.fen);
+      const mover = new Chess(node.fen).turn();
+      const candidates = (data.moves || [])
+        .filter(move => move?.uci && moveCount(move) > 0)
+        .map(move => {
+          const total = moveCount(move);
+          const white = Number(move.white) || 0;
+          const black = Number(move.black) || 0;
+          const draws = Number(move.draws) || 0;
+          const moverWinRate = total ? ((mover === "w" ? white : black) + draws * 0.5) / total : 0.5;
+          const performance = Number(move.performance) || Number(move.averageOpponentRating) || 1800;
+          const performanceFit = Math.max(-1, Math.min(1, (performance - 1800) / 400));
+          return {
+            ...move,
+            total,
+            moverWinRate,
+            performance,
+            practicalScore: Math.log1p(total) * 2.5 + performanceFit * 0.7 + (moverWinRate - 0.5) * 1.2,
+          };
+        })
+        .sort((a, b) => b.practicalScore - a.practicalScore || b.total - a.total)
+        .slice(0, 3);
+
+      for (const candidate of candidates) {
+        const position = new Chess(node.fen);
+        const played = position.move({
+          from: candidate.uci.slice(0, 2),
+          to: candidate.uci.slice(2, 4),
+          promotion: candidate.uci[4] || "q",
+        });
+        if (!played) continue;
+        const step = {
+          uci: played.from + played.to + (played.promotion || ""),
+          san: played.san,
+          stats: candidate,
+        };
+        const path = [...node.path, step];
+        if (depth === 3) leaves.push({ path, firstStats: node.firstStats || candidate, source: data.source || "lichess" });
+        else next.push({ fen: position.fen(), path, firstStats: node.firstStats || candidate });
+      }
+      await delay();
+    }
+    nodes.splice(0, nodes.length, ...next);
+  }
+  return leaves;
+}
+
 /** Validate a complete practice set against the exact variation move prefix. */
 export function validateOpeningPracticeLines(lines, variationPgn, expectedCount = 50) {
   if (!Array.isArray(lines) || lines.length !== expectedCount) {
