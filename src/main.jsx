@@ -1614,17 +1614,19 @@ return <div className={"app-shell "+(sidebarCollapsed?"sidebar-collapsed ":"")+(
    <button className={openingSavedOnly?"chip active":"chip"} onClick={()=>setOpeningSavedOnly(v=>!v)}><BookOpen size={13}/>{openingSavedOnly?"Showing saved":"Saved openings"}</button>
    <span className="opening-library-count">{filteredOpeningLibrary.length} of {OPENING_LIBRARY.length} openings</span>
   </section>
-  {filteredOpeningLibrary.length?<div className="opening-catalog">{filteredOpeningLibrary.map(item=>{
-   const preview=new Chess();preview.loadPgn(item.moves);const hist=preview.history({verbose:true});const board=new Chess();for(let i=0;i<Math.min(4,hist.length);i++)board.move({from:hist[i].from,to:hist[i].to,promotion:hist[i].promotion||"q"});
-   const isSaved=repertoire.some(saved=>saved.id==="library-"+item.id||saved.id.startsWith("library-"+item.id+"-"));
-   return <article className="opening-card" key={item.id} role="button" tabIndex={0} onClick={()=>openLibraryVariationPage(item)} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openLibraryVariationPage(item)}}}>
-    <div className="opening-card-board"><Board fen={board.fen()} disabled orientation={item.side}/></div>
-    <div className="opening-card-copy">
-     <div className="opening-card-tags"><span>{item.eco}</span><span>{item.tag}</span>{isSaved&&<span className="opening-saved-tag"><Check size={10}/> SAVED</span>}</div>
-     <b>{item.name}</b><small>{item.category} · {item.side}</small><p>{item.description}</p><strong>Explore opening <ChevronRight size={14}/></strong>
-    </div>
-   </article>;
-  })}</div>:<div className="opening-library-empty"><BookOpen size={25}/><b>No openings match those filters</b><p>Try a different search, side or category.</p><button className="chip" onClick={()=>{setOpeningSearch("");setOpeningCategory("All");setOpeningSide("All");setOpeningSavedOnly(false)}}>Clear filters</button></div>}
+  {filteredOpeningLibrary.length?<section className="zh-library-carousel-section">
+   <div className="zh-library-carousel-head"><div><small>EXPLORE THE DATABASE</small><b>{filteredOpeningLibrary.length} openings to explore</b><span>Choose an opening to open its variations and select the lines you want to practise.</span></div><div className="zh-library-carousel-controls"><span>Swipe or drag</span><button type="button" aria-label="Scroll openings left" onClick={()=>document.getElementById("zh-opening-library-carousel")?.scrollBy({left:-380,behavior:"smooth"})}>‹</button><button type="button" aria-label="Scroll openings right" onClick={()=>document.getElementById("zh-opening-library-carousel")?.scrollBy({left:380,behavior:"smooth"})}>›</button></div></div>
+   <div className="zh-library-opening-carousel" id="zh-opening-library-carousel" tabIndex="0" aria-label="Swipeable opening cards">
+   {filteredOpeningLibrary.map((item,index)=>{
+    const preview=new Chess();preview.loadPgn(item.moves);const hist=preview.history({verbose:true});const board=new Chess();for(let i=0;i<Math.min(4,hist.length);i++)board.move({from:hist[i].from,to:hist[i].to,promotion:hist[i].promotion||"q"});
+    const isSaved=repertoire.some(saved=>saved.id==="library-"+item.id||saved.id.startsWith("library-"+item.id+"-"));
+    return <button type="button" className="zh-library-opening-card" key={item.id} onClick={()=>openLibraryVariationPage(item)}>
+     <span className="zh-library-opening-board"><Board fen={board.fen()} disabled orientation={item.side}/></span>
+     <span className="zh-library-opening-copy"><small>{String(index+1).padStart(2,"0")} · {item.eco} · {item.side.toUpperCase()}</small><b>{item.name}</b><span>{item.category} · {item.tag}</span><p>{item.description}</p><em>{isSaved?"IN YOUR REPERTOIRE · VIEW VARIATIONS":"VIEW VARIATIONS"} <ChevronRight size={14}/></em></span>
+    </button>;
+   })}
+   </div><div className="zh-library-carousel-hint"><span>←</span> DRAG OR SWIPE TO EXPLORE <span>→</span></div>
+  </section>:<div className="opening-library-empty"><BookOpen size={25}/><b>No openings match those filters</b><p>Try a different search, side or category.</p><button className="chip" onClick={()=>{setOpeningSearch("");setOpeningCategory("All");setOpeningSide("All");setOpeningSavedOnly(false)}}>Clear filters</button></div>}
  </>}
  {selectedOpening&&<section className="opening-detail-page card">
   <div className="opening-detail-toolbar"><button className="chip" onClick={()=>{setSelectedOpening(null);if(openingDetailReturn){setOpeningDetailReturn(false);setPage("opening-study")}}}>{openingDetailReturn?"← Back to Practice Lines":"← Back to library"}</button><h2>{selectedOpening.name}</h2><span className="opening-detail-eco">{selectedOpening.eco} · {selectedOpening.side}</span></div>
