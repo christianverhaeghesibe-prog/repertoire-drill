@@ -6130,3 +6130,76 @@ html body #root .app-shell .page-content select option{
 .mw-review-move-row button.active{background:rgba(105,153,111,.28);color:var(--text,#fff);box-shadow:inset 0 0 0 1px rgba(117,170,123,.48);font-weight:800}
 .app-shell .board-arrows{pointer-events:none}
 @media(max-width:620px){.mw-review-move-list-head{align-items:flex-start;flex-direction:column;gap:4px}.mw-review-move-list-grid{grid-template-columns:1fr 1fr}}
+
+
+/* ZeroHeroChess game analysis — integrated board, notation and coach layout */
+.zh-analysis-redesign{max-width:1500px;margin:0 auto}
+.zh-analysis-shell{display:flex;flex-direction:column;gap:14px;min-width:0}
+.zh-analysis-header{display:flex;align-items:center;gap:14px;padding:12px 15px;border:1px solid var(--border,rgba(150,150,170,.2));border-radius:13px;background:var(--surface-1,rgba(20,20,35,.3))}
+.zh-analysis-match{flex:1;min-width:0;text-align:center}
+.zh-analysis-match b{display:block;font-size:15px}
+.zh-analysis-match b span{color:var(--muted);font-weight:500;margin:0 7px}
+.zh-analysis-match small{display:block;margin-top:4px;color:var(--muted);font-size:10px}
+.zh-analysis-workspace{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(290px,.78fr);gap:14px;align-items:start}
+.zh-analysis-board-column,.zh-analysis-side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.zh-analysis-board-card,.zh-analysis-chart,.zh-analysis-engine-panel,.zh-analysis-moves,.zh-analysis-coach,.zh-analysis-game-info{border:1px solid var(--border,rgba(150,150,170,.2));border-radius:14px;background:var(--surface-1,rgba(20,20,35,.3));overflow:hidden}
+.zh-analysis-evalbar{display:flex;align-items:center;gap:12px;padding:10px 13px;background:var(--surface-2,rgba(130,130,150,.08));border-bottom:1px solid var(--border,rgba(150,150,170,.16))}
+.zh-analysis-eval-score{display:flex;align-items:baseline;gap:8px;min-width:82px}
+.zh-analysis-eval-score small,.zh-analysis-evalbar>span{font-size:9px;color:var(--muted);font-weight:800;letter-spacing:.08em}
+.zh-analysis-eval-score b{font-size:15px;font-variant-numeric:tabular-nums}
+.zh-analysis-eval-track{position:relative;flex:1;height:9px;border-radius:20px;background:linear-gradient(90deg,#222 0 50%,#eee 50% 100%);overflow:hidden}
+.zh-analysis-eval-track i{position:absolute;top:-2px;width:3px;height:13px;background:#a78bfa;box-shadow:0 0 0 2px rgba(167,139,250,.2);transform:translateX(-50%);transition:left .2s}
+.zh-analysis-evalbar>span{white-space:nowrap;letter-spacing:0}
+.zh-analysis-board-wrap{width:min(100%,760px);margin:0 auto;padding:10px}
+.zh-analysis-board-wrap .board-wrap{width:100%;max-width:100%;margin:0 auto}
+.zh-analysis-nav{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;padding:10px;border-top:1px solid var(--border,rgba(150,150,170,.16))}
+.zh-analysis-nav>span{min-width:125px;text-align:center;font-size:11px;font-weight:700}
+.zh-analysis-nav>span small{display:block;margin-top:3px;font-size:9px;color:var(--muted);font-weight:500}
+.zh-analysis-chart{padding:12px 14px}
+.zh-analysis-chart>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.zh-analysis-chart>div:first-child b{font-size:12px}
+.zh-analysis-chart>div:first-child small,.zh-analysis-chart-axis{font-size:9px;color:var(--muted)}
+.zh-analysis-chart svg{display:block;width:100%;height:75px;margin:9px 0 3px;overflow:visible}
+.zh-analysis-chart-axis{display:flex;justify-content:space-between}
+.zh-analysis-engine-panel{padding:14px}
+.zh-analysis-engine-head,.zh-analysis-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.zh-analysis-engine-head>div,.zh-analysis-section-head>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.zh-analysis-engine-head small,.zh-analysis-section-head small,.zh-analysis-coach>div>small,.zh-analysis-game-info>small{font-size:9px;color:var(--muted);font-weight:800;letter-spacing:.1em}
+.zh-analysis-engine-head b,.zh-analysis-section-head b{font-size:13px}
+.zh-analysis-counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:13px 0}
+.zh-analysis-counts>div{padding:10px 6px;border-radius:9px;background:var(--surface-2,rgba(130,130,150,.08));text-align:center}
+.zh-analysis-counts b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+.zh-analysis-counts small{font-size:9px;color:var(--muted)}
+.zh-analysis-findings{display:flex;flex-direction:column;gap:4px;max-height:300px;overflow:auto}
+.zh-analysis-finding{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--border,rgba(150,150,170,.15));border-radius:8px;background:transparent;color:inherit;text-align:left;cursor:pointer}
+.zh-analysis-finding:hover{background:var(--surface-2,rgba(130,130,150,.1))}
+.zh-analysis-finding b,.zh-analysis-finding small{font-size:10px}
+.zh-analysis-finding.blunder b{color:#e77b7b}.zh-analysis-finding.mistake b{color:#e6ad58}.zh-analysis-finding.inaccuracy b{color:#79aee5}
+.zh-analysis-moves{display:flex;flex-direction:column;min-height:320px}
+.zh-analysis-section-head{padding:12px 13px;border-bottom:1px solid var(--border,rgba(150,150,170,.16))}
+.zh-analysis-section-head>span{font-size:10px;color:var(--muted)}
+.zh-analysis-move-scroll{padding:8px;max-height:570px;overflow:auto}
+.zh-analysis-start{width:100%;padding:7px 10px;border:0;border-radius:6px;background:transparent;color:var(--muted);text-align:left;font-size:10px;cursor:pointer}
+.zh-analysis-start.active{background:rgba(125,110,190,.18);color:inherit}
+.zh-analysis-move-row{display:grid;grid-template-columns:27px minmax(0,1fr) minmax(0,1fr);align-items:center;gap:3px;padding:2px 3px;border-radius:6px}
+.zh-analysis-move-row>span{font-size:10px;color:var(--muted);text-align:center}
+.zh-analysis-move-row button{position:relative;display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0;padding:7px 8px;border:0;border-radius:5px;background:transparent;color:inherit;font-size:12px;text-align:left;cursor:pointer}
+.zh-analysis-move-row button:hover{background:var(--surface-2,rgba(130,130,150,.12))}
+.zh-analysis-move-row button.active{background:rgba(116,155,108,.25);box-shadow:inset 0 0 0 1px rgba(135,180,120,.5);font-weight:800}
+.zh-analysis-move-row button i,.zh-analysis-annotation-key i{width:7px;height:7px;flex:none;border-radius:50%;background:#79aee5}
+.zh-analysis-move-row button i.blunder,.zh-analysis-annotation-key i.blunder{background:#e77b7b}
+.zh-analysis-move-row button i.mistake,.zh-analysis-annotation-key i.mistake{background:#e6ad58}
+.zh-analysis-move-row button i.inaccuracy,.zh-analysis-annotation-key i.inaccuracy{background:#79aee5}
+.zh-analysis-annotation-key{display:flex;gap:12px;flex-wrap:wrap;padding:9px 12px;border-top:1px solid var(--border,rgba(150,150,170,.16))}
+.zh-analysis-annotation-key span{display:flex;align-items:center;gap:5px;font-size:9px;color:var(--muted)}
+.zh-analysis-coach{padding:13px;display:flex;flex-direction:column;gap:12px}
+.zh-analysis-coach>div:not(.zh-analysis-section-head){padding-top:9px;border-top:1px solid var(--border,rgba(150,150,170,.14))}
+.zh-analysis-coach>div>p{margin:5px 0 0;font-size:11px;line-height:1.55;color:var(--text,inherit)}
+.zh-analysis-game-info{padding:13px;display:flex;flex-direction:column;gap:7px}
+.zh-analysis-game-info b{font-size:12px}
+.zh-analysis-game-info span{font-size:10px;color:var(--muted)}
+.zh-analysis-game-info strong{font-size:12px}
+.zh-analysis-redesign .review-progress{margin-top:13px}
+.zh-analysis-redesign .micro{font-size:10px;line-height:1.5;color:var(--muted)}
+@media(max-width:900px){.zh-analysis-workspace{grid-template-columns:minmax(0,1fr) minmax(260px,.78fr)}.zh-analysis-board-wrap{padding:6px}}
+@media(max-width:700px){.zh-analysis-header{flex-wrap:wrap}.zh-analysis-match{order:-1;flex-basis:100%}.zh-analysis-workspace{grid-template-columns:1fr}.zh-analysis-side{display:grid;grid-template-columns:1fr}.zh-analysis-moves{min-height:260px}.zh-analysis-move-scroll{max-height:360px}.zh-analysis-board-wrap{padding:4px}.zh-analysis-nav{gap:5px}.zh-analysis-nav>span{order:-1;flex-basis:100%}}
