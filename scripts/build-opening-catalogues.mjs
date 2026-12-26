@@ -11,7 +11,7 @@ const arrayStart=source.indexOf("[",begin+marker.length);
 let depth=0,quote=null,escaped=false,arrayEnd=-1;
 for(let i=arrayStart;i<source.length;i++){
  const ch=source[i];
- if(quote){if(escaped)escaped=false;else if(ch==="\\\\")escaped=true;else if(ch===quote)quote=null;continue;}
+ if(quote){if(escaped)escaped=false;else if(ch.charCodeAt(0)===92)escaped=true;else if(ch===quote)quote=null;continue;}
  if(ch==="\""||ch==="'"||ch==="\x60"){quote=ch;continue;}
  if(ch==="[")depth++;
  else if(ch==="]"&&--depth===0){arrayEnd=i+1;break;}
@@ -20,7 +20,19 @@ if(arrayEnd<0)throw new Error("Could not safely parse the Opening Library data."
 const openings=Function("return ("+source.slice(arrayStart,arrayEnd)+")")();
 if(!Array.isArray(openings)||!openings.length)throw new Error("Opening Library is empty.");
 for(const file of [".env",".env.local",".env.development",".env.development.local"]){
- try{for(const raw of (await readFile(join(root,file),"utf8")).split(/\\r?\\n/)){const match=raw.match(/^\\s*(?:export\\s+)?([A-Za-z_][A-Za-z0-9_]*)\\s*=\\s*(.*?)\\s*$/);if(!match||process.env[match[1]]!==undefined)continue;let value=match[2];if((value.startsWith('"')&&value.endsWith('"'))||(value.startsWith("'")&&value.endsWith("'")))value=value.slice(1,-1);process.env[match[1]]=value;}}catch{}
+ try{
+  const contents=await readFile(join(root,file),"utf8");
+  for(const rawLine of contents.split("\n")){
+   const raw=rawLine.replace(/\r$/,"").trim();
+   const normalized=raw.startsWith("export ")?raw.slice(7):raw;
+   const equals=normalized.indexOf("=");if(equals<1)continue;
+   const name=normalized.slice(0,equals).trim();
+   if(!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)||process.env[name]!==undefined)continue;
+   let value=normalized.slice(equals+1).trim();
+   if((value.startsWith('"')&&value.endsWith('"'))||(value.startsWith("'")&&value.endsWith("'")))value=value.slice(1,-1);
+   process.env[name]=value;
+  }
+ }catch{}
 }
 const token=process.env.LICHESS_API_TOKEN;
 if(!token)throw new Error("Add LICHESS_API_TOKEN to the build environment before generating all Opening Library catalogues.");
