@@ -5988,3 +5988,5 @@ html body #root .app-shell .page-content select option{
 .zh-opening-variations-loading,.zh-opening-variations-error{padding:28px;display:flex;align-items:flex-start;flex-direction:column;gap:10px}
 .zh-opening-variations-loading p,.zh-opening-variations-error p{margin:0;color:var(--muted,#a5a4b5)}
 @media(max-width:850px){.zh-opening-variation-grid{grid-template-columns:1fr}.zh-opening-variation-card{padding:15px}.zh-opening-variation-board{width:min(100%,340px)}}
+
+.zh-opening-variations-top-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.zh-opening-variations-top-actions>span{font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--muted,#9295a8)}
