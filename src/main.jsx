@@ -357,6 +357,64 @@ function buildSupercoachReport(reviewData,reviewAnalysis){
  return {counts,evaluated:reviewAnalysis.evaluated,total:reviewAnalysis.total,phase,keyMoment,focus,coverage:reviewAnalysis.evaluated/Math.max(1,reviewAnalysis.total)};
 }
 
+async function runStockfish19Review(reviewData,onProgress=()=>{},maxPositions=121,analysisDepth=16){
+ const positions=(reviewData?.positions||[]).slice(0,maxPositions);
+ const evaluations=new Array(positions.length).fill(null);
+ if(!positions.length)return{evaluations,total:0,limited:false};
+ if(typeof Worker==="undefined")throw new Error("This browser does not support the Stockfish worker.");
+ const worker=new Worker("/engine/stockfish-19-lite-single.js");
+ const waitFor= (predicate,timeout=60000)=>new Promise((resolve,reject)=>{
+  const finish=(fn,value)=>{clearTimeout(timer);worker.removeEventListener("message",onMessage);worker.removeEventListener("error",onError);fn(value)};
+  const onMessage=event=>{const line=String(event.data||"");if(predicate(line))finish(resolve,line)};
+  const onError=()=>finish(reject,new Error("Stockfish could not load its browser engine."));
+  const timer=setTimeout(()=>finish(reject,new Error("Stockfish did not respond in time.")),timeout);
+  worker.addEventListener("message",onMessage);worker.addEventListener("error",onError);
+ });
+ const sendAndWait=async(command,predicate,timeout=60000)=>{const response=waitFor(predicate,timeout);worker.postMessage(command);return await response};
+ try{
+  await sendAndWait("uci",line=>line==="uciok",60000);
+  worker.postMessage("setoption name Threads value 1");
+  worker.postMessage("setoption name Hash value 48");
+  await sendAndWait("isready",line=>line==="readyok",30000);
+  for(let index=0;index<positions.length;index++){
+   const fen=String(positions[index]||"").trim();
+   if(!fen)throw new Error("Game review contains an empty chess position.");
+   const evaluation=await new Promise((resolve,reject)=>{
+    let latest=null;
+    const finish=(fn,value)=>{clearTimeout(timer);worker.removeEventListener("message",onMessage);worker.removeEventListener("error",onError);fn(value)};
+    const onMessage=event=>{
+     const line=String(event.data||"");
+     if(line.startsWith("info ")&&/\\bscore\\s+(?:cp|mate)\\s+-?\\d+/.test(line)){
+      const depth=Number(line.match(/\\bdepth\\s+(\\d+)/)?.[1]||0);
+      const cp=line.match(/\\bscore\\s+cp\\s+(-?\\d+)/);
+      const mate=line.match(/\\bscore\\s+mate\\s+(-?\\d+)/);
+      const sideToWhite=fen.split(/\\s+/)[1]==="b"?-1:1;
+      const rawScore=cp?Number(cp[1])/100:mate?(Number(mate[1])>0?100:-100):null;
+      const score=rawScore===null?null:rawScore*sideToWhite;
+      const pvMatch=line.match(/\\bpv\\s+(.+)$/);
+      const pv=pvMatch?pvMatch[1].trim().split(/\\s+/).filter(Boolean):[];
+      if(score!==null&&(!latest||depth>=latest.depth)){
+       latest={score,cp:cp?Number(cp[1])*sideToWhite:null,mate:mate?Number(mate[1])*sideToWhite:null,bestMove:pv[0]||null,pv,depth,source:"Stockfish 19 Lite"};
+      }
+     }else if(line.startsWith("bestmove ")){
+      finish(resolve,latest);
+     }
+    };
+    const onError=()=>finish(reject,new Error("Stockfish stopped while analysing a game position."));
+    const timer=setTimeout(()=>finish(reject,new Error("Stockfish timed out while analysing position "+(index+1)+".")),60000);
+    worker.addEventListener("message",onMessage);worker.addEventListener("error",onError);
+    worker.postMessage("position fen "+fen);
+    worker.postMessage("go depth "+Math.max(8,Math.min(22,Number(analysisDepth)||16)));
+   });
+   evaluations[index]=evaluation;
+   onProgress(index+1,positions.length,"Stockfish");
+  }
+  return{evaluations,total:positions.length,limited:(reviewData?.positions?.length||0)>positions.length};
+ }finally{
+  worker.terminate();
+ }
+}
+
 async function fetchLichessCloudEvaluation(fen){
  try{
   const response=await fetch("/api/lichess-cloud-eval?fen="+encodeURIComponent(fen)+"&multiPv=3",{headers:{Accept:"application/json"}});
