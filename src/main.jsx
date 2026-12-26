@@ -449,14 +449,14 @@ async function runLichessCloudReview(reviewData,onProgress=()=>{},maxPositions=1
    if(evaluation){evaluations[index]=evaluation;cloudEvaluated++}
    else missing.push(index);
    cloudDone++;
-   onProgress(cloudDone,positions.length,"Lichess Cloud");
+   onProgress(Math.floor((cloudDone/positions.length)*Math.max(1,Math.floor(positions.length*.4))),positions.length,"Lichess Cloud");
   }
  };
  await Promise.all(Array.from({length:Math.min(4,positions.length)},()=>cloudWorker()));
  if(missing.length){
   try{
    const localData={...reviewData,positions:missing.map(index=>positions[index])};
-   const localResult=await runStockfish19Review(localData,(done)=>onProgress(cloudDone+done,positions.length,"Stockfish"),missing.length,16);
+   const localResult=await runStockfish19Review(localData,(done,total)=>onProgress(Math.floor(positions.length*.4+(done/Math.max(1,total))*positions.length*.6),positions.length,"Stockfish"),missing.length,16);
    localResult.evaluations.forEach((evaluation,index)=>{
     const originalIndex=missing[index];
     if(evaluation){evaluations[originalIndex]={...evaluation,source:"Stockfish 19 Lite"};localEvaluated++}
@@ -464,6 +464,8 @@ async function runLichessCloudReview(reviewData,onProgress=()=>{},maxPositions=1
   }catch(error){
    engineError=error?.message||"Local Stockfish could not complete the remaining positions.";
   }
+ }else{
+  onProgress(positions.length,positions.length,"Complete");
  }
  return{evaluations,total:positions.length,limited:reviewData.positions.length>positions.length,cloudEvaluated,localEvaluated,engineError};
 }
