@@ -59,12 +59,14 @@ async function explorer(fen){
  throw error||new Error("Lichess Explorer did not return data.");
 }
 function play(position,uci){
- const from=uci.slice(0,2);let to=uci.slice(2,4);
- const piece=position.get(from);
- if(piece?.type==="k"&&from[1]===to[1]&&Math.abs(from.charCodeAt(0)-to.charCodeAt(0))>=3)to=to[0]>"e"?"g"+to[1]:"c"+to[1];
- // Explorer data can contain castling or other moves that are not legal in
- // the exact position being traversed. Treat those as unusable branches;
- // the final 50-line validation below still fails the build if data is short.
+ const from=uci.slice(0,2),to=uci.slice(2,4),piece=position.get(from);
+ // chess.js expects castling in SAN form when replaying a UCI move.
+ // Lichess may encode castling as king-to-rook (e1h1/e1a1), while
+ // chess.js history commonly serializes it king-to-destination (e1g1/e1c1).
+ if(piece?.type==="k"&&from[0]==="e"&&from[1]===to[1]){
+  if(to[0]==="g"||to[0]==="h")return position.move("O-O");
+  if(to[0]==="c"||to[0]==="a")return position.move("O-O-O");
+ }
  try{return position.move({from,to,promotion:uci[4]||"q"});}catch{return null;}
 }
 async function buildLines(opening,variation,key){
