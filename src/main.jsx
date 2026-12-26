@@ -1104,9 +1104,9 @@ async function loadOpeningVariationLines(variation,forRepertoire=false){
    const checked=validation.lines.map(line=>({...line,review:reviews[line.lineKey]||line.review||{}}));
    checked.sort((a,b)=>(Number(b.practicalScore)||0)-(Number(a.practicalScore)||0)||(Number(b.games)||0)-(Number(a.games)||0));
    setOpeningVariationLines(checked);restoreSavedSelections(checked);
-  }catch(error){setOpeningVariationLinesError(error?.message||"The prepared practice catalogue could not be loaded.");}
+   return checked;
+  }catch(error){setOpeningVariationLinesError(error?.message||"The prepared practice catalogue could not be loaded.");return null;}
   finally{setOpeningVariationLinesBusy(false)}
-  return;
  }
  setSelectedOpeningVariation(variation);setOpeningVariationLines([]);setOpeningVariationLinesError("");setOpeningVariationLinePage(0);setOpeningLineMode("all");setOpeningVariationLinesBusy(true);setPage(destinationPage);
  const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -1128,11 +1128,11 @@ async function loadOpeningVariationLines(variation,forRepertoire=false){
      const reviews=reviewStore();
      const savedLines=stored.data.lines.filter(line=>!blockedKeys.has(line.lineKey)).map(line=>({...line,review:reviews[line.lineKey]||line.review||{}}));
      savedLines.sort((a,b)=>{const ar=reviews[a.lineKey]||{},br=reviews[b.lineKey]||{},ad=Number(ar.dueAt)||0,bd=Number(br.dueAt)||0;return (ad<=Date.now()?0:1)-(bd<=Date.now()?0:1)||(Number(br.lapses)||0)-(Number(ar.lapses)||0)||(Number(b.practicalScore)||0)-(Number(a.practicalScore)||0)});
-     if(savedLines.length===50){setOpeningVariationLines(savedLines);restoreSavedSelections(savedLines);try{storageSet(cacheKey,JSON.stringify({savedAt:Date.now(),lines:savedLines}))}catch{}setOpeningVariationLinesBusy(false);return;}
+     if(savedLines.length===50){setOpeningVariationLines(savedLines);restoreSavedSelections(savedLines);try{storageSet(cacheKey,JSON.stringify({savedAt:Date.now(),lines:savedLines}))}catch{}setOpeningVariationLinesBusy(false);return savedLines;}
     }
    }
   }catch{}
-  try{const saved=JSON.parse(storageGet(cacheKey)||"null");if(validateOpeningPracticeLines(saved?.lines,variation.moves,50).valid){cachedLines=saved.lines;if(Date.now()-(Number(saved.savedAt)||0)<7*24*60*60*1000){setOpeningVariationLines(saved.lines);restoreSavedSelections(saved.lines);setOpeningVariationLinesBusy(false);return;}}}catch{}
+  try{const saved=JSON.parse(storageGet(cacheKey)||"null");if(validateOpeningPracticeLines(saved?.lines,variation.moves,50).valid){cachedLines=saved.lines;if(Date.now()-(Number(saved.savedAt)||0)<7*24*60*60*1000){setOpeningVariationLines(saved.lines);restoreSavedSelections(saved.lines);setOpeningVariationLinesBusy(false);return saved.lines;}}}catch{}
   const requestCache=new Map();
   const getStats=async fen=>{
    if(requestCache.has(fen))return requestCache.get(fen);
@@ -1237,9 +1237,17 @@ async function loadOpeningVariationLines(variation,forRepertoire=false){
    else flash("50 verified lines published to the shared catalogue.");
   }catch{flash("50 verified lines are ready on this device; shared publishing could not be confirmed.")}
  }catch(error){
-  if(cachedLines?.length){setOpeningVariationLines(cachedLines);restoreSavedSelections(cachedLines);setOpeningVariationLinesError("");}
-  else setOpeningVariationLinesError(error?.message||"Couldn't load practical lines. Please try again.");
+  if(cachedLines?.length){setOpeningVariationLines(cachedLines);restoreSavedSelections(cachedLines);setOpeningVariationLinesError("");return cachedLines;}
+  setOpeningVariationLinesError(error?.message||"Couldn't load practical lines. Please try again.");return null;
  }finally{setOpeningVariationLinesBusy(false)}
+}
+async function startVariationTraining(variation){
+ if(!selectedOpening||!variation?.moves)return;
+ const lines=await loadOpeningVariationLines(variation);
+ const validation=validateOpeningPracticeLines(lines,variation.moves,50);
+ if(!validation.valid){flash("This variation is not ready to practise: "+(validation.reason||"50 verified lines are unavailable."));return;}
+ const sequence=validation.lines.map((item,index)=>({id:"practice-"+(item.lineKey||item.id),name:selectedOpening.name+" · "+variation.name+" · Line "+(index+1),colour:selectedOpening.side,moves:item.moves,practiceKey:item.lineKey||item.id,returnPage:"opening-study",sourceStats:{games:item.games||0,averageRating:item.averageRating||null,personalGames:item.personalGames||0}}));
+ setDrillQueue(sequence);setDrillQueueIndex(0);setDrillMissedQueue([]);setDrillQueuePhase("main");setActiveRecallSession(true);setDrillLineHadMistake(false);setPage("opening-drill");startDrill(sequence[0]);
 }
 function startSelectedRepertoireVariationTrainer(variation){
  if(!selectedOpening||!variation?.moves)return;
@@ -1963,7 +1971,7 @@ return <div className={"app-shell "+(sidebarCollapsed?"sidebar-collapsed ":"")+(
    <div className="zh-opening-variation-board"><Board fen={variation.previewFen} disabled orientation={selectedOpening.side}/></div>
    <div className="zh-opening-variation-moves"><small>MOVE SEQUENCE</small><p>{variation.moveText}</p></div>
    <p className="zh-opening-variation-description">{variation.description}</p>
-   <div className="zh-opening-variation-actions">{openingVariationReturnPage==="repertoire"?<><button className="primary" onClick={()=>startSelectedRepertoireVariationTrainer(variation)}><Target size={14}/> Opening Trainer</button><button className="chip" onClick={()=>loadOpeningVariationLines(variation,true)}><Library size={14}/> Select lines</button></>:<button className={isSaved?"chip active":"primary"} disabled={isSaved} onClick={()=>saveOpeningVariationCard(variation)}>{isSaved?<><Check size={14}/> Added to Repertoire</>:<><Plus size={14}/> Add to Repertoire</>}</button>}</div>
+   <div className="zh-opening-variation-actions">{openingVariationReturnPage==="repertoire"?<><button className="primary" onClick={()=>startSelectedRepertoireVariationTrainer(variation)}><Target size={14}/> Opening Trainer</button><button className="chip" onClick={()=>loadOpeningVariationLines(variation,true)}><Library size={14}/> Select lines</button></>:openingVariationReturnPage==="opening-study"?<button className="primary" onClick={()=>startVariationTraining(variation)}><Target size={14}/> Practice lines</button>:<button className={isSaved?"chip active":"primary"} disabled={isSaved} onClick={()=>saveOpeningVariationCard(variation)}>{isSaved?<><Check size={14}/> Added to Repertoire</>:<><Plus size={14}/> Add to Repertoire</>}</button>}</div>
   </article>
  })}</div>}
 </section>}
