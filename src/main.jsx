@@ -1347,36 +1347,9 @@ function saveOpeningVariationCard(variation){
  setRep(old=>[{id,name:selectedOpening.name+" · "+variation.name,colour:selectedOpening.side,eco:selectedOpening.eco,moves:variation.moves,description:variation.description},...old]);
  flash(variation.name+" added to your repertoire.");
 }
-async function practiseOpeningVariationCard(variation){
- if(!selectedOpening||!variation?.moves)return;
- const isPetrovDamiano=selectedOpening.id==="petrov"&&(String(variation.key)==="0"||/damiano/i.test(variation.name||""));
- if(isPetrovDamiano){
-  setSelectedOpeningVariation(variation);
-  try{
-   const response=await fetch("/data/opening-practice/petrov-damiano-1800.json",{cache:"no-store",headers:{Accept:"application/json"}});
-   if(!response.ok)throw Error("The prepared 50-line Petrov–Damiano catalogue could not be loaded (HTTP "+response.status+").");
-   const catalogue=await response.json();
-   if(catalogue?.openingId!=="petrov"||String(catalogue?.variationKey)!=="0"||catalogue?.ratingBand!=="1800"||!Array.isArray(catalogue.lines)||catalogue.lines.length!==50)throw Error("The Petrov–Damiano catalogue does not contain the expected 50 lines.");
-   const base=new Chess();base.loadPgn(variation.moves);
-   const prefix=base.history({verbose:true}).map(move=>move.from+move.to+(move.promotion||""));
-   const reviews=(()=>{try{return JSON.parse(storageGet("mw-practice-lines-reviews")||"{}")}catch{return{}}})();
-   const lines=catalogue.lines.filter(item=>{
-    try{
-     const game=new Chess();game.loadPgn(item.moves);
-     const history=game.history({verbose:true}),uci=history.map(move=>move.from+move.to+(move.promotion||""));
-     return Boolean(item.id&&item.lineKey&&history.length===prefix.length+4&&prefix.every((move,index)=>uci[index]===move));
-    }catch{return false}
-   }).map(item=>({...item,review:reviews[item.lineKey]||item.review||{}}));
-   if(lines.length!==50||new Set(lines.map(item=>item.lineKey)).size!==50)throw Error("Only "+lines.length+" unique legal lines passed validation; the full 50-line drill was not started.");
-   setOpeningVariationLines(lines);
-   const sequence=lines.map((item,index)=>({id:"practice-"+item.lineKey,name:selectedOpening.name+" · "+variation.name+" · Line "+(index+1),colour:selectedOpening.side,moves:item.moves,practiceKey:item.lineKey,returnPage:"opening-variations",sourceStats:{games:item.games||0,averageRating:item.averageRating||null,personalGames:item.personalGames||0}}));
-   setDrillQueue(sequence);setDrillQueueIndex(0);setDrillMissedQueue([]);setDrillQueuePhase("main");setActiveRecallSession(true);setDrillLineHadMistake(false);setPage("opening-drill");startDrill(sequence[0]);
-  }catch(error){flash("Petrov–Damiano variation drill could not start: "+(error?.message||"catalogue unavailable"))}
-  return;
- }
- const prepared={id:"library-"+selectedOpening.id+"-variation-"+variation.key,name:selectedOpening.name+" · "+variation.name,colour:selectedOpening.side,eco:selectedOpening.eco,moves:variation.moves,description:variation.description};
- if(!repertoire.some(entry=>entry.id===prepared.id))setRep(old=>[prepared,...old]);
- setDrillQueue([prepared]);setDrillQueueIndex(0);setPage("opening-drill");startDrill(prepared);
+function practiseOpeningVariationCard(variation){
+ // Opening Library is browse-and-add only. Training is started from Repertoire.
+ saveOpeningVariationCard(variation);
 }
 async function openLibraryOpening(item){
  setSelectedOpening(item);setOpeningStats(null);setOpeningVariations([]);setOpeningEngineResults({});setOpeningEngineBusy(false);setOpeningEngineProgress(0);setActiveOpeningVariation(null);setOpeningStatsBusy(true);
