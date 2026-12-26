@@ -787,7 +787,7 @@ async function openLibraryVariationPage(item){
     if(response.ok){
      const stats=await response.json();
      const byUci=new Map((stats.moves||[]).map(move=>[move.uci,move]));
-     setOpeningVariationCards(cards.map((card,index)=>({...card,games:index===0?(byUci.get("f6e4")?.white||0)+(byUci.get("f6e4")?.draws||0)+(byUci.get("f6e4")?.black||0):(byUci.get("f6d7")?.white||0)+(byUci.get("f6d7")?.draws||0)+(byUci.get("f6d7")?.black||0)})));
+     setOpeningVariationCards(cards.map((card,index)=>({...card,games:index===0?(byUci.get("f6e4")?.white||0)+(byUci.get("f6e4")?.draws||0)+(byUci.get("f6e4")?.black||0):(byUci.get("d7d6")?.white||0)+(byUci.get("d7d6")?.draws||0)+(byUci.get("d7d6")?.black||0)})));
     }
    }catch{/* Curated legal lines remain available if live counts are unavailable. */}
    return;
