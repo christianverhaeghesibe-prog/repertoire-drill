@@ -62,7 +62,10 @@ function play(position,uci){
  const from=uci.slice(0,2);let to=uci.slice(2,4);
  const piece=position.get(from);
  if(piece?.type==="k"&&from[1]===to[1]&&Math.abs(from.charCodeAt(0)-to.charCodeAt(0))>=3)to=to[0]>"e"?"g"+to[1]:"c"+to[1];
- return position.move({from,to,promotion:uci[4]||"q"});
+ // Explorer data can contain castling or other moves that are not legal in
+ // the exact position being traversed. Treat those as unusable branches;
+ // the final 50-line validation below still fails the build if data is short.
+ try{return position.move({from,to,promotion:uci[4]||"q"});}catch{return null;}
 }
 async function buildLines(opening,variation,key){
  const base=new Chess();base.loadPgn(variation.moves);
