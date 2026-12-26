@@ -1171,12 +1171,12 @@ async function loadOpeningVariationLines(variation,forRepertoire=false){
    const practicalScore=leaf.path.reduce((sum,move)=>sum+Math.log1p(Number(move.stats?.total)||0),0)/Math.max(1,leaf.path.length)+(humanWinRate-.5)*1.2;
    unique.set(lineKey,{id:"lichess-"+leaf.path.map(move=>move.uci).join("-"),key:"practice-"+unique.size,lineKey,name:tactical?"Practical line · tactical idea":"Practical human continuation",moves:pgn,previewFen:preview.fen(),moveText:history.map((move,i)=>(i%2===0?Math.floor(i/2)+1+". ":"")+(i%2===1?" ":"")+move.san).join(" "),tactical,games:leaf.firstStats?.total||0,averageRating:Math.round(performance),humanWinRate,practicalScore,personalGames:personalCount,source:leaf.source,review:reviews[lineKey]||{},engineScore:null,engineDepth:0,engineBestMove:null,description:"A legal continuation sampled from common Lichess human replies in the 1800 rating band. Human popularity and engine strength are shown as separate signals."});
   }
-  let available=[...unique.values()].sort((a,b)=>b.practicalScore-a.practicalScore||b.games-a.games).slice(0,50);
+  let available=[...unique.values()].sort((a,b)=>b.practicalScore-a.practicalScore||b.games-a.games);
   if(available.length<50)throw Error("Lichess returned only "+available.length+" unique legal lines for this variation. ZeroHero will not label an incomplete set as 50 lines.");
   const blockedResult=await supabase.from("opening_line_blocks").select("line_key");
   if(blockedResult.error)throw Error("The line moderation service is temporarily unavailable.");
   const blockedKeys=new Set((blockedResult.data||[]).map(row=>row.line_key));
-  available=available.filter(line=>!blockedKeys.has(line.lineKey));
+  available=available.filter(line=>!blockedKeys.has(line.lineKey)).slice(0,50);
   if(available.length<50)throw Error("After moderation, only "+available.length+" of the 50 required lines remain available. Please retry later.");
   const catalogueValidation=validateOpeningPracticeLines(available,variation.moves,50);
   if(!catalogueValidation.valid)throw Error("The generated catalogue failed its final validation: "+catalogueValidation.reason);
