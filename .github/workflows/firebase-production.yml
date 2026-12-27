@@ -136,10 +136,10 @@ jobs:
             exit 1
           fi
           payload="$(jq -n --rawfile query supabase/migrations/202612270006_resignation_clock_freeze.sql '{query:$query}')"
-          curl --fail-with-body --silent --show-error --request POST \\
-            "https://api.supabase.com/v1/projects/yfhzcuwzxzwntvvixfaz/database/query" \\
-            --header "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \\
-            --header "Content-Type: application/json" \\
+          curl --fail-with-body --silent --show-error --request POST \
+            "https://api.supabase.com/v1/projects/yfhzcuwzxzwntvvixfaz/database/query" \
+            --header "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            --header "Content-Type: application/json" \
             --data "$payload"
 
       - name: Apply per-user workspace persistence migration
