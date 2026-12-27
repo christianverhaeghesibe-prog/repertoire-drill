@@ -52,7 +52,7 @@ if (!token) throw new Error("Add LICHESS_API_TOKEN to the build environment befo
 
 const outDir = join(root, "public/data/opening-practice");
 const cacheDir = join(root, ".cache");
-const cacheFile = join(cacheDir, "lichess-opening-explorer-1800.json");
+const cacheFile = join(cacheDir, "lichess-opening-explorer-all.json");
 await mkdir(outDir, { recursive: true });
 await mkdir(cacheDir, { recursive: true });
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -79,7 +79,7 @@ async function explorer(fen) {
   if (wait) await sleep(wait);
   const url = new URL("https://explorer.lichess.org/lichess");
   for (const [key, value] of Object.entries({
-    fen, variant: "standard", ratings: "1800", speeds: "blitz,rapid,classical", moves: "12", topGames: "0",
+    fen, variant: "standard", speeds: "blitz,rapid,classical", moves: "12", topGames: "0",
   })) url.searchParams.set(key, value);
 
   let lastError;
@@ -202,11 +202,11 @@ async function buildLines(opening, variation, key) {
 
 let built = 0, skipped = 0;
 for (const opening of openings) {
-  const output = join(outDir, opening.id + "-1800.json");
+  const output = join(outDir, opening.id + "-all.json");
   if (process.env.FORCE_REBUILD_OPENING_CATALOGUES !== "true") {
     try {
       const old = JSON.parse(await readFile(output, "utf8"));
-      const valid = old.schemaVersion === 3 && old.openingId === opening.id && old.ratingBand === "1800" &&
+      const valid = old.schemaVersion === 3 && old.openingId === opening.id && old.ratingBand === "all" &&
         old.variations?.length === 2 && old.variations.every(variation =>
           validateOpeningPracticeLines(variation.lines, variation.moves, 50).valid);
       if (valid) { skipped++; console.log("Verified existing catalogue:", opening.name); continue; }
@@ -259,7 +259,7 @@ for (const opening of openings) {
     schemaVersion: 3,
     openingId: opening.id,
     openingName: opening.name,
-    ratingBand: "1800",
+    ratingBand: "all",
     source: "Lichess aggregate Opening Explorer",
     generatedAt: new Date().toISOString(),
     validation: {
