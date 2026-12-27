@@ -55,6 +55,12 @@ test("Casual and Ranked matches show the animated crossed-swords intro once per 
   assert.match(styles, /prefers-reduced-motion:reduce/);
 });
 
+test("public site remains accessible without login or admin approval", () => {
+  assert.doesNotMatch(app, /if\(authSession&&!authorized\)return <div className="mw-auth-screen"/);
+  assert.match(app, /Public pages stay accessible to signed-out visitors/);
+  assert.match(app, /readyTimer=setTimeout\(\(\)=>\{if\(active\)setAuthReady\(true\)\},4000\)/);
+});
+
 test("guest UI does not expose account-only social actions or reporting", () => {
   assert.match(onlinePlay, /activeTab==="players"&&!competitive&&!guest/);
   assert.match(onlinePlay, /activeTab==="new"&&!isGuest/);
