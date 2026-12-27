@@ -66,3 +66,9 @@ test("guest UI does not expose account-only social actions or reporting", () => 
   assert.match(onlinePlay, /activeTab==="new"&&!isGuest/);
   assert.match(onlineGame, /opponentId&&!user\?\.is_anonymous/);
 });
+
+
+test("guest Casual room codes do not depend on pgcrypto random-byte lookup", () => {
+  assert.ok(matchmaking.includes("replace(gen_random_uuid()::text,'-','')"));
+  assert.doesNotMatch(matchmaking, /gen_random_bytes/);
+});
