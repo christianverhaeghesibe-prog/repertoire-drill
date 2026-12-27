@@ -277,3 +277,8 @@ begin
 end $$;
 
 revoke all on function public.apply_online_game_ratings() from public,anon,authenticated;
+
+drop trigger if exists challenge_room_apply_ratings on public.challenge_rooms;
+create trigger challenge_room_apply_ratings
+  after update of status on public.challenge_rooms
+  for each row execute function public.apply_online_game_ratings();
