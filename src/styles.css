@@ -6621,3 +6621,205 @@ html body #root .app-shell .page-content select option{
 
 /* Social Hub live presence, unread messages and spectating */
 .mw-social-presence{font-style:normal;font-weight:700;font-size:10px;margin-left:4px}.mw-social-presence.online{color:#4b9b62}.mw-social-presence.offline{color:#8a969f}.mw-social-unread{margin-left:auto;min-width:20px;height:20px;border-radius:20px;background:#a6d77c;color:#203321;display:grid;place-items:center;font-size:10px}.mw-social-person-info small{display:block}.mw-social-spectator-layout{display:grid;grid-template-columns:minmax(260px,1.2fr) minmax(220px,.8fr);gap:16px;margin-top:16px}.mw-social-spectator-board{width:min(100%,560px);aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);overflow:hidden;border:5px solid #263744;border-radius:8px;margin:12px auto}.mw-social-spectator-square{display:grid;place-items:center;min-width:0;min-height:0}.mw-social-spectator-square.light{background:#e8e2d4}.mw-social-spectator-square.dark{background:#78916e}.mw-social-spectator-square span{font-family:"DejaVu Sans",sans-serif;font-size:clamp(20px,4.2vw,48px);line-height:1}.mw-social-spectator-square .white-piece{color:#fff;text-shadow:0 1px 2px #29333a,1px 0 1px #29333a,-1px 0 1px #29333a}.mw-social-spectator-square .black-piece{color:#202a32;text-shadow:0 1px 1px #fff5}.mw-social-spectator-player{display:flex;justify-content:space-between;align-items:center;font-size:12px}.mw-social-spectator-player span{color:#74818b;font-size:10px}.mw-social-spectator-moves{min-height:260px}.mw-social-spectator-moves>div{max-height:430px;overflow:auto}.mw-social-spectator-moves p{display:flex;gap:12px;padding:8px 4px;border-bottom:1px solid #e8edf0;font-size:12px}.mw-social-spectator-moves p span{margin-left:8px}.mw-social-live-pill{display:inline-block;margin-top:12px;color:#28784a;font-size:10px;font-weight:800;letter-spacing:1px}@media(max-width:760px){.mw-social-spectator-layout{grid-template-columns:1fr}.mw-social-spectator-board{width:100%}}
+
+
+
+/* ZeroHeroChess visual polish: stronger readability, cleaner hierarchy and futuristic frames. */
+:root{
+  --zh-ink:#17283a;
+  --zh-ink-soft:#354b60;
+  --zh-muted:#52677b;
+  --zh-line:#d4e0ea;
+  --zh-accent:#7065d8;
+  --zh-accent-cyan:#36b9c9;
+  --zh-panel:#ffffff;
+  --zh-glow:0 12px 34px rgba(27,48,75,.09);
+}
+body{
+  color:var(--zh-ink);
+  background:
+    radial-gradient(ellipse at 86% 0%,rgba(112,101,216,.075),transparent 34rem),
+    radial-gradient(ellipse at 4% 28%,rgba(54,185,201,.055),transparent 30rem),
+    #eef2f7;
+}
+.page-content{color:var(--zh-ink)}
+.page-content :is(p,small,label,.muted,.micro,.eyebrow,.breadcrumbs,.card-title>small,.section-title>small){
+  color:var(--zh-muted);
+}
+.page-heading h1,.section-title h2,.card-title h3,.modal-head h3,
+.stat strong,.rep-row b,.game-row b,.quick-row b,.empty b{
+  color:var(--zh-ink);
+}
+.page-heading p,.hero p,.card p,.stat>small,.rep-row small,.game-row small,
+.quick-row small,.empty p,.board-caption,.micro,.muted{
+  line-height:1.65;
+}
+.page-heading>div>small,.card-title>small,.section-title>small,.eyebrow{
+  color:#536b83;
+  font-weight:700;
+}
+.card,.stat,.modal,.searchbox,.import-card,.notice{
+  border-color:var(--zh-line);
+  box-shadow:var(--zh-glow),inset 0 1px 0 rgba(255,255,255,.9);
+}
+.card,.stat{
+  border-radius:14px;
+  background:linear-gradient(155deg,#fff 0%,#fbfcff 100%);
+}
+.card{
+  position:relative;
+  transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease;
+}
+.card:hover{
+  border-color:#b9c8df;
+  box-shadow:0 16px 38px rgba(27,48,75,.12),0 0 0 1px rgba(112,101,216,.06);
+}
+.stat{border-radius:13px}
+.stat>div{color:#53677b}
+.stat strong{font-variant-numeric:tabular-nums}
+.hero{
+  border:1px solid rgba(153,177,226,.34);
+  border-radius:18px;
+  background:
+    radial-gradient(ellipse at 92% 10%,rgba(74,199,213,.2),transparent 42%),
+    radial-gradient(ellipse at 4% 100%,rgba(133,111,236,.18),transparent 46%),
+    linear-gradient(118deg,#17263b 0%,#263754 55%,#263f52 100%);
+  box-shadow:0 18px 44px rgba(22,39,65,.2),inset 0 1px 0 rgba(255,255,255,.1);
+}
+.hero>div:first-child>small{color:#bcecf0}
+.hero p{color:#e0e9f4}
+.hero h2 i{color:#b5eff0}
+.primary{
+  border-color:#6f67d7;
+  background:linear-gradient(135deg,#8278ec,#655bd0);
+  color:#fff;
+  box-shadow:0 5px 14px rgba(101,91,208,.2);
+}
+.primary:hover{
+  background:linear-gradient(135deg,#9289f4,#7469df);
+  box-shadow:0 8px 20px rgba(101,91,208,.28);
+}
+.btn-light{
+  border-color:#d6e5f1;
+  background:#f5f8ff;
+  color:#263b55;
+}
+.chip,.upload-btn,.text-btn,.practice-btn{
+  transition:background .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease;
+}
+.chip,.upload-btn{
+  border-color:#c8d5e4;
+  color:#344b63;
+  background:linear-gradient(180deg,#fff,#f6f8fc);
+}
+.chip.active,.practice-btn{
+  border-color:#b7b0f0;
+  background:#f0efff;
+  color:#5146ad;
+}
+.practice-btn:hover,.chip:hover,.upload-btn:hover{
+  border-color:#958ce7;
+  color:#4338a0;
+  background:#f0efff;
+}
+.card input,.card select,.card textarea,.import-controls input,
+.modal input,.modal select,.modal textarea,.searchbox{
+  color:#20364c;
+  border-color:#c7d4e2;
+  background:#fbfcff;
+}
+.card input::placeholder,.card textarea::placeholder,.searchbox input::placeholder{
+  color:#718399;
+  opacity:1;
+}
+.card input:focus,.card select:focus,.card textarea:focus,
+.modal input:focus,.modal select:focus,.modal textarea:focus,
+.import-controls input:focus,.searchbox:focus-within{
+  border-color:#8278e7;
+  box-shadow:0 0 0 3px rgba(112,101,216,.16);
+  outline:none;
+}
+.quick-row{color:#263d53}
+.quick-row small,.rep-row small,.game-row small{color:#5d7185}
+.quick-row>svg,.rep-row>button,.game-row>a{color:#60758a}
+.quick-icon,.rep-icon{
+  background:linear-gradient(145deg,#f0efff,#e7f7fa);
+  color:#5b52b9;
+  border:1px solid #e0def8;
+}
+.pill{
+  color:#3e559f;
+  background:#eeefff;
+  border:1px solid #dcdafa;
+}
+.explorer-summary{background:#f0f3fa;border:1px solid #dce4ef}
+.explorer-summary span{color:#586e84}
+.move-row{border-color:#e0e7ef}
+.move-row b{color:#4d45a4}
+.move-row span,.move-row small{color:#586d82}
+.notice{
+  color:#34536b;
+  background:linear-gradient(110deg,#edf8fb,#f2f1ff);
+  border-color:#d3e2ef;
+}
+.empty{color:#536b80}
+.empty svg{color:#7169d5}
+.empty b{color:#20364c}
+.modal{
+  border:1px solid #d6e0ed;
+  border-radius:16px;
+  box-shadow:0 24px 80px rgba(12,26,47,.28);
+}
+.modal-head h3{color:#1d3046}
+.modal label{color:#40566d}
+.sidebar{
+  background:
+    radial-gradient(ellipse at 90% 0%,rgba(85,106,191,.18),transparent 45%),
+    linear-gradient(180deg,#17263b,#1d2b40 58%,#18283a);
+  border-right:1px solid rgba(159,180,220,.16);
+}
+.brand-mark{
+  background:linear-gradient(145deg,#5d57b9,#297c91);
+  color:#fff;
+  box-shadow:0 5px 16px rgba(66,89,174,.3);
+}
+.sidebar nav button.nav-active,.sidebar nav button:hover{
+  background:linear-gradient(100deg,rgba(117,108,222,.26),rgba(52,180,195,.13));
+  color:#fff;
+  box-shadow:inset 2px 0 #8e87f0;
+}
+.sidebar nav button{color:#d5dfed}
+.nav-caption{color:#9eafc5}
+.player-card,.source-card{
+  border-color:rgba(171,193,222,.2);
+  background:rgba(255,255,255,.055);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+}
+.player-card small,.source-card>small{color:#bdcadd}
+.privacy{color:#aebdd0}
+.topbar{
+  background:rgba(255,255,255,.94);
+  border-bottom-color:#d8e2ed;
+  box-shadow:0 4px 18px rgba(30,48,72,.045);
+  backdrop-filter:blur(14px);
+}
+.breadcrumbs{color:#61768c}
+.breadcrumbs b{color:#20364c}
+.sidebar-toggle{
+  color:#40566e;
+  border-color:#d2ddeb;
+  background:#f7f9ff;
+}
+.sidebar-toggle:hover{color:#5146ad;background:#f0efff;border-color:#c6c0f5}
+:focus-visible{
+  outline:2px solid #766de0;
+  outline-offset:3px;
+}
+button:disabled{filter:saturate(.55)}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+}
+@media(max-width:760px){
+  .hero{border-radius:15px}
+  .card,.stat{border-radius:12px}
+}
