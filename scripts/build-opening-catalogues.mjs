@@ -75,7 +75,7 @@ async function persistCache() {
 async function explorer(fen) {
   const cached = cache[fen];
   if (cached?.data && Date.now() - Number(cached.fetchedAt || 0) < CACHE_TTL) return cached.data;
-  const wait = Math.max(0, 300 - (Date.now() - lastRequest));
+  const wait = Math.max(0, 1200 - (Date.now() - lastRequest));
   if (wait) await sleep(wait);
   const url = new URL("https://explorer.lichess.org/lichess");
   for (const [key, value] of Object.entries({
@@ -83,7 +83,7 @@ async function explorer(fen) {
   })) url.searchParams.set(key, value);
 
   let lastError;
-  for (let attempt = 0; attempt < 4; attempt++) {
+  for (let attempt = 0; attempt < 6; attempt++) {
     try {
       lastRequest = Date.now();
       const response = await fetch(url, {
@@ -95,12 +95,21 @@ async function explorer(fen) {
         signal: AbortSignal.timeout(30000),
       });
       if (response.status === 429) {
-        const retryAfter = Number(response.headers.get("Retry-After")) || 60;
-        const waitMs = Math.max(60000, retryAfter * 1000);
-        console.warn("Lichess Explorer rate limit reached; pausing for", Math.ceil(waitMs / 1000), "seconds as requested by its API guidance.");
-        await sleep(waitMs);
-        lastError = new Error("Lichess Explorer rate-limited the catalogue build after its required cooldown.");
-        continue;
+        const retryHeader = response.headers.get("Retry-After");
+        const retrySeconds = Number(retryHeader);
+        const retryDate = retryHeader && !Number.isFinite(retrySeconds) ? Date.parse(retryHeader) : NaN;
+        const serverWaitMs = Number.isFinite(retrySeconds)
+          ? retrySeconds * 1000
+          : Number.isFinite(retryDate) ? retryDate - Date.now() : 0;
+        const backoffMs = Math.min(10 * 60 * 1000, 60 * 1000 * (2 ** attempt));
+        const waitMs = Math.max(60 * 1000, serverWaitMs, backoffMs);
+        lastError = new Error("Lichess Explorer returned HTTP 429 after " + (attempt + 1) + " attempts.");
+        if (attempt < 5) {
+          console.warn("Lichess Explorer rate limit reached; waiting", Math.ceil(waitMs / 1000), "seconds before retrying.");
+          await sleep(waitMs);
+          continue;
+        }
+        break;
       }
       if (!response.ok) {
         const message = "Lichess Explorer returned HTTP " + response.status + " for a requested opening position.";
