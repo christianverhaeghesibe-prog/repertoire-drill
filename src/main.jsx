@@ -1081,15 +1081,39 @@ async function startVariationTraining(variation){
 }
 function startSelectedRepertoireVariationTrainer(variation){
  if(!selectedOpening||!variation?.moves)return;
- const prefix="library-"+selectedOpening.id+"-variation-"+variation.key+"-practice-";
- const chosen=repertoire.filter(item=>item.id?.startsWith(prefix)&&item.moves?.trim());
- if(!chosen.length){flash("Choose the lines for this variation first.");loadOpeningVariationLines(variation,true);return}
- const sequence=chosen.map((item,index)=>({id:item.id,name:item.name||selectedOpening.name+" · "+variation.name+" · Line "+(index+1),colour:item.colour||selectedOpening.side,moves:item.moves,practiceKey:item.practiceKey||item.id,returnPage:"repertoire"}));
- const invalid=sequence.some(item=>!validateOpeningPracticeLines([{id:item.id,lineKey:item.practiceKey||item.id,moves:item.moves}],variation.moves,1).valid);
- if(invalid){flash("One or more saved lines do not match this variation. Please select the lines again.");loadOpeningVariationLines(variation,true);return}
- const valid=sequence;
- if(!valid.length){flash("The selected lines could not be validated. Please review your selection.");return}
- setDrillQueue(valid);setDrillQueueIndex(0);setDrillMissedQueue([]);setDrillQueuePhase("main");setActiveRecallSession(true);setDrillLineHadMistake(false);setPage("opening-drill");startDrill(valid[0]);
+ // The repertoire is the source of truth: only saved practice-line records for
+ // this exact opening + variation may enter this session (never the 50-line
+ // catalogue used by the library picker).
+ const prefix="library-"+selectedOpening.id+"-variation-"+String(variation.key)+"-practice-";
+ const seen=new Set();
+ const chosen=repertoire.filter(item=>{
+  const id=String(item?.id||"");
+  if(!id.startsWith(prefix)||!item.moves?.trim()||seen.has(id))return false;
+  seen.add(id);
+  return true;
+ });
+ if(!chosen.length){flash("No selected lines are saved for this variation yet. Select and save the lines first.");loadOpeningVariationLines(variation,true);return}
+ const sequence=chosen.map((item,index)=>({
+  id:String(item.id),
+  name:item.name||selectedOpening.name+" · "+variation.name+" · Selected line "+(index+1),
+  colour:item.colour||selectedOpening.side,
+  moves:item.moves,
+  practiceKey:item.practiceKey||item.id,
+  returnPage:"repertoire",
+  queueSource:"selected-repertoire-lines"
+ }));
+ const invalid=sequence.find(item=>!validateOpeningPracticeLines([{id:item.id,lineKey:item.practiceKey,moves:item.moves}],variation.moves,1).valid);
+ if(invalid){flash("A saved line no longer matches this variation. Please reselect the lines before training.");loadOpeningVariationLines(variation,true);return}
+ // Replace the previous session atomically from one immutable queue snapshot.
+ const sessionQueue=sequence.slice();
+ setDrillQueue(sessionQueue);
+ setDrillQueueIndex(0);
+ setDrillMissedQueue([]);
+ setDrillQueuePhase("main");
+ setActiveRecallSession(true);
+ setDrillLineHadMistake(false);
+ setPage("opening-drill");
+ startDrill(sessionQueue[0]);
 }
 function saveSelectedRepertoireLines(){
  if(!selectedOpening||!selectedOpeningVariation)return;
@@ -1979,7 +2003,7 @@ return <div className={"app-shell "+(sidebarCollapsed?"sidebar-collapsed ":"")+(
       <p>{drillIndex>=drill.moves.length?"You completed this repertoire line. The opponent’s replies were played automatically.":drill.lastCorrectMove?explainMove(drill.lastCorrectMove):"Recall your saved line and play the next move. The answer stays hidden until you choose to reveal a hint."}</p>
       {<button className="mw-opening-drill-hint" onClick={()=>setBlindfoldMode(v=>!v)}>{blindfoldMode?"Turn off blindfold":"Blindfold mode"}</button>}{drill.moves[drillIndex]&&!drillHint&&!blindfoldMode&&<button className="mw-opening-drill-hint" onClick={()=>setDrillHint(true)}>Show move hint</button>}
       {drill.moves[drillIndex]&&drillHint&&<div className="mw-opening-drill-hint-note">Hint displayed on the board. Try to remember it before moving.</div>}
-      <div className="mw-opening-drill-meta"><span>Opening</span><b>{blindfoldMode?"Hidden":drill.name}</b><span>Side</span><b>{drill.colour}</b><span>Queue</span><b>{drillQueueIndex+1} of {Math.max(1,drillQueue.length)} lines</b></div>
+      <div className="mw-opening-drill-meta"><span>Opening</span><b>{blindfoldMode?"Hidden":drill.name}</b><span>Side</span><b>{drill.colour}</b><span>Queue</span><b>{drillQueueIndex+1} of {Math.max(1,drillQueue.length)} selected lines</b></div>
       {drillIndex>=drill.moves.length&&(activeRecallSession||drill.returnPage==="opening-variation-lines"?<div className="mw-opening-drill-auto-next" role="status"><b>{drillLineHadMistake?"Saved for another attempt":"Line remembered"}</b><span>{drillQueueIndex+1<drillQueue.length?"Loading your next selected line…":drillQueuePhase==="main"&&drillMissedQueue.length?"First pass complete · preparing mistake review…":drillQueuePhase==="review"&&drillMissedQueue.length?"Repeating remaining mistakes…":"Session complete · returning to Variation Training…"}</span></div>:drillQueue.length>1?<button className="mw-opening-drill-next" onClick={nextQueuedDrill}>{drillQueueIndex+1<drillQueue.length?"Next repertoire line →":"Finish session"}</button>:<button className="mw-opening-drill-next" onClick={()=>{setDrill(null);setDrillQueue([]);setDrillQueueIndex(0);setPage(drill?.returnPage||"opening-study");flash("Variation training completed — excellent work.")}}>Finish session</button>)}
     </aside>
   </div></>:<div className="mw-opening-drill-empty"><h2>Preparing your repertoire drill…</h2><p>If this stays here, return to Practice Lines and start again.</p></div>}
