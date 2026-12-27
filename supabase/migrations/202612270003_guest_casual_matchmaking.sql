@@ -2,6 +2,8 @@
 -- Ranked remains restricted to approved, non-anonymous accounts.
 alter table public.challenge_rooms
   add column if not exists is_ranked boolean not null default false;
+-- New challenge rooms are Casual unless matchmaking explicitly marks them Ranked.
+
 
 alter table public.online_matchmaking_queue
   add column if not exists is_ranked boolean not null default true;
