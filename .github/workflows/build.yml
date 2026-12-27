@@ -16,4 +16,4 @@ jobs:
       - run: npm test
       - run: npm run build
         env:
-          LICHESS_API_TOKEN: ${{ secrets.LICHESS_API_TOKEN }}
+          SKIP_OPENING_CATALOGUES: "true"
