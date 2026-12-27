@@ -110,4 +110,8 @@ test("scores aggregate moves from the perspective of the side choosing the move"
   assert.ok(whiteScore.moverWinRate > 0.7);
   assert.ok(blackScore.moverWinRate < 0.3);
   assert.ok(whiteScore.practicalScore > blackScore.practicalScore);
+  const highRated = scoreExplorerMove({ white: 50, draws: 10, black: 40, averageRating: 2200 }, "w");
+  const baseline = scoreExplorerMove({ white: 50, draws: 10, black: 40, averageRating: 1800 }, "w");
+  assert.equal(highRated.performance, 2200);
+  assert.ok(highRated.practicalScore > baseline.practicalScore);
 });
