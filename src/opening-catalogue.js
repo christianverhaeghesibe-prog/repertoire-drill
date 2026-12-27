@@ -57,15 +57,17 @@ export function scoreExplorerMove(move, mover = "w") {
  * Collect distinct four-ply continuations. Stats are injected so this can be tested
  * offline; every candidate is replayed through chess.js before it is accepted.
  */
-export async function collectOpeningLineLeaves(variationPgn, getStats, delay = () => Promise.resolve()) {
+export async function collectOpeningLineLeaves(variationPgn, getStats, delay = () => Promise.resolve(), options = {}) {
   const base = new Chess();
   base.loadPgn(String(variationPgn || ""));
   if (!base.history().length) throw new Error("The selected variation has no legal starting moves.");
   const leaves = [];
+  const branchLimit = Math.max(2, Math.min(8, Number(options.branchLimit) || 4));
+  const maxLeaves = Math.max(50, Math.min(200, Number(options.maxLeaves) || 100));
   const moveCount = move => (Number(move?.white) || 0) + (Number(move?.draws) || 0) + (Number(move?.black) || 0);
 
   async function walk(fen, path, depth, firstStats) {
-    if (leaves.length >= 200) return;
+    if (leaves.length >= maxLeaves) return;
     if (depth === 4) {
       if (path.length === 4) leaves.push({ path, firstStats, source: "lichess-aggregate" });
       return;
@@ -76,10 +78,10 @@ export async function collectOpeningLineLeaves(variationPgn, getStats, delay = (
       .filter(move => move?.uci && moveCount(move) > 0)
       .map(move => ({ ...move, ...scoreExplorerMove(move, mover) }))
       .sort((a, b) => b.practicalScore - a.practicalScore || b.total - a.total)
-      .slice(0, 8);
+      .slice(0, branchLimit);
 
     for (const candidate of candidates) {
-      if (leaves.length >= 200) break;
+      if (leaves.length >= maxLeaves) break;
       const position = new Chess(fen);
       const played = playExplorerMove(position, candidate.uci);
       if (!played) continue;
