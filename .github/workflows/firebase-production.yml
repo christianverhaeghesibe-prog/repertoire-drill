@@ -46,6 +46,14 @@ jobs:
         env:
           LICHESS_API_TOKEN: ${{ secrets.LICHESS_API_TOKEN }}
 
+      - name: Retain production source maps for runtime error tracing
+        uses: actions/upload-artifact@v4
+        with:
+          name: zerohero-production-source-maps-${{ github.run_number }}
+          path: dist/assets/*.js.map
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Save shared opening catalogue and Explorer cache
         if: always()
         uses: actions/cache/save@v4
