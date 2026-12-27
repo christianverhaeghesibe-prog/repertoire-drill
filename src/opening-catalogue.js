@@ -17,65 +17,81 @@ export function getParentOpeningId(openingId) {
   return OPENING_PARENT_IDS[id] || id;
 }
 
+/** Convert Explorer UCI (including king-to-rook castling) into a legal chess.js move. */
+export function playExplorerMove(position, uci) {
+  if (!position || typeof uci !== "string" || !/^[a-h][1-8][a-h][1-8][qrbn]?$/i.test(uci)) return null;
+  const from = uci.slice(0, 2).toLowerCase();
+  let to = uci.slice(2, 4).toLowerCase();
+  const piece = position.get(from);
+  // Lichess Explorer may encode castling as e1h1/e1a1 (or e8h8/e8a8).
+  if (piece?.type === "k" && from[0] === "e" && from[1] === to[1]) {
+    if (to[0] === "h") to = "g" + to[1];
+    else if (to[0] === "a") to = "c" + to[1];
+  }
+  const move = { from, to };
+  if (uci.length === 5) move.promotion = uci[4].toLowerCase();
+  try {
+    return position.move(move);
+  } catch {
+    return null;
+  }
+}
+
+/** Rank human-game moves by sample size and the result for the side choosing the move. */
+export function scoreExplorerMove(move, mover = "w") {
+  const white = Number(move?.white) || 0;
+  const draws = Number(move?.draws) || 0;
+  const black = Number(move?.black) || 0;
+  const total = white + draws + black;
+  if (!total) return { total: 0, moverWinRate: 0.5, practicalScore: Number.NEGATIVE_INFINITY };
+  const wins = mover === "b" ? black : white;
+  const moverWinRate = (wins + draws * 0.5) / total;
+  const performance = Number(move?.performance) || Number(move?.averageOpponentRating) || 1800;
+  const performanceFit = Math.max(-1, Math.min(1, (performance - 1800) / 400));
+  const confidence = Math.min(1, Math.log1p(total) / Math.log1p(500));
+  const practicalScore = Math.log1p(total) * 2.2 + (moverWinRate - 0.5) * 2.4 * confidence + performanceFit * 0.35;
+  return { total, moverWinRate, performance, practicalScore };
+}
+
 /**
- * Expand a variation into distinct four-ply Lichess continuations.
- * getStats is injected so the branching logic can be tested without network access.
+ * Collect distinct four-ply continuations. Stats are injected so this can be tested
+ * offline; every candidate is replayed through chess.js before it is accepted.
  */
 export async function collectOpeningLineLeaves(variationPgn, getStats, delay = () => Promise.resolve()) {
   const base = new Chess();
   base.loadPgn(String(variationPgn || ""));
   if (!base.history().length) throw new Error("The selected variation has no legal starting moves.");
-  const nodes = [{ fen: base.fen(), path: [], firstStats: null }];
   const leaves = [];
   const moveCount = move => (Number(move?.white) || 0) + (Number(move?.draws) || 0) + (Number(move?.black) || 0);
 
-  for (let depth = 0; depth < 4 && nodes.length; depth++) {
-    const next = [];
-    for (const node of nodes) {
-      const data = await getStats(node.fen);
-      const mover = new Chess(node.fen).turn();
-      const candidates = (data.moves || [])
-        .filter(move => move?.uci && moveCount(move) > 0)
-        .map(move => {
-          const total = moveCount(move);
-          const white = Number(move.white) || 0;
-          const black = Number(move.black) || 0;
-          const draws = Number(move.draws) || 0;
-          const moverWinRate = total ? ((mover === "w" ? white : black) + draws * 0.5) / total : 0.5;
-          const performance = Number(move.performance) || Number(move.averageOpponentRating) || 1800;
-          const performanceFit = Math.max(-1, Math.min(1, (performance - 1800) / 400));
-          return {
-            ...move,
-            total,
-            moverWinRate,
-            performance,
-            practicalScore: Math.log1p(total) * 2.5 + performanceFit * 0.7 + (moverWinRate - 0.5) * 1.2,
-          };
-        })
-        .sort((a, b) => b.practicalScore - a.practicalScore || b.total - a.total)
-        .slice(0, 3);
-
-      for (const candidate of candidates) {
-        const position = new Chess(node.fen);
-        const played = position.move({
-          from: candidate.uci.slice(0, 2),
-          to: candidate.uci.slice(2, 4),
-          promotion: candidate.uci[4] || "q",
-        });
-        if (!played) continue;
-        const step = {
-          uci: played.from + played.to + (played.promotion || ""),
-          san: played.san,
-          stats: candidate,
-        };
-        const path = [...node.path, step];
-        if (depth === 3) leaves.push({ path, firstStats: node.firstStats || candidate, source: data.source || "lichess" });
-        else next.push({ fen: position.fen(), path, firstStats: node.firstStats || candidate });
-      }
-      await delay();
+  async function walk(fen, path, depth, firstStats) {
+    if (depth === 4) {
+      if (path.length === 4) leaves.push({ path, firstStats, source: "lichess-aggregate" });
+      return;
     }
-    nodes.splice(0, nodes.length, ...next);
+    const data = await getStats(fen);
+    const mover = new Chess(fen).turn();
+    const candidates = (data.moves || [])
+      .filter(move => move?.uci && moveCount(move) > 0)
+      .map(move => ({ ...move, ...scoreExplorerMove(move, mover) }))
+      .sort((a, b) => b.practicalScore - a.practicalScore || b.total - a.total)
+      .slice(0, 8);
+
+    for (const candidate of candidates) {
+      const position = new Chess(fen);
+      const played = playExplorerMove(position, candidate.uci);
+      if (!played) continue;
+      const step = {
+        uci: played.from + played.to + (played.promotion || ""),
+        san: played.san,
+        stats: candidate,
+      };
+      await walk(position.fen(), [...path, step], depth + 1, firstStats || candidate);
+    }
+    await delay();
   }
+
+  await walk(base.fen(), [], 0, null);
   return leaves;
 }
 
@@ -101,12 +117,8 @@ export function validateOpeningPracticeLines(lines, variationPgn, expectedCount 
     if (!line || !line.id || !line.lineKey || !line.moves) {
       return { valid: false, reason: "A practice line is missing its ID, unique key, or PGN." };
     }
-    if (seenIds.has(String(line.id))) {
-      return { valid: false, reason: "The practice set contains duplicate line IDs." };
-    }
-    if (seenKeys.has(String(line.lineKey))) {
-      return { valid: false, reason: "The practice set contains duplicate line keys." };
-    }
+    if (seenIds.has(String(line.id))) return { valid: false, reason: "The practice set contains duplicate line IDs." };
+    if (seenKeys.has(String(line.lineKey))) return { valid: false, reason: "The practice set contains duplicate line keys." };
     try {
       const game = new Chess();
       game.loadPgn(String(line.moves));
@@ -116,9 +128,7 @@ export function validateOpeningPracticeLines(lines, variationPgn, expectedCount 
         return { valid: false, reason: "A practice line does not follow the selected variation for exactly four additional plies." };
       }
       const sequence = uci.join(" ");
-      if (seenSequences.has(sequence)) {
-        return { valid: false, reason: "The practice set contains duplicate move sequences." };
-      }
+      if (seenSequences.has(sequence)) return { valid: false, reason: "The practice set contains duplicate move sequences." };
       seenIds.add(String(line.id));
       seenKeys.add(String(line.lineKey));
       seenSequences.add(sequence);
