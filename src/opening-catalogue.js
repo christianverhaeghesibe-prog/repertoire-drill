@@ -63,6 +63,9 @@ export async function collectOpeningLineLeaves(variationPgn, getStats, delay = (
   if (!base.history().length) throw new Error("The selected variation has no legal starting moves.");
   const leaves = [];
   const branchLimit = Math.max(2, Math.min(8, Number(options.branchLimit) || 4));
+  const branchPlan = Array.isArray(options.branchPlan)
+    ? options.branchPlan.map(value => Math.max(2, Math.min(8, Number(value) || branchLimit)))
+    : [];
   const maxLeaves = Math.max(50, Math.min(200, Number(options.maxLeaves) || 100));
   const moveCount = move => (Number(move?.white) || 0) + (Number(move?.draws) || 0) + (Number(move?.black) || 0);
 
@@ -78,7 +81,7 @@ export async function collectOpeningLineLeaves(variationPgn, getStats, delay = (
       .filter(move => move?.uci && moveCount(move) > 0)
       .map(move => ({ ...move, ...scoreExplorerMove(move, mover) }))
       .sort((a, b) => b.practicalScore - a.practicalScore || b.total - a.total)
-      .slice(0, branchLimit);
+      .slice(0, branchPlan[depth] || branchLimit);
 
     for (const candidate of candidates) {
       if (leaves.length >= maxLeaves) break;

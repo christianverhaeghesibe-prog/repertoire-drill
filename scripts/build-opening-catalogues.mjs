@@ -139,7 +139,7 @@ const rankedMoves = (moves, mover) => (moves || [])
   .sort((a, b) => b.practicalScore - a.practicalScore || b.total - a.total);
 
 async function buildLines(opening, variation, key) {
-  let leaves = await collectOpeningLineLeaves(variation.moves, explorer, undefined, { branchLimit: 4, maxLeaves: 100 });
+  let leaves = await collectOpeningLineLeaves(variation.moves, explorer, undefined, { branchPlan: [2, 4, 8], maxLeaves: 64 });
   if (leaves.length < 50) {
     console.warn(opening.name + " / " + variation.name + ": widening shared-data search to six moves per position.");
     leaves = await collectOpeningLineLeaves(variation.moves, explorer, undefined, { branchLimit: 6, maxLeaves: 150 });
@@ -227,7 +227,7 @@ for (const opening of openings) {
   base.loadPgn(opening.moves);
   if (!base.history().length) throw new Error(opening.name + " has an invalid starting PGN.");
   const rootStats = await explorer(base.fen());
-  const roots = rankedMoves(rootStats.moves, base.turn()).slice(0, 6);
+  const roots = rankedMoves(rootStats.moves, base.turn()).slice(0, 3);
   const candidates = [];
   for (const rootMove of roots) {
     const afterRoot = new Chess(base.fen());
