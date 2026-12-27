@@ -16,6 +16,16 @@ jobs:
       - name: Check out main
         uses: actions/checkout@v4
 
+      - name: Restore shared opening catalogue and Explorer cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            public/data/opening-practice
+            .cache/lichess-opening-explorer-1800.json
+          key: zerohero-opening-catalogues-v3-${{ runner.os }}-${{ github.run_id }}-${{ hashFiles('src/main.jsx', 'scripts/build-opening-catalogues.mjs') }}
+          restore-keys: |
+            zerohero-opening-catalogues-v3-${{ runner.os }}-
+ 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -31,6 +41,15 @@ jobs:
         run: npm run build
         env:
           LICHESS_API_TOKEN: ${{ secrets.LICHESS_API_TOKEN }}
+
+      - name: Save shared opening catalogue and Explorer cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            public/data/opening-practice
+            .cache/lichess-opening-explorer-1800.json
+          key: zerohero-opening-catalogues-v3-${{ runner.os }}-${{ github.run_id }}-${{ hashFiles('src/main.jsx', 'scripts/build-opening-catalogues.mjs') }}
 
       - name: Set up Supabase CLI
         uses: supabase/setup-cli@v3
