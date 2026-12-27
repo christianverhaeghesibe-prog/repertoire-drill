@@ -60,6 +60,12 @@ jobs:
         with:
           version: v2.stable
 
+      - name: Apply Supabase database migrations
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          supabase db push --project-ref yfhzcuwzxzwntvvixfaz --yes
+
       - name: Configure Lichess API token in Supabase
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
