@@ -13,15 +13,15 @@ const SpectatorGame=({roomId,onBack})=>{
   const ids=[data.white_player_id,data.black_player_id].filter(Boolean);
   if(ids.length){const p=await supabase.from("social_profiles").select("user_id,display_name,handle").in("user_id",ids);if(!p.error)setPlayers(Object.fromEntries((p.data||[]).map(item=>[item.user_id,item])))}
  };
- useEffect(()=>{let active=true;load();const channel=supabase.channel("zh-spectate-"+roomId).on("postgres_changes",{event:"UPDATE",schema:"public",table:"challenge_rooms",filter:"id=eq."+roomId},payload=>{if(active){setRoom(payload.new);if(payload.new.status!=="playing")setError("This game has ended.")}}).subscribe();return()=>{active=false;supabase.removeChannel(channel)}},[roomId]);
+ useEffect(()=>{let active=true;load();const channel=supabase.channel("zh-spectate-"+roomId).on("postgres_changes",{event:"UPDATE",schema:"public",table:"challenge_rooms",filter:"id=eq."+roomId},payload=>{if(active)setRoom(payload.new)}).subscribe();return()=>{active=false;supabase.removeChannel(channel)}},[roomId]);
  const board=useMemo(()=>{if(!room?.fen)return[];try{return new Chess(room.fen).board()}catch{return[]}},[room?.fen]);
  const moves=Array.isArray(room?.moves)?room.moves:[];
  const white=players[room?.white_player_id]?.display_name||"White";
  const black=players[room?.black_player_id]?.display_name||"Black";
  if(loading)return <div className="mw-social-page"><div className="mw-social-loading"><RefreshCw size={18}/> Loading live game…</div></div>;
- if(!room||error&&room.status!=="playing")return <div className="mw-social-page"><button className="mw-social-quiet" onClick={onBack}><ArrowLeft size={15}/> Back to friends</button><section className="mw-social-card"><h2>Game unavailable</h2><p>{error||"This game is no longer available to spectate."}</p></section></div>;
+ if(!room)return <div className="mw-social-page"><button className="mw-social-quiet" onClick={onBack}><ArrowLeft size={15}/> Back to friends</button><section className="mw-social-card"><h2>Game unavailable</h2><p>{error||"This game is no longer available to spectate."}</p></section></div>;
  return <div className="mw-social-page mw-social-spectator">
-  <header className="mw-social-hero"><div><small>ZEROHEROCHESS · LIVE SPECTATING</small><h1>{white} vs {black}</h1><p>Watch the game update live. Spectator mode is read-only.</p></div><div className="mw-social-hero-stat"><Eye size={20}/><b>LIVE</b><span>{String(room.mode||"").toUpperCase()}</span></div></header>
+  <header className="mw-social-hero"><div><small>ZEROHEROCHESS · {room.status==="playing"?"LIVE SPECTATING":"GAME FINISHED"}</small><h1>{white} vs {black}</h1><p>Watch the game update live. Spectator mode is read-only.</p></div><div className="mw-social-hero-stat"><Eye size={20}/><b>{room.status==="playing"?"LIVE":room.result||"FINISHED"}</b><span>{String(room.mode||"").toUpperCase()}</span></div></header>
   <button className="mw-social-quiet" onClick={onBack}><ArrowLeft size={15}/> Back to friends</button>
   <div className="mw-social-spectator-layout">
    <section className="mw-social-card"><div className="mw-social-spectator-player"><b>{white}</b><span>White</span></div>
