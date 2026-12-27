@@ -4,6 +4,64 @@ alter table public.challenge_rooms
   add column if not exists is_ranked boolean not null default false;
 -- New challenge rooms are Casual unless matchmaking explicitly marks them Ranked.
 
+-- Some existing production databases have the matchmaking queue but not the
+-- competitive-rating migration. Create its required schema here as well.
+alter table public.challenge_rooms add column if not exists initial_ms integer;
+update public.challenge_rooms
+set initial_ms=coalesce(initial_ms,white_time_ms,300000)
+where initial_ms is null;
+alter table public.challenge_rooms alter column initial_ms drop default;
+
+create or replace function public.set_challenge_initial_time()
+returns trigger language plpgsql set search_path=public as $
+begin
+  if new.initial_ms is null or new.initial_ms < 1 then
+    new.initial_ms := greatest(1, coalesce(new.white_time_ms,300000));
+  end if;
+  return new;
+end $;
+drop trigger if exists challenge_rooms_initial_time on public.challenge_rooms;
+create trigger challenge_rooms_initial_time before insert on public.challenge_rooms
+for each row execute function public.set_challenge_initial_time();
+
+create table if not exists public.online_ratings (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  time_control text not null check(time_control in ('1+0','2+1','3+0','5+0','5+3','10+0','15+10')),
+  rating integer not null default 200 check(rating between 100 and 5000),
+  games integer not null default 0,
+  wins integer not null default 0,
+  draws integer not null default 0,
+  losses integer not null default 0,
+  updated_at timestamptz not null default now(),
+  primary key(user_id,time_control)
+);
+alter table public.online_ratings alter column rating set default 200;
+update public.online_ratings set rating=200,updated_at=now() where games=0;
+alter table public.online_ratings enable row level security;
+revoke all on public.online_ratings from anon,authenticated;
+grant select on public.online_ratings to authenticated;
+
+create table if not exists public.online_rating_history (
+  id bigint generated always as identity primary key,
+  game_id uuid not null references public.challenge_rooms(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  opponent_id uuid not null references auth.users(id) on delete cascade,
+  time_control text not null,
+  old_rating integer not null,
+  new_rating integer not null,
+  rating_change integer not null,
+  score numeric(2,1) not null check(score in (0,0.5,1)),
+  created_at timestamptz not null default now(),
+  unique(game_id,user_id)
+);
+alter table public.online_rating_history enable row level security;
+drop policy if exists "Players can read their rating history" on public.online_rating_history;
+create policy "Players can read their rating history"
+  on public.online_rating_history for select to authenticated using(auth.uid()=user_id);
+revoke all on public.online_rating_history from anon,authenticated;
+grant select on public.online_rating_history to authenticated;
+create index if not exists online_rating_history_user_time_idx
+  on public.online_rating_history(user_id,time_control,created_at desc);
 
 alter table public.online_matchmaking_queue
   add column if not exists is_ranked boolean not null default true;
@@ -219,3 +277,8 @@ begin
 end $$;
 
 revoke all on function public.apply_online_game_ratings() from public,anon,authenticated;
+
+drop trigger if exists challenge_room_apply_ratings on public.challenge_rooms;
+create trigger challenge_room_apply_ratings
+  after update of status on public.challenge_rooms
+  for each row execute function public.apply_online_game_ratings();

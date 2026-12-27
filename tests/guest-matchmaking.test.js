@@ -31,6 +31,13 @@ test("anonymous users can only enter Casual matchmaking", () => {
   assert.ok(app.includes('if(authSession.user.is_anonymous){setAuthMessage("");return'));
 });
 
+test("production migration creates the rating prerequisites before using them", () => {
+  assert.match(matchmaking, /create table if not exists public\.online_ratings/);
+  assert.match(matchmaking, /create table if not exists public\.online_rating_history/);
+  assert.match(matchmaking, /add column if not exists initial_ms integer/);
+  assert.match(matchmaking, /create trigger challenge_room_apply_ratings/);
+});
+
 test("Casual games are not rated and anonymous guests cannot read ranked ratings", () => {
   assert.match(matchmaking, /or not coalesce\(new\.is_ranked,true\)/);
   assert.match(matchmaking, /using\(coalesce\(\(auth\.jwt\(\)->>'is_anonymous'\)::boolean,false\)=false\)/);
