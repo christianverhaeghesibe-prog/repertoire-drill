@@ -73,22 +73,20 @@ jobs:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
           if [ -z "$SUPABASE_ACCESS_TOKEN" ]; then
-            echo "::error::SUPABASE_ACCESS_TOKEN is required to configure email confirmation."
+            echo "::error::SUPABASE_ACCESS_TOKEN is required to configure email redirects."
             exit 1
           fi
           payload="$(jq -n \
             --arg site "https://zeroherochess.web.app" \
             --arg allow "https://zeroherochess.web.app,https://zeroherochess.web.app/**,http://localhost:5173/**" \
-            --arg subject "Your ZeroHeroChess confirmation code" \
-            --arg template '<h2>Confirm your ZeroHeroChess account</h2><p>Enter this 6-digit code in the confirmation window on ZeroHeroChess:</p><p style="font-size:30px;font-weight:bold;letter-spacing:8px">{{ .Token }}</p><p>This code expires in one hour. If you did not create this account, you can ignore this email.</p>' \
-            '{site_url:$site,uri_allow_list:$allow,mailer_autoconfirm:false,mailer_otp_length:6,mailer_otp_exp:3600,mailer_subjects_confirmation:$subject,mailer_templates_confirmation_content:$template}')"
+            '{site_url:$site,uri_allow_list:$allow,mailer_autoconfirm:false}')"
           curl --fail-with-body --silent --show-error --request PATCH \
             "https://api.supabase.com/v1/projects/yfhzcuwzxzwntvvixfaz/config/auth" \
             --header "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
             --header "Content-Type: application/json" \
             --data "$payload"
 
-      - name: Configure custom SMTP when credentials are available
+      - name: Configure custom SMTP and six-digit confirmation emails when credentials are available
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           AUTH_SMTP_HOST: ${{ secrets.AUTH_SMTP_HOST }}
@@ -106,15 +104,17 @@ jobs:
               --arg pass "$AUTH_SMTP_PASSWORD" \
               --arg from "$AUTH_SMTP_FROM_EMAIL" \
               --arg sender "${AUTH_SMTP_SENDER_NAME:-ZeroHeroChess}" \
-              '{external_email_enabled:true,mailer_autoconfirm:false,smtp_host:$host,smtp_port:$port,smtp_user:$user,smtp_pass:$pass,smtp_admin_email:$from,smtp_sender_name:$sender,rate_limit_email_sent:30}')"
+              --arg subject "Your ZeroHeroChess confirmation code" \
+              --arg template '<h2>Confirm your ZeroHeroChess account</h2><p>Enter this 6-digit code in the confirmation window on ZeroHeroChess:</p><p style="font-size:30px;font-weight:bold;letter-spacing:8px">{{ .Token }}</p><p>This code expires in one hour. If you did not create this account, you can ignore this email.</p>' \
+              '{external_email_enabled:true,mailer_autoconfirm:false,smtp_host:$host,smtp_port:$port,smtp_user:$user,smtp_pass:$pass,smtp_admin_email:$from,smtp_sender_name:$sender,rate_limit_email_sent:30,mailer_otp_length:6,mailer_otp_exp:3600,mailer_subjects_confirmation:$subject,mailer_templates_confirmation_content:$template}')"
             curl --fail-with-body --silent --show-error --request PATCH \
               "https://api.supabase.com/v1/projects/yfhzcuwzxzwntvvixfaz/config/auth" \
               --header "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
               --header "Content-Type: application/json" \
               --data "$payload"
-            echo "Custom SMTP is configured for ZeroHeroChess."
+            echo "Custom SMTP and the six-digit confirmation email template are configured."
           else
-            echo "::warning::Custom SMTP is not configured. Supabase's built-in sender only delivers to project team addresses and is limited to 2 emails per hour. Set AUTH_SMTP_HOST, AUTH_SMTP_PORT, AUTH_SMTP_USER, AUTH_SMTP_PASSWORD and AUTH_SMTP_FROM_EMAIL GitHub Actions secrets to enable public email delivery."
+            echo "::warning::Custom SMTP is not configured. Supabase's built-in sender only delivers to project team addresses and is limited to 2 emails per hour. Public email delivery and the custom OTP email template require AUTH_SMTP_HOST, AUTH_SMTP_PORT, AUTH_SMTP_USER, AUTH_SMTP_PASSWORD and AUTH_SMTP_FROM_EMAIL GitHub Actions secrets."
           fi
 
       - name: Enable anonymous guest sign-ins for Casual matchmaking
