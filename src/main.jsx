@@ -1624,7 +1624,7 @@ const reviewData=useMemo(()=>{if(!selectedGame?.pgn)return null;try{const replay
 // Close transient dialogs whenever the user navigates to another workspace section.
 useEffect(()=>{setAddOpen(false);setLinePlayback(null);setLinePlaybackIndex(0);setLinePlaybackPlaying(false);if(page!=="opening-drill"){setDrill(null);setDrillQueue([]);setDrillQueueIndex(0);setDrillHint(false)}},[page]);
 if(!authReady)return <div className="mw-auth-screen"><div className="mw-auth-card"><div className="mw-auth-mark">ZH</div><h1>ZeroHeroChess</h1><p>Getting the chess arena ready…</p></div></div>;
-if(authSession&&!authorized)return <div className="mw-auth-screen"><div className="mw-auth-card"><div className="mw-auth-mark">ZH</div><h1>Administrator access</h1><p>{authMessage||"Checking administrator access…"}</p><button className="mw-auth-submit" onClick={async()=>{await supabase.auth.signOut();setAuthSession(null);setAuthorized(false);setAuthMessage("");}}>Return to public site</button></div></div>;
+// Public pages stay accessible to signed-out visitors, anonymous guests and regular members. Admin-only controls are gated individually through `authorized`.
 async function runBlunderReplay(){
  const linkedSources=[...(chessComProfile?["Chess.com"]:[]),...(username.trim()?["Chess account"]:[])];
  if(!linkedSources.length){flash("Link your Chess.com or your other chess account account in My games first.");return}
