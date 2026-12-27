@@ -10,6 +10,10 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
   if (env.LICHESS_API_TOKEN) process.env.LICHESS_API_TOKEN = env.LICHESS_API_TOKEN;
   return {
+    build: {
+      // Publish source maps so production ReferenceErrors map back to original source files.
+      sourcemap: true,
+    },
     plugins: [
       react(),
       {
