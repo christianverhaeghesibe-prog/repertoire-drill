@@ -27,7 +27,7 @@ test("anonymous users can only enter Casual matchmaking", () => {
   assert.match(matchmaking, /v_is_anonymous\s+or\s+not public\.social_is_workspace_member\(\)/);
   assert.match(matchmaking, /elsif not v_is_anonymous and not public\.social_is_workspace_member\(\)/);
   assert.match(onlinePlay, /initialView==="ranked"&&isGuest/);
-  assert.match(app, /if\\(authSession\\.user\\.is_anonymous\\)\\{setAuthMessage\\("+"+"\\);return/);
+  assert.ok(app.includes('if(authSession.user.is_anonymous){setAuthMessage("");return'));
 });
 
 test("Casual games are not rated and anonymous guests cannot read ranked ratings", () => {
