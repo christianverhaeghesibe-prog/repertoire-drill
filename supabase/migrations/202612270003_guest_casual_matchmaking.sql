@@ -1,10 +1,20 @@
 -- Guest Casual matchmaking uses Supabase anonymous auth sessions.
 -- Ranked remains restricted to approved, non-anonymous accounts.
 alter table public.challenge_rooms
-  add column if not exists is_ranked boolean not null default true;
+  add column if not exists is_ranked boolean not null default false;
 
 alter table public.online_matchmaking_queue
   add column if not exists is_ranked boolean not null default true;
+
+-- Preserve existing competitive games and active ranked matches.
+update public.challenge_rooms r
+set is_ranked=true
+where exists(select 1 from public.online_rating_history h where h.game_id=r.id)
+   or exists(select 1 from public.online_matchmaking_queue q where q.room_id=r.id and q.is_ranked=true and q.status='matched');
+
+create index if not exists online_matchmaking_type_waiting_idx
+  on public.online_matchmaking_queue(is_ranked,mode,initial_ms,increment_ms,updated_at,created_at)
+  where status='waiting';
 
 drop function if exists public.online_quick_match(text,integer,integer,integer);
 
@@ -31,6 +41,7 @@ declare
   v_rank_max integer;
 begin
   if v_me is null then raise exception 'A guest or signed-in session is required'; end if;
+  if p_is_ranked is null then raise exception 'Choose Casual or Ranked matchmaking'; end if;
 
   if p_is_ranked then
     if v_is_anonymous or not public.social_is_workspace_member() then
