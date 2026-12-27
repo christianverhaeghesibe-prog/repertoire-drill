@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Chess } from "chess.js";
-import { collectOpeningLineLeaves, getParentOpeningId, validateOpeningPracticeLines } from "./opening-catalogue.js";
+import { collectOpeningLineLeaves, getParentOpeningId, playExplorerMove, scoreExplorerMove, validateOpeningPracticeLines } from "./opening-catalogue.js";
 
 const prefix = "1. e4 e5 2. Nf3 Nc6";
 const line = (id, moves) => ({ id, lineKey: id, moves });
@@ -87,4 +87,31 @@ test("rejects illegal moves and lines from another variation", () => {
     line("wrong-prefix", "1. d4 d5 2. c4 e6 3. Nf3 Nf6"),
   ], prefix, 1);
   assert.equal(wrongPrefix.valid, false);
+});
+
+
+test("normalizes Lichess king-to-rook castling UCI into legal castling moves", () => {
+  const kingSide = new Chess("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
+  const kingMove = playExplorerMove(kingSide, "e1h1");
+  assert.equal(kingMove?.san, "O-O");
+  assert.equal(kingSide.get("g1")?.type, "k");
+
+  const queenSide = new Chess("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
+  const queenMove = playExplorerMove(queenSide, "e1a1");
+  assert.equal(queenMove?.san, "O-O-O");
+  assert.equal(queenSide.get("c1")?.type, "k");
+  assert.equal(playExplorerMove(new Chess(), "e1h1"), null);
+});
+
+test("scores aggregate moves from the perspective of the side choosing the move", () => {
+  const whiteFavoured = { white: 420, draws: 80, black: 100, performance: 1850 };
+  const whiteScore = scoreExplorerMove(whiteFavoured, "w");
+  const blackScore = scoreExplorerMove(whiteFavoured, "b");
+  assert.ok(whiteScore.moverWinRate > 0.7);
+  assert.ok(blackScore.moverWinRate < 0.3);
+  assert.ok(whiteScore.practicalScore > blackScore.practicalScore);
+  const highRated = scoreExplorerMove({ white: 50, draws: 10, black: 40, averageRating: 2200 }, "w");
+  const baseline = scoreExplorerMove({ white: 50, draws: 10, black: 40, averageRating: 1800 }, "w");
+  assert.equal(highRated.performance, 2200);
+  assert.ok(highRated.practicalScore > baseline.practicalScore);
 });
