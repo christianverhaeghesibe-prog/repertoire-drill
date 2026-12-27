@@ -6610,3 +6610,11 @@ html body #root .app-shell .page-content select option{
 @media(max-width:700px){
   .zh-repertoire-selected .zh-repertoire-opening-board .board{border-width:4px!important}
 }
+
+/* Repertoire card management */
+.zh-repertoire-card-wrap{position:relative;display:flex;flex:0 0 clamp(300px,36%,430px);flex-direction:column;min-width:0;gap:8px;scroll-snap-align:start}
+.zh-repertoire-card-wrap .zh-repertoire-opening-card{width:100%;height:100%;flex:1 1 auto}
+.zh-repertoire-remove{display:inline-flex;align-items:center;justify-content:center;gap:6px;align-self:flex-end;padding:7px 10px;border:1px solid rgba(239,110,130,.28);border-radius:8px;background:rgba(160,55,75,.10);color:#f0a2b0;font-size:11px;font-weight:700;cursor:pointer}
+.zh-repertoire-remove:hover{border-color:rgba(239,110,130,.65);background:rgba(160,55,75,.2)}
+.zh-repertoire-detail-head .danger{display:inline-flex;align-items:center;gap:6px;border-color:rgba(239,110,130,.35);color:#f0a2b0}
+@media(max-width:700px){.zh-repertoire-card-wrap{flex-basis:82vw}}
