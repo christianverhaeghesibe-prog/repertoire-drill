@@ -69,6 +69,6 @@ test("guest UI does not expose account-only social actions or reporting", () => 
 
 
 test("guest Casual room codes do not depend on pgcrypto random-byte lookup", () => {
-  assert.match(matchmaking, /replace\\(gen_random_uuid\\(\\)::text,'-',''\\)/);
-  assert.doesNotMatch(matchmaking, /gen_random_bytes\\(/);
+  assert.ok(matchmaking.includes("replace(gen_random_uuid()::text,'-','')"));
+  assert.doesNotMatch(matchmaking, /gen_random_bytes/);
 });
