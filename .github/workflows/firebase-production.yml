@@ -25,10 +25,10 @@ jobs:
         with:
           path: |
             public/data/opening-practice
-            .cache/lichess-opening-explorer-1800.json
-          key: zerohero-opening-catalogues-v3-${{ runner.os }}-${{ github.run_id }}-${{ hashFiles('src/main.jsx', 'scripts/build-opening-catalogues.mjs', 'src/opening-catalogue.js') }}
+            .cache/lichess-opening-explorer-all.json
+          key: zerohero-opening-catalogues-v4-${{ runner.os }}-${{ github.run_id }}-${{ hashFiles('src/main.jsx', 'scripts/build-opening-catalogues.mjs', 'src/opening-catalogue.js') }}
           restore-keys: |
-            zerohero-opening-catalogues-v3-${{ runner.os }}-
+            zerohero-opening-catalogues-v4-${{ runner.os }}-
  
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -52,8 +52,8 @@ jobs:
         with:
           path: |
             public/data/opening-practice
-            .cache/lichess-opening-explorer-1800.json
-          key: zerohero-opening-catalogues-v3-${{ runner.os }}-${{ github.run_id }}-${{ hashFiles('src/main.jsx', 'scripts/build-opening-catalogues.mjs', 'src/opening-catalogue.js') }}
+            .cache/lichess-opening-explorer-all.json
+          key: zerohero-opening-catalogues-v4-${{ runner.os }}-${{ github.run_id }}-${{ hashFiles('src/main.jsx', 'scripts/build-opening-catalogues.mjs', 'src/opening-catalogue.js') }}
 
       - name: Set up Supabase CLI
         uses: supabase/setup-cli@v3
