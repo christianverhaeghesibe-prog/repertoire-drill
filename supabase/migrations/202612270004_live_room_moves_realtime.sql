@@ -26,53 +26,6 @@ begin
  return jsonb_build_object('status','ok');
 end $$;
 
--- Private room creation and joining use built-in UUID generation, without pgcrypto.
-create or replace function public.create_challenge_room(p_mode text)
-returns uuid language plpgsql security definer set search_path=public as $
-declare
-  v_id uuid;
-  v_code text;
-  v_ms integer;
-begin
-  if auth.uid() is null then raise exception 'Sign in is required'; end if;
-  if not public.social_is_workspace_member() then raise exception 'Approved workspace access is required'; end if;
-  if public.social_account_is_blocked(auth.uid()) then raise exception 'Your account is restricted'; end if;
-  if p_mode not in ('bullet','blitz','rapid') then raise exception 'Invalid time control'; end if;
-  v_ms:=case p_mode when 'bullet' then 60000 when 'blitz' then 300000 else 600000 end;
-  loop
-    v_code:=upper(substr(replace(gen_random_uuid()::text,'-',''),1,8));
-    exit when not exists(select 1 from public.challenge_rooms where code=v_code);
-  end loop;
-  insert into public.challenge_rooms(code,creator_id,white_player_id,mode,status,white_time_ms,black_time_ms,increment_ms,turn_started_at)
-  values(v_code,auth.uid(),auth.uid(),p_mode,'waiting',v_ms,v_ms,0,null)
-  returning id into v_id;
-  return v_id;
-end $;
-
-create or replace function public.join_challenge_room(p_code text)
-returns uuid language plpgsql security definer set search_path=public as $
-declare
-  v_room public.challenge_rooms%rowtype;
-begin
-  if auth.uid() is null then raise exception 'Sign in is required'; end if;
-  if not public.social_is_workspace_member() then raise exception 'Approved workspace access is required'; end if;
-  if public.social_account_is_blocked(auth.uid()) then raise exception 'Your account is restricted'; end if;
-  select * into v_room from public.challenge_rooms where code=upper(trim(p_code)) for update;
-  if not found then raise exception 'Room code not found'; end if;
-  if v_room.creator_id=auth.uid() then return v_room.id; end if;
-  if v_room.black_player_id is not null then raise exception 'Room is already full'; end if;
-  if v_room.status<>'waiting' then raise exception 'Room is no longer waiting'; end if;
-  update public.challenge_rooms
-    set black_player_id=auth.uid(),status='playing',turn_started_at=now(),updated_at=now()
-    where id=v_room.id;
-  return v_room.id;
-end $;
-
-revoke all on function public.create_challenge_room(text) from public,anon;
-revoke all on function public.join_challenge_room(text) from public,anon;
-grant execute on function public.create_challenge_room(text) to authenticated;
-grant execute on function public.join_challenge_room(text) to authenticated;
-
 revoke all on function public.submit_challenge_move(uuid,text,text,jsonb,text) from public,anon;
 grant execute on function public.submit_challenge_move(uuid,text,text,jsonb,text) to authenticated;
 
