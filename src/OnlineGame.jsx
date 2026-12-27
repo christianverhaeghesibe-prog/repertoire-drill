@@ -60,11 +60,11 @@ export default function OnlineGame({roomId,user,onBack,gameInterface={}}){
  useEffect(()=>{if(!room||!uid||!opponentId)return;let active=true;const control=(Math.floor(Number(room.initial_ms||300000)/60000))+"+"+(Math.floor(Number(room.increment_ms||0)/1000));(async()=>{const [mine,theirs]=await Promise.all([supabase.from("online_ratings").select("rating").eq("user_id",uid).eq("time_control",control).maybeSingle(),supabase.from("online_ratings").select("rating").eq("user_id",opponentId).eq("time_control",control).maybeSingle()]);if(active){setMyGameRating(mine.data?.rating??null);setOpponentRating(theirs.data?.rating??null)}})();return()=>{active=false}},[room?.id,room?.initial_ms,room?.increment_ms,uid,opponentId]);
  useEffect(()=>{if(room?.status!=="playing"||!opponentId)return;setIntroCount(3);setShowVersusIntro(true);const tick=setInterval(()=>setIntroCount(value=>Math.max(0,value-1)),900);const timer=setTimeout(()=>setShowVersusIntro(false),3300);return()=>{clearInterval(tick);clearTimeout(timer)}},[room?.status,roomId,opponentId]);
  const persistBehavior=useCallback(async(accuracy=null)=>{
-  if(!uid||!roomId||!room||room.status==="waiting")return;
+  if(!uid||user?.is_anonymous||!roomId||!room||room.status==="waiting")return;
   const stats=focusStats.current,away=stats.awayStartedAt?Math.max(0,Date.now()-stats.awayStartedAt):0;
   const {error}=await supabase.rpc("record_online_game_behavior",{p_game_id:roomId,p_tab_departures:stats.departures,p_total_away_seconds:Math.round((stats.totalAwayMs+away)/1000),p_longest_away_seconds:Math.round(Math.max(stats.longestAwayMs,away)/1000),p_tracked_game_seconds:Math.max(0,Math.round((Date.now()-(stats.startedAt||Date.now()))/1000)),p_move_count:Array.isArray(room.moves)?room.moves.length:0,p_engine_accuracy:accuracy?.accuracy??null,p_accuracy_sample_size:accuracy?.sampleSize??0,p_engine_depth:accuracy?.depth??null});
   if(error)console.warn("Fair-play telemetry could not be saved:",error.message);
- },[uid,roomId,room]);
+ },[uid,roomId,room,user?.is_anonymous]);
  useEffect(()=>{
   if(room?.status!=="playing")return;
   const flushWhenHidden=()=>{if(document.visibilityState==="hidden")persistBehavior()};
@@ -115,7 +115,7 @@ export default function OnlineGame({roomId,user,onBack,gameInterface={}}){
  const avatarOf=profile=>profile?.avatar_url||profile?.avatar||profile?.photo_url||profile?.picture||profile?.profile_image_url||profile?.user_metadata?.avatar_url||profile?.user_metadata?.picture||null;
  const initials=name=>(name||"Player").trim().split(/\s+/).slice(0,2).map(part=>part[0]||"").join("").toUpperCase()||"P";
  const isCompetitive=!!(room?.is_ranked||room?.ranked||room?.rated||room?.competitive||room?.game_type==="competitive");
- const submitPlayerReport=async()=>{if(!uid||!opponentId||!room)return;setReportBusy(true);setReportMessage("");try{const {error}=await supabase.rpc("report_online_player",{p_target_id:opponentId,p_game_id:roomId,p_reason:reportReason,p_details:reportDetails.trim()||null});if(error)throw error;setReportOpen(false);setReportDetails("");setReportMessage("Report submitted for review. Reports are confidential and do not automatically penalise a player.")}catch(e){setReportMessage(e.message||"Could not submit report.")}finally{setReportBusy(false)}};
+ const submitPlayerReport=async()=>{if(!uid||user?.is_anonymous||!opponentId||!room)return;setReportBusy(true);setReportMessage("");try{const {error}=await supabase.rpc("report_online_player",{p_target_id:opponentId,p_game_id:roomId,p_reason:reportReason,p_details:reportDetails.trim()||null});if(error)throw error;setReportOpen(false);setReportDetails("");setReportMessage("Report submitted for review. Reports are confidential and do not automatically penalise a player.")}catch(e){setReportMessage(e.message||"Could not submit report.")}finally{setReportBusy(false)}};
 
  const timeControl=(Math.floor(Number(room.initial_ms||300000)/60000))+"+"+(Math.floor(Number(room.increment_ms||0)/1000));
  const oldRank=ratingResult?rankForRating(ratingResult.old_rating):null;
