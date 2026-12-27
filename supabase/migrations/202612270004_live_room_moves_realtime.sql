@@ -1,6 +1,7 @@
 -- Restore the live room move RPC and realtime room updates in production.
 -- The historical migration is not part of the production workflow's explicit
 -- migration list, so this forward migration ensures the API exists in production.
+-- Private create/join RPCs are already installed by the challenge-room migration.
 
 create or replace function public.submit_challenge_move(
  p_room_id uuid,p_expected_fen text,p_next_fen text,p_move jsonb,p_result text default null
