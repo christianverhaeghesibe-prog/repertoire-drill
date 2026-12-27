@@ -1,6 +1,6 @@
--- Casual matchmaking is public for every authenticated player, including
--- regular signed-in accounts that are not in the private Social Hub workspace.
--- Ranked remains restricted to approved, non-anonymous workspace members.
+-- Beta access: Casual matchmaking is open to every authenticated session,
+-- including anonymous guests. Workspace approval and moderation restrictions
+-- remain applicable to Ranked; user-to-user blocks are always respected.
 
 create or replace function public.online_quick_match(
   p_mode text,
@@ -33,8 +33,8 @@ begin
     end if;
   end if;
 
-  if public.social_account_is_blocked(v_me) then raise exception 'Your account is restricted'; end if;
-  if exists(select 1 from public.social_moderation where user_id=v_me and site_muted and (muted_until is null or muted_until>now())) then
+  if p_is_ranked and public.social_account_is_blocked(v_me) then raise exception 'Your account is restricted'; end if;
+  if p_is_ranked and exists(select 1 from public.social_moderation where user_id=v_me and site_muted and (muted_until is null or muted_until>now())) then
     raise exception 'Your social access is muted';
   end if;
   if p_mode not in ('bullet','blitz','rapid')
@@ -84,8 +84,8 @@ begin
         when q.created_at>now()-interval '35 seconds' then 600
         else 1000 end
     ))
-    and not public.social_account_is_blocked(q.user_id)
-    and not exists(select 1 from public.social_moderation m where m.user_id=q.user_id and m.site_muted and (m.muted_until is null or m.muted_until>now()))
+    and (not p_is_ranked or not public.social_account_is_blocked(q.user_id))
+    and (not p_is_ranked or not exists(select 1 from public.social_moderation m where m.user_id=q.user_id and m.site_muted and (m.muted_until is null or m.muted_until>now())))
     and not exists(select 1 from public.social_user_controls c where c.blocked and ((c.user_id=v_me and c.target_user_id=q.user_id) or (c.user_id=q.user_id and c.target_user_id=v_me)))
   order by case when p_is_ranked then abs(q.rating-p_rating) else 0 end,q.created_at
   limit 1 for update skip locked;
