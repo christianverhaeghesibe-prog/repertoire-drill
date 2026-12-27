@@ -1184,10 +1184,25 @@ function goToOpeningLibrary(){setSelectedOpening(null);setSelectedOpeningVariati
   await Promise.all(workers);return out;
  };
  let history=[];
+ // Lichess explorer data can encode standard castling as king-to-rook (e1h1/e1a1).
+ // chess.js expects orthodox UCI king destinations (e1g1/e1c1). Normalize
+ // against the live position before validating or replaying any explorer move.
+ const normalizeExplorerMove=(game,move)=>{
+  if(!move?.uci||move.uci.length<4)return null;
+  const from=move.uci.slice(0,2),rawTo=move.uci.slice(2,4),piece=game.get(from);
+  let to=rawTo;
+  if(piece?.type==="k"){
+   const castleTargets=piece.color==="w"?{h1:"g1",a1:"c1"}:{h8:"g8",a8:"c8"};
+   to=castleTargets[rawTo]||rawTo;
+  }
+  const played=game.move({from,to,promotion:move.uci[4]||"q"});
+  if(!played)return null;
+  return {...move,uci:played.from+played.to+(played.promotion||""),san:played.san};
+ };
  const makeLine=moves=>{
   const game=new Chess();
   for(const move of history)if(!game.move({from:move.from,to:move.to,promotion:move.promotion||"q"}))return null;
-  for(const move of moves)if(!game.move({from:move.uci.slice(0,2),to:move.uci.slice(2,4),promotion:move.uci[4]||"q"}))return null;
+  for(const move of moves)if(!normalizeExplorerMove(game,move))return null;
   return game.history().length?game.pgn():null;
  };
  try{
@@ -1196,11 +1211,18 @@ function goToOpeningLibrary(){setSelectedOpening(null);setSelectedOpeningVariati
   const rootStats=await fetchMoves(base.fen());setOpeningStats(rootStats);
   const roots=(rootStats.moves||[]).slice(0,30);
   if(!roots.length)throw Error("No master-game continuations are available for this position.");
-  const rootBranches=await mapLimit(roots,5,async root=>{
+  const rootBranches=await mapLimit(roots,5,async rawRoot=>{
    const position=new Chess(base.fen());
-   if(!position.move({from:root.uci.slice(0,2),to:root.uci.slice(2,4),promotion:root.uci[4]||"q"}))return null;
+   const root=normalizeExplorerMove(position,rawRoot);
+   if(!root)return null;
    const replyStats=await fetchMoves(position.fen());
-   return {root,replies:(replyStats.moves||[]).slice(0,30)};
+   const replies=[];
+   for(const rawReply of (replyStats.moves||[]).slice(0,30)){
+    const replyPosition=new Chess(position.fen());
+    const reply=normalizeExplorerMove(replyPosition,rawReply);
+    if(reply)replies.push(reply);
+   }
+   return {root,replies};
   });
   const replyGroups=rootBranches.filter(Boolean).map(branch=>branch.replies.map(reply=>({root:branch.root,reply})));
   const candidates=[];
@@ -1208,8 +1230,8 @@ function goToOpeningLibrary(){setSelectedOpening(null);setSelectedOpeningVariati
   const selectedCandidates=candidates.slice(0,50);
   const completed=await mapLimit(selectedCandidates,5,async candidate=>{
    const afterReply=new Chess(base.fen());
-   if(!afterReply.move({from:candidate.root.uci.slice(0,2),to:candidate.root.uci.slice(2,4),promotion:candidate.root.uci[4]||"q"}))return null;
-   if(!afterReply.move({from:candidate.reply.uci.slice(0,2),to:candidate.reply.uci.slice(2,4),promotion:candidate.reply.uci[4]||"q"}))return null;
+   if(!normalizeExplorerMove(afterReply,candidate.root))return null;
+   if(!normalizeExplorerMove(afterReply,candidate.reply))return null;
    const continuation=await fetchMoves(afterReply.fen(),1);
    const topGame=continuation.topGames?.[0];
    if(topGame?.id){
