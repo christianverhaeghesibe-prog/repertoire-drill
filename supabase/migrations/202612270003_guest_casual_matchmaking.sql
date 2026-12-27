@@ -6,6 +6,12 @@ alter table public.challenge_rooms
 alter table public.online_matchmaking_queue
   add column if not exists is_ranked boolean not null default true;
 
+-- Anonymous guests must not be able to inspect competitive rating tables.
+drop policy if exists "Players can read competitive ratings" on public.online_ratings;
+create policy "Players can read competitive ratings"
+  on public.online_ratings for select to authenticated
+  using(coalesce((auth.jwt()->>'is_anonymous')::boolean,false)=false);
+
 -- Preserve existing competitive games and active ranked matches.
 update public.challenge_rooms r
 set is_ranked=true
