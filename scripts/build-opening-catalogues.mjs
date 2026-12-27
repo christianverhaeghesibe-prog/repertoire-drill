@@ -75,7 +75,7 @@ async function persistCache() {
 async function explorer(fen) {
   const cached = cache[fen];
   if (cached?.data && Date.now() - Number(cached.fetchedAt || 0) < CACHE_TTL) return cached.data;
-  const wait = Math.max(0, 1250 - (Date.now() - lastRequest));
+  const wait = Math.max(0, 300 - (Date.now() - lastRequest));
   if (wait) await sleep(wait);
   const url = new URL("https://explorer.lichess.org/lichess");
   for (const [key, value] of Object.entries({
@@ -130,7 +130,15 @@ const rankedMoves = (moves, mover) => (moves || [])
   .sort((a, b) => b.practicalScore - a.practicalScore || b.total - a.total);
 
 async function buildLines(opening, variation, key) {
-  const leaves = await collectOpeningLineLeaves(variation.moves, explorer);
+  let leaves = await collectOpeningLineLeaves(variation.moves, explorer, undefined, { branchLimit: 4, maxLeaves: 100 });
+  if (leaves.length < 50) {
+    console.warn(opening.name + " / " + variation.name + ": widening shared-data search to six moves per position.");
+    leaves = await collectOpeningLineLeaves(variation.moves, explorer, undefined, { branchLimit: 6, maxLeaves: 150 });
+  }
+  if (leaves.length < 50) {
+    console.warn(opening.name + " / " + variation.name + ": widening shared-data search to eight moves per position.");
+    leaves = await collectOpeningLineLeaves(variation.moves, explorer, undefined, { branchLimit: 8, maxLeaves: 200 });
+  }
   const unique = new Map();
   for (const leaf of leaves) {
     if (leaf.path.length !== 4) continue;
@@ -210,13 +218,13 @@ for (const opening of openings) {
   base.loadPgn(opening.moves);
   if (!base.history().length) throw new Error(opening.name + " has an invalid starting PGN.");
   const rootStats = await explorer(base.fen());
-  const roots = rankedMoves(rootStats.moves, base.turn()).slice(0, 12);
+  const roots = rankedMoves(rootStats.moves, base.turn()).slice(0, 6);
   const candidates = [];
   for (const rootMove of roots) {
     const afterRoot = new Chess(base.fen());
     if (!playExplorerMove(afterRoot, rootMove.uci)) continue;
     const replies = await explorer(afterRoot.fen());
-    for (const reply of rankedMoves(replies.moves, afterRoot.turn()).slice(0, 8)) {
+    for (const reply of rankedMoves(replies.moves, afterRoot.turn()).slice(0, 4)) {
       const position = new Chess();
       position.loadPgn(opening.moves);
       if (!playExplorerMove(position, rootMove.uci) || !playExplorerMove(position, reply.uci)) continue;
