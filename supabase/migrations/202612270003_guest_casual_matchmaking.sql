@@ -12,7 +12,7 @@ alter table public.online_matchmaking_queue
 alter table public.online_matchmaking_queue
   drop constraint if exists online_matchmaking_queue_rating_check;
 alter table public.online_matchmaking_queue
-  add constraint online_matchmaking_queue_rating_check check(rating between 200 and 5000);
+  add constraint online_matchmaking_queue_rating_check check(rating between 100 and 5000);
 
 -- Anonymous guests must not be able to inspect competitive rating tables.
 drop policy if exists "Players can read competitive ratings" on public.online_ratings;
