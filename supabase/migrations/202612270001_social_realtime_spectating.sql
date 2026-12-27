@@ -17,13 +17,13 @@ end $$;
 revoke all on function public.social_mark_messages_read(uuid) from public;
 grant execute on function public.social_mark_messages_read(uuid) to authenticated;
 
--- Friends of either player may read an in-progress game, but the existing
+-- Friends of either player may read live and just-finished games, but the existing
 -- move RPCs still restrict move submission to the two actual players.
 drop policy if exists "Friends can spectate live games" on public.challenge_rooms;
 create policy "Friends can spectate live games" on public.challenge_rooms
 for select to authenticated
 using (
- status='playing'
+ status in ('playing','finished')
  and public.social_is_workspace_member()
  and exists (
   select 1 from public.social_friendships f
