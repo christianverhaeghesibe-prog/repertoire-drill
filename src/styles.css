@@ -7040,3 +7040,9 @@ button:disabled{filter:saturate(.55)}
   html body #root .app-shell .mw-online-board .mw-online-square .mw-coordinate-rank{display:block!important;position:absolute!important;left:3px!important;top:3px!important;right:auto!important;bottom:auto!important;z-index:10!important;font-size:clamp(8px,2.1vw,11px)!important;line-height:1!important;}
   html body #root .app-shell .mw-online-board .mw-online-square .mw-coordinate-file{display:block!important;position:absolute!important;right:3px!important;bottom:3px!important;left:auto!important;top:auto!important;z-index:10!important;font-size:clamp(8px,2.1vw,11px)!important;line-height:1!important;}
 }
+
+
+/* Player account entry point beside the sign-out control. */
+.mw-account-login-button{border-color:rgba(166,201,133,.48);background:rgba(79,111,63,.22);color:#d5edc2}
+.mw-account-login-button:hover{background:#344a3a;border-color:#a6c985;color:#fff}
+.mw-auth-foot .mw-auth-resend{display:inline;padding:0 3px}
