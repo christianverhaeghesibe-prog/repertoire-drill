@@ -73,7 +73,10 @@ async function buildLines(opening,variation,key){
  if(!prefix.length)throw new Error(opening.name+" variation "+key+" has no valid starting position.");
  const leaves=[];
  async function walk(fen,path,depth,firstStats){
-  if(depth>=6||leaves.length>=50){if(path.length)leaves.push({path,firstStats});return;}
+  // The app validator expects exactly four plies after the variation prefix.
+  // Stop at depth 4 and never add partial/overlong branches as leaves.
+  if(depth===4){if(path.length===4)leaves.push({path,firstStats});return;}
+  if(leaves.length>=50)return;
   const data=await explorer(fen);
   const candidates=(data.moves||[]).filter(move=>move?.uci&&total(move)>0).sort((a,b)=>total(b)-total(a)).slice(0,8);
   for(const candidate of candidates){
