@@ -13,13 +13,13 @@ where initial_ms is null;
 alter table public.challenge_rooms alter column initial_ms drop default;
 
 create or replace function public.set_challenge_initial_time()
-returns trigger language plpgsql set search_path=public as $
+returns trigger language plpgsql set search_path=public as $guest$
 begin
   if new.initial_ms is null or new.initial_ms < 1 then
     new.initial_ms := greatest(1, coalesce(new.white_time_ms,300000));
   end if;
   return new;
-end $;
+end $guest$;
 drop trigger if exists challenge_rooms_initial_time on public.challenge_rooms;
 create trigger challenge_rooms_initial_time before insert on public.challenge_rooms
 for each row execute function public.set_challenge_initial_time();
