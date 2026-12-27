@@ -65,6 +65,7 @@ export async function collectOpeningLineLeaves(variationPgn, getStats, delay = (
   const moveCount = move => (Number(move?.white) || 0) + (Number(move?.draws) || 0) + (Number(move?.black) || 0);
 
   async function walk(fen, path, depth, firstStats) {
+    if (leaves.length >= 200) return;
     if (depth === 4) {
       if (path.length === 4) leaves.push({ path, firstStats, source: "lichess-aggregate" });
       return;
@@ -78,6 +79,7 @@ export async function collectOpeningLineLeaves(variationPgn, getStats, delay = (
       .slice(0, 8);
 
     for (const candidate of candidates) {
+      if (leaves.length >= 200) break;
       const position = new Chess(fen);
       const played = playExplorerMove(position, candidate.uci);
       if (!played) continue;
