@@ -46,7 +46,7 @@ export function scoreExplorerMove(move, mover = "w") {
   if (!total) return { total: 0, moverWinRate: 0.5, practicalScore: Number.NEGATIVE_INFINITY };
   const wins = mover === "b" ? black : white;
   const moverWinRate = (wins + draws * 0.5) / total;
-  const performance = Number(move?.performance) || Number(move?.averageOpponentRating) || 1800;
+  const performance = Number(move?.averageRating) || Number(move?.performance) || Number(move?.averageOpponentRating) || 1800;
   const performanceFit = Math.max(-1, Math.min(1, (performance - 1800) / 400));
   const confidence = Math.min(1, Math.log1p(total) / Math.log1p(500));
   const practicalScore = Math.log1p(total) * 2.2 + (moverWinRate - 0.5) * 2.4 * confidence + performanceFit * 0.35;
