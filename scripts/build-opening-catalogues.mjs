@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { Chess } from "chess.js";
+import { validateOpeningPracticeLines } from "../src/opening-catalogue.js";
 
 const root=process.cwd();
 const source=await readFile(join(root,"src/main.jsx"),"utf8");
@@ -42,7 +43,7 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const total=move=>(Number(move?.white)||0)+(Number(move?.draws)||0)+(Number(move?.black)||0);
 let lastRequest=0;
 async function explorer(fen){
- const wait=Math.max(0,180-(Date.now()-lastRequest));if(wait)await sleep(wait);
+ const wait=Math.max(0,1000-(Date.now()-lastRequest));if(wait)await sleep(wait);
  const url=new URL("https://explorer.lichess.org/lichess");
  for(const [key,value] of Object.entries({fen,variant:"standard",ratings:"1800",speeds:"blitz,rapid,classical",moves:"8",topGames:"0"}))url.searchParams.set(key,value);
  let error;
@@ -53,7 +54,7 @@ async function explorer(fen){
    if(response.ok)return await response.json();
    if(response.status!==429&&response.status<500)throw new Error("Lichess Explorer returned HTTP "+response.status+" for FEN "+fen+".");
    error=new Error("Lichess Explorer is rate-limiting catalogue generation.");
-   await sleep(Math.min(15000,Math.max(1000,(Number(response.headers.get("Retry-After"))||2)*1000)*(attempt+1)));
+   await sleep(Math.min(30000,Math.max(5000,(Number(response.headers.get("Retry-After"))||5)*1000)*(attempt+1)));
   }catch(e){error=e;if(attempt<4)await sleep(1000*(attempt+1));}
  }
  throw error||new Error("Lichess Explorer did not return data.");
@@ -110,7 +111,12 @@ let built=0,skipped=0;
 for(const opening of openings){
  const output=join(outDir,opening.id+"-1800.json");
  if(process.env.FORCE_REBUILD_OPENING_CATALOGUES!=="true"){
-  try{const old=JSON.parse(await readFile(output,"utf8"));if(old.openingId===opening.id&&old.ratingBand==="1800"&&old.variations?.length===2&&old.variations.every(v=>v.lines?.length===50)){skipped++;console.log("Verified existing catalogue:",opening.name);continue;}}catch{}
+  try{
+   const old=JSON.parse(await readFile(output,"utf8"));
+   const valid=old.openingId===opening.id&&old.ratingBand==="1800"&&old.variations?.length===2&&old.variations.every(v=>validateOpeningPracticeLines(v.lines,v.moves,50).valid);
+   if(valid){skipped++;console.log("Verified existing catalogue:",opening.name);continue;}
+   console.log("Rebuilding stale or invalid catalogue:",opening.name);
+  }catch{}
  }
  const base=new Chess();base.loadPgn(opening.moves);
  if(!base.history().length)throw new Error(opening.name+" has an invalid starting PGN.");
@@ -131,7 +137,9 @@ for(const opening of openings){
  const variations=[];
  for(const candidate of candidates.slice(0,2)){
   const lines=await buildLines(opening,candidate,candidate.key);
-  variations.push({...candidate,lines});
+  const validation=validateOpeningPracticeLines(lines,candidate.moves,50);
+  if(!validation.valid)throw new Error(opening.name+" / "+candidate.name+": generated catalogue failed the app's legal-line validator: "+validation.reason);
+  variations.push({...candidate,lines:validation.lines});
  }
  if(variations.length!==2||variations.some(v=>v.lines.length!==50))throw new Error(opening.name+": final catalogue validation failed.");
  const catalogue={schemaVersion:2,openingId:opening.id,openingName:opening.name,ratingBand:"1800",source:"Lichess aggregate Opening Explorer",generatedAt:new Date().toISOString(),validation:{variations:2,legalLines:variations.reduce((sum,v)=>sum+v.lines.length,0),uniqueLineKeys:variations.reduce((sum,v)=>sum+new Set(v.lines.map(line=>line.lineKey)).size,0)},variations};
