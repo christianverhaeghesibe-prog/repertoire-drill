@@ -6995,3 +6995,25 @@ button:disabled{filter:saturate(.55)}
   .app-shell .zh-topic-card-icon{top:13px;right:13px;width:50px;height:50px;border-radius:14px}
   .app-shell .zh-topic-card-icon svg{width:27px;height:27px}
 }
+
+
+/* Cinematic crossed-swords transition when a Casual or Ranked opponent connects. */
+.zh-versus-intro.is-exiting{pointer-events:none;animation:zh-versus-fade-out .44s ease-in both}
+.zh-versus-clash{position:relative;display:grid;place-items:center;width:clamp(78px,11vw,124px);height:clamp(88px,12vw,132px);isolation:isolate}
+.zh-versus-clash::before{content:"";position:absolute;inset:13%;border:1px solid rgba(157,129,255,.55);border-radius:50%;box-shadow:0 0 24px rgba(139,106,255,.28),inset 0 0 20px rgba(139,106,255,.16);animation:zh-versus-ring 1.65s ease-out infinite}
+.zh-versus-sword{position:absolute;z-index:2;font-size:clamp(38px,5.5vw,62px);line-height:1;filter:drop-shadow(0 0 10px rgba(151,187,255,.55));will-change:transform}
+.zh-versus-sword-left{animation:zh-sword-left 1.35s cubic-bezier(.16,.78,.22,1) both}
+.zh-versus-sword-right{animation:zh-sword-right 1.35s cubic-bezier(.16,.78,.22,1) both}
+.zh-versus-impact{position:relative;z-index:3;font-size:clamp(44px,6.2vw,70px);line-height:1;opacity:0;transform:scale(.3) rotate(-18deg);filter:drop-shadow(0 0 8px #fff) drop-shadow(0 0 22px #9b75ff);animation:zh-versus-impact 2.5s cubic-bezier(.16,.8,.2,1) .8s both}
+.zh-versus-spark{position:absolute;z-index:1;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 12px 4px #a88cff;opacity:0}
+.zh-versus-spark-one{animation:zh-versus-spark-one 1.15s ease-out 1.12s both}
+.zh-versus-spark-two{animation:zh-versus-spark-two 1.15s ease-out 1.12s both}
+@keyframes zh-versus-fade-out{to{opacity:0;transform:scale(1.025);visibility:hidden}}
+@keyframes zh-versus-ring{0%{opacity:0;transform:scale(.62)}35%{opacity:1}100%{opacity:0;transform:scale(1.25)}}
+@keyframes zh-sword-left{0%{opacity:0;transform:translate(-58px,-24px) rotate(-72deg) scale(.72)}55%{opacity:1;transform:translate(5px,0) rotate(-38deg) scale(1.08)}75%{transform:translate(0,0) rotate(-43deg) scale(1)}100%{opacity:.82;transform:translate(0,0) rotate(-43deg) scale(.96)}}
+@keyframes zh-sword-right{0%{opacity:0;transform:translate(58px,-24px) rotate(72deg) scale(.72)}55%{opacity:1;transform:translate(-5px,0) rotate(38deg) scale(1.08)}75%{transform:translate(0,0) rotate(43deg) scale(1)}100%{opacity:.82;transform:translate(0,0) rotate(43deg) scale(.96)}}
+@keyframes zh-versus-impact{0%{opacity:0;transform:scale(.3) rotate(-18deg)}22%{opacity:1;transform:scale(1.22) rotate(8deg)}42%{opacity:1;transform:scale(1) rotate(0)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes zh-versus-spark-one{0%{opacity:0;transform:translate(0,0) scale(.2)}25%{opacity:1}100%{opacity:0;transform:translate(-35px,-30px) scale(0)}}
+@keyframes zh-versus-spark-two{0%{opacity:0;transform:translate(0,0) scale(.2)}25%{opacity:1}100%{opacity:0;transform:translate(34px,29px) scale(0)}}
+@media(max-width:520px){.zh-versus-clash{width:62px;height:78px}.zh-versus-sword{font-size:35px}.zh-versus-impact{font-size:42px}.zh-versus-clash::before{inset:12%}}
+@media(prefers-reduced-motion:reduce){.zh-versus-intro.is-exiting,.zh-versus-clash::before,.zh-versus-sword,.zh-versus-impact,.zh-versus-spark{animation:none!important}.zh-versus-impact{opacity:1;transform:none}}

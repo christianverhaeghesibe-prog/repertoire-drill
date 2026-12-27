@@ -44,6 +44,23 @@ test("Casual games are not rated and anonymous guests cannot read ranked ratings
   assert.match(onlineGame, /user\?\.is_anonymous/);
 });
 
+test("Casual and Ranked matches show the animated crossed-swords intro once per game", () => {
+  const styles = read("../src/styles.css");
+  assert.match(onlineGame, /setShowVersusIntro\(true\)/);
+  assert.match(onlineGame, /zh-versus-clash/);
+  assert.match(onlineGame, /aria-label="Game starting"/);
+  assert.match(styles, /@keyframes zh-sword-left/);
+  assert.match(styles, /@keyframes zh-sword-right/);
+  assert.match(styles, /@keyframes zh-versus-impact/);
+  assert.match(styles, /prefers-reduced-motion:reduce/);
+});
+
+test("public site remains accessible without login or admin approval", () => {
+  assert.doesNotMatch(app, /if\(authSession&&!authorized\)return <div className="mw-auth-screen"/);
+  assert.match(app, /Public pages stay accessible to signed-out visitors/);
+  assert.match(app, /readyTimer=setTimeout\(\(\)=>\{if\(active\)setAuthReady\(true\)\},4000\)/);
+});
+
 test("guest UI does not expose account-only social actions or reporting", () => {
   assert.match(onlinePlay, /activeTab==="players"&&!competitive&&!guest/);
   assert.match(onlinePlay, /activeTab==="new"&&!isGuest/);
