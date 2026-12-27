@@ -22,7 +22,7 @@ jobs:
           path: |
             public/data/opening-practice
             .cache/lichess-opening-explorer-1800.json
-          key: zerohero-opening-catalogues-v3-${{ runner.os }}-${{ github.run_id }}-${{ hashFiles('src/main.jsx', 'scripts/build-opening-catalogues.mjs') }}
+          key: zerohero-opening-catalogues-v3-${{ runner.os }}-${{ github.run_id }}-${{ hashFiles('src/main.jsx', 'scripts/build-opening-catalogues.mjs', 'src/opening-catalogue.js') }}
           restore-keys: |
             zerohero-opening-catalogues-v3-${{ runner.os }}-
  
@@ -49,7 +49,7 @@ jobs:
           path: |
             public/data/opening-practice
             .cache/lichess-opening-explorer-1800.json
-          key: zerohero-opening-catalogues-v3-${{ runner.os }}-${{ github.run_id }}-${{ hashFiles('src/main.jsx', 'scripts/build-opening-catalogues.mjs') }}
+          key: zerohero-opening-catalogues-v3-${{ runner.os }}-${{ github.run_id }}-${{ hashFiles('src/main.jsx', 'scripts/build-opening-catalogues.mjs', 'src/opening-catalogue.js') }}
 
       - name: Set up Supabase CLI
         uses: supabase/setup-cli@v3
