@@ -198,7 +198,7 @@ for (const opening of openings) {
   if (process.env.FORCE_REBUILD_OPENING_CATALOGUES !== "true") {
     try {
       const old = JSON.parse(await readFile(output, "utf8"));
-      const valid = old.openingId === opening.id && old.ratingBand === "1800" &&
+      const valid = old.schemaVersion === 3 && old.openingId === opening.id && old.ratingBand === "1800" &&
         old.variations?.length === 2 && old.variations.every(variation =>
           validateOpeningPracticeLines(variation.lines, variation.moves, 50).valid);
       if (valid) { skipped++; console.log("Verified existing catalogue:", opening.name); continue; }
