@@ -7017,3 +7017,16 @@ button:disabled{filter:saturate(.55)}
 @keyframes zh-versus-spark-two{0%{opacity:0;transform:translate(0,0) scale(.2)}25%{opacity:1}100%{opacity:0;transform:translate(34px,29px) scale(0)}}
 @media(max-width:520px){.zh-versus-clash{width:62px;height:78px}.zh-versus-sword{font-size:35px}.zh-versus-impact{font-size:42px}.zh-versus-clash::before{inset:12%}}
 @media(prefers-reduced-motion:reduce){.zh-versus-intro.is-exiting,.zh-versus-clash::before,.zh-versus-sword,.zh-versus-impact,.zh-versus-spark{animation:none!important}.zh-versus-impact{opacity:1;transform:none}}
+
+/* Online board: keep annotation controls outside the playing surface and use
+   Lichess-style rank/file coordinates in the square corners. */
+.mw-online-board-tools{position:relative;display:flex;justify-content:flex-start;align-items:center;flex-wrap:wrap;gap:8px;min-height:34px;margin:9px 0 7px;padding:0 2px}
+.mw-online-board-tools small{font-size:10px;color:var(--muted,#a9b3c5)}
+.mw-online-board-tools button{border:1px solid rgba(183,145,255,.32);border-radius:7px;background:rgba(95,65,145,.2);color:#e8ddff;padding:7px 10px;font-size:10px;cursor:pointer}
+.mw-online-board-tools button.active{background:#d9e8d0;border-color:#91b47b;color:#29452c}
+.mw-online-square{position:relative}
+.mw-online-square .mw-coordinate-rank,.mw-online-square .mw-coordinate-file{position:absolute;z-index:3;pointer-events:none;font:700 clamp(8px,1.15vw,11px)/1 Arial,sans-serif;opacity:1;text-shadow:0 1px 1px #0002}
+.mw-online-square .mw-coordinate-rank{left:4px;top:3px;bottom:auto}
+.mw-online-square .mw-coordinate-file{right:4px;bottom:3px;left:auto}
+.mw-online-square.light .mw-coordinate-rank,.mw-online-square.light .mw-coordinate-file{color:#78917b}
+.mw-online-square.dark .mw-coordinate-rank,.mw-online-square.dark .mw-coordinate-file{color:#f4f1e8}
