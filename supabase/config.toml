@@ -1,4 +1,7 @@
 # Local Supabase CLI configuration.
+[auth]
+enable_anonymous_sign_ins = true
+
 # Public read-only proxy functions do not require a signed-in user.
 [functions.lichess-puzzle]
 verify_jwt = false
