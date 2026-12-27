@@ -18,7 +18,7 @@ test("guest authentication is enabled for Casual without opening the normal anon
 
 test("Casual and Ranked matchmaking are separate queue types", () => {
   assert.match(matchmaking, /q\.is_ranked\s*=\s*p_is_ranked/);
-  assert.match(matchmaking, /rating between 200 and 5000/);
+  assert.match(matchmaking, /rating between 100 and 5000/);
   assert.match(matchmaking, /is_ranked\s*=\s*excluded\.is_ranked/);
   assert.match(onlinePlay, /p_is_ranked:initialView==="ranked"/);
   assert.match(onlinePlay, /onStart=\{quickMatch\}/);
