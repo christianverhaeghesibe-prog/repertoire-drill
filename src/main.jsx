@@ -3,7 +3,7 @@ import{createKokoroTts,createWebSpeechTts,DEFAULT_KOKORO_MODEL}from"@superactive
 import{createRoot}from"react-dom/client";
 import{Chess}from"chess.js";
 import{validateLichessPuzzle,playLichessPuzzleMove,normalizeLichessBatchPuzzle,getRushPuzzleDifficulty}from"./puzzle-logic.js";
-import{collectOpeningLineLeaves,getParentOpeningId,resolveOpeningLibraryId,sameOpeningMoveSequence,validateOpeningPracticeLines,openingPreferenceKey,applyOpeningMovePreferences,buildPreferredContinuation}from"./opening-catalogue.js";
+import{collectOpeningLineLeaves,getParentOpeningId,resolveOpeningLibraryId,sameOpeningMoveSequence,validateOpeningPracticeLines,openingPreferenceKey,applyOpeningMovePreferences,buildPreferredContinuation,playExplorerMove}from"./opening-catalogue.js";
 import{getBoardCoordinateLabels}from"./board-coordinates.js";
 import{supabase,supabaseFunctionUrl,supabaseFunctionHeaders}from"./lib/supabase.js";
 import SocialHub from "./SocialHub.jsx";
