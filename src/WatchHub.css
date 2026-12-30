@@ -1,5 +1,5 @@
 .mw-watch-page{max-width:1440px;margin:0 auto;padding:8px 0 48px;color:var(--text,#f4f4f5)}
-.mw-watch-hero{padding:30px 34px;border:1px solid rgba(148,163,184,.16);border-radius:22px;background:radial-gradient(circle at 85% 15%,rgba(124,58,237,.22),transparent 35%),linear-gradient(135deg,rgba(20,25,42,.96),rgba(12,16,29,.96));margin-bottom:24px}
+.mw-watch-hero{padding:30px 34px;border:1px solid rgba(148,163,184,.16);border-radius:22px;background:radial-gradient(circle at 85% 15%,rgba(83, 252, 24, .22),transparent 35%),linear-gradient(135deg,rgba(20,25,42,.96),rgba(12,16,29,.96));margin-bottom:24px}
 .mw-watch-eyebrow,.mw-watch-kicker{display:flex;align-items:center;gap:8px;color:#53FC18;font-size:11px;font-weight:800;letter-spacing:.13em}
 .mw-watch-hero h1{font-size:clamp(30px,4vw,48px);letter-spacing:-.04em;margin:12px 0 8px}
 .mw-watch-hero p{max-width:680px;color:#b9c0d0;line-height:1.65;margin:0}
@@ -12,7 +12,7 @@
 .mw-watch-note{font-size:12px;color:var(--muted,#929bad);margin:12px 0 0}
 .mw-watch-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}
 .mw-watch-card{min-height:210px}
-.mw-watch-card-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:rgba(139,92,246,.14);color:#A8B3CF;margin-bottom:18px}
+.mw-watch-card-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:rgba(83, 252, 24, .14);color:#A8B3CF;margin-bottom:18px}
 .mw-watch-card h3{font-size:19px;margin:9px 0 7px}
 .mw-watch-card p{font-size:13px;line-height:1.6;color:var(--muted,#a1a1aa);min-height:60px}
 .mw-watch-status{display:inline-block;margin-top:8px;padding:6px 9px;border-radius:8px;background:rgba(148,163,184,.1);color:#cbd5e1;font-size:11px;font-weight:700}
@@ -22,7 +22,7 @@
 .mw-watch-hero-stats span{display:inline-flex;align-items:center;gap:7px}
 .mw-watch-provider-tabs{display:flex;gap:7px;margin:0 0 12px}
 .mw-watch-provider-tabs button{padding:9px 16px;border:1px solid rgba(148,163,184,.2);border-radius:8px;background:rgba(255,255,255,.035);color:#aeb8c9;font-weight:800;cursor:pointer}
-.mw-watch-provider-tabs button.active{border-color:rgba(167,139,250,.55);background:rgba(139,92,246,.16);color:#A8B3CF}
+.mw-watch-provider-tabs button.active{border-color:rgba(83, 252, 24, .55);background:rgba(83, 252, 24, .16);color:#A8B3CF}
 .mw-watch-stream-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .mw-watch-stream-footer a{display:inline-flex;align-items:center;gap:6px;color:#A8B3CF;text-decoration:none;font-size:12px;font-weight:800}
 .mw-watch-section-intro{margin:28px 0 14px}
@@ -47,7 +47,7 @@
 .mw-watch-chat-empty{margin:auto;color:#8993a5;text-align:center;font-size:12px;padding:20px}
 .mw-watch-chat-form{display:flex;gap:8px;padding:10px;border-top:1px solid rgba(148,163,184,.14)}
 .mw-watch-chat-form input{flex:1;min-width:0;border:1px solid rgba(148,163,184,.2);border-radius:8px;background:#111827;color:#f8fafc;padding:10px 11px;font-size:12px;outline:none}
-.mw-watch-chat-form input:focus{border-color:rgba(167,139,250,.7)}
+.mw-watch-chat-form input:focus{border-color:rgba(83, 252, 24, .7)}
 .mw-watch-chat-form button{width:38px;flex:0 0 38px;border:0;border-radius:8px;background:#53FC18;color:white;display:grid;place-items:center;cursor:pointer}
 .mw-watch-chat-form button:disabled{opacity:.4;cursor:not-allowed}
 .mw-watch-chat-hint{padding:0 11px 10px;color:#778196;font-size:9px}
@@ -59,4 +59,4 @@
 @media(max-width:900px){.mw-watch-live-layout{grid-template-columns:1fr}.mw-watch-chat{max-height:420px;min-height:300px}}
 .mw-watch-guest-name{display:grid;gap:5px;padding:9px 10px 0;color:#9aa4b6;font-size:10px;font-weight:700;letter-spacing:.03em}
 .mw-watch-guest-name input{width:100%;box-sizing:border-box;border:1px solid rgba(148,163,184,.2);border-radius:8px;background:#111827;color:#f8fafc;padding:9px 11px;font-size:12px;outline:none}
-.mw-watch-guest-name input:focus{border-color:rgba(167,139,250,.7)}
+.mw-watch-guest-name input:focus{border-color:rgba(83, 252, 24, .7)}
