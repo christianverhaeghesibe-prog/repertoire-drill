@@ -1444,14 +1444,14 @@ function startLineShowcase(items,title){
 }
 function recordOpeningReview(itemId,itemName,quality=4){const previous=reviewSchedule[String(itemId)]||{interval:0,repetitions:0,ease:2.5};const repetitions=previous.repetitions+1;const interval=repetitions===1?1:repetitions===2?3:Math.max(4,Math.round(previous.interval*previous.ease));const ease=Math.max(1.3,previous.ease+(quality>=3?0.1:-0.2));const due=new Date(Date.now()+interval*86400000).toISOString();setReviewSchedule(old=>({...old,[String(itemId)]:{id:String(itemId),name:itemName,interval,repetitions,ease,due,lastReviewed:new Date().toISOString()}}));flash(`Review scheduled in ${interval} day${interval===1?"":"s"}.`)}
 function addOpening(){if(!opening.trim())return;setRep(old=>[{id:Date.now(),name:opening.trim(),colour,eco:"—",moves:line.trim()},...old]);setOpening("");setLine("");setAddOpen(false)}
-function startDrill(item){try{if(!item.moves.trim())throw Error("Add a move line to this opening before practising it.");const g=new Chess();g.loadPgn(item.moves);const originalMoves=g.history({verbose:true}).map(m=>({uci:m.from+m.to+(m.promotion||""),san:m.san}));if(!originalMoves.length)throw Error("No moves were found in this line.");let startFen=START,idx=0,message="Play the first move in your saved line.";if(item.colour==="Black"&&originalMoves.length){const first=originalMoves[0].uci;const pos=new Chess();pos.move({from:first.slice(0,2),to:first.slice(2,4),promotion:first[4]||"q"});startFen=pos.fen();idx=1;message="White has played the first move. Find your prepared reply."}const moves=[...originalMoves.slice(0,idx),...applyOpeningMovePreferences(originalMoves.slice(idx),startFen,String(item.id),preferredMoves)];setMovePicker(null);setDrill({name:item.name||item.opening||"Opening line",moves,originalMoves,colour:item.colour||"White",repertoireId:item.id,countForTask:true,lastCorrectMove:null,practiceKey:item.practiceKey||null,returnPage:item.returnPage||"opening-study",sourceStats:item.sourceStats||null});setDrillFen(startFen);setDrillIndex(idx);setDrillHint(false);setDrillMessage(message+(moves.some((move,i)=>move.uci!==originalMoves[i]?.uci)?" Your preferred continuation is active.":""));setDrillLineHadMistake(false)}catch(e){flash(e.message||"Could not read this move line. Use standard PGN notation.")}}
+function startDrill(item){try{if(!item.moves.trim())throw Error("Add a move line to this opening before practising it.");const g=new Chess();g.loadPgn(item.moves);const originalMoves=g.history({verbose:true}).map(m=>({uci:m.from+m.to+(m.promotion||""),san:m.san}));if(!originalMoves.length)throw Error("No moves were found in this line.");let startFen=START,idx=0,message="Play the first move in your saved line.";if(item.colour==="Black"&&originalMoves.length){const first=originalMoves[0].uci;const pos=new Chess();pos.move({from:first.slice(0,2),to:first.slice(2,4),promotion:first[4]||"q"});startFen=pos.fen();idx=1;message="White has played the first move. Find your prepared reply."}const preferenceScope=String(item.id).replace(/-practice-.+$/,"");const moves=[...originalMoves.slice(0,idx),...applyOpeningMovePreferences(originalMoves.slice(idx),startFen,preferenceScope,preferredMoves)];setMovePicker(null);setDrill({name:item.name||item.opening||"Opening line",moves,originalMoves,colour:item.colour||"White",repertoireId:item.id,preferenceScope,countForTask:true,lastCorrectMove:null,practiceKey:item.practiceKey||null,returnPage:item.returnPage||"opening-study",sourceStats:item.sourceStats||null});setDrillFen(startFen);setDrillIndex(idx);setDrillHint(false);setDrillMessage(message+(moves.some((move,i)=>move.uci!==originalMoves[i]?.uci)?" Your preferred continuation is active.":""));setDrillLineHadMistake(false)}catch(e){flash(e.message||"Could not read this move line. Use standard PGN notation.")}}
 function openPreferredMovePicker(square,legalMoves){
  if(!drill||drillIndex>=drill.moves.length||!legalMoves?.length)return;
  setMovePicker({square,options:legalMoves.map(move=>({uci:move.from+move.to+(move.promotion||""),san:move.san}))});
 }
 async function choosePreferredMove(uci){
  if(!drill||preferredMoveBusy)return;
- const key=openingPreferenceKey(String(drill.repertoireId),drillFen);
+ const scope=drill.preferenceScope||String(drill.repertoireId);const key=openingPreferenceKey(scope,drillFen);
  const current=new Chess(drillFen);
  const selected=playExplorerMove(current,uci);
  if(!selected){flash("That alternative is no longer legal in this position.");return}
@@ -1467,7 +1467,7 @@ async function choosePreferredMove(uci){
  }catch(error){console.warn("Adaptive continuation lookup unavailable; keeping the selected legal move.",error)}
  const prefix=drill.moves.slice(0,drillIndex);
  const nextMoves=[...prefix,...continuation];
- const preference={openingId:String(drill.repertoireId),fen:drillFen,moves:continuation,updatedAt:Date.now()};
+ const preference={openingId:scope,fen:drillFen,moves:continuation,updatedAt:Date.now()};
  setPreferredMoves(old=>({...old,[key]:preference}));
  setDrill(old=>old?({...old,moves:nextMoves}):old);
  setMovePicker(null);
