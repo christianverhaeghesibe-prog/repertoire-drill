@@ -264,7 +264,8 @@ for (const opening of openings) {
     try {
       const old = JSON.parse(await readFile(output, "utf8"));
       const expectedVariations = opening.id === "petrov" ? 13 : 2;
-      const valid = old.schemaVersion === 4 && old.openingId === opening.id && old.ratingBand === "all" &&
+      const expectedSchemaVersion = opening.id === "petrov" ? 4 : 3;
+      const valid = old.schemaVersion === expectedSchemaVersion && old.openingId === opening.id && old.ratingBand === "all" &&
         old.variations?.length === expectedVariations && old.variations.every(variation =>
           validateOpeningPracticeLines(variation.lines, variation.moves, opening.id === "petrov" ? 20 : 50).valid);
       if (valid) { skipped++; console.log("Verified existing catalogue:", opening.name); continue; }
@@ -337,7 +338,8 @@ for (const opening of openings) {
     throw new Error(opening.name + ": final catalogue validation failed.");
   }
   const catalogue = {
-    schemaVersion: 4,
+    // Only the Petrov catalogue changes shape; leave unrelated catalogues on schema 3.
+    schemaVersion: opening.id === "petrov" ? 4 : 3,
     openingId: opening.id,
     openingName: opening.name,
     ratingBand: "all",
