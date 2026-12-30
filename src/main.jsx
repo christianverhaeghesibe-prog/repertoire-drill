@@ -90,8 +90,10 @@ function getParentLibraryOpening(item){
 }
 function getRepertoireGroupInfo(item){
  const library=getParentLibraryOpening(item);
- if(library)const side=item?.colour==="White"||item?.colour==="Black"?item.colour:(library.side||"White");
- return {key:"library:"+library.id+"|"+side,library,label:library.name,colour:side};
+ if(library){
+  const side=item?.colour==="White"||item?.colour==="Black"?item.colour:(library.side||"White");
+  return {key:"library:"+library.id+"|"+side,library,label:library.name,colour:side};
+ }
  const rawName=String(item?.name||"Custom").trim();
  const label=rawName.split(/\\s+[·:]\\s+/)[0].trim()||"Custom";
  const colour=item?.colour||"Imported";
