@@ -544,3 +544,176 @@ html body #root .modal-game-analysis .review-controls .primary{
 @media(max-width:760px){
   html body #root .modal-game-analysis .game-review-room{grid-template-columns:minmax(0,1fr)!important}
 }
+
+
+/* Unified Chess.com-style board workspace: board and controls on the left,
+   contextual information on the right, matching Casual and Ranked play. */
+@media(min-width:761px){
+  html body #root .app-shell .page-content :is(
+    .mw-opening-drill-layout,
+    .zh-analysis-workspace,
+    .puzzle-session-grid,
+    .explorer-grid,
+    .endgame-layout,
+    .middlegame-study,
+    .mw-blunder-workspace,
+    .mw-unlimited-layout
+  ){
+    display:grid!important;
+    grid-template-columns:minmax(0,680px) minmax(240px,1fr)!important;
+    align-items:start!important;
+    justify-content:start!important;
+    column-gap:20px!important;
+    row-gap:16px!important;
+    width:100%!important;
+    max-width:1180px!important;
+    margin-inline:auto!important;
+  }
+
+  /* Keep the board workspace as the first, wider column. */
+  html body #root .app-shell .page-content :is(
+    .mw-opening-drill-board-panel,
+    .zh-analysis-board-column,
+    .puzzle-board-card,
+    .explorer-grid>.board-card,
+    .mw-blunder-board-card,
+    .mw-unlimited-board-card,
+    .endgame-layout>:first-child,
+    .middlegame-study>.middlegame-position
+  ){
+    grid-column:1!important;
+    grid-row:1!important;
+    min-width:0!important;
+    align-self:start!important;
+  }
+  html body #root .app-shell .page-content :is(
+    .mw-opening-drill-coach,
+    .zh-analysis-workspace>.zh-analysis-side-column,
+    .puzzle-info,
+    .explorer-grid>section:nth-child(2),
+    .mw-blunder-list,
+    .mw-unlimited-coach,
+    .endgame-explanation,
+    .middlegame-content
+  ){
+    grid-column:2!important;
+    grid-row:1!important;
+    min-width:0!important;
+    align-self:start!important;
+  }
+
+  /* The blunder replay markup places the list before the board in the DOM. */
+  html body #root .app-shell .page-content .mw-blunder-workspace>.mw-blunder-board-card{
+    grid-column:1!important;grid-row:1!important;
+  }
+  html body #root .app-shell .page-content .mw-blunder-workspace>.mw-blunder-list{
+    grid-column:2!important;grid-row:1!important;
+  }
+}
+
+/* Shared panel treatment mirrors the live-game board panel without changing
+   the board component, its dimensions, squares, pieces, or move behaviour. */
+html body #root .app-shell .page-content :is(
+  .mw-opening-drill-board-panel,
+  .zh-analysis-board-card,
+  .puzzle-board-card,
+  .explorer-grid>.board-card,
+  .mw-blunder-board-card,
+  .mw-unlimited-board-card,
+  .endgame-layout>:first-child,
+  .middlegame-study>.middlegame-position
+){
+  box-sizing:border-box!important;
+  min-width:0!important;
+  padding:14px!important;
+  border:1px solid #24272C!important;
+  border-radius:12px!important;
+  background:#14171A!important;
+  color:#FFFFFF!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.2)!important;
+}
+
+html body #root .app-shell .page-content :is(
+  .mw-opening-drill-coach,
+  .zh-analysis-workspace>.zh-analysis-side-column,
+  .puzzle-info,
+  .explorer-grid>section:nth-child(2),
+  .mw-blunder-list,
+  .mw-unlimited-coach,
+  .endgame-explanation,
+  .middlegame-content
+){
+  box-sizing:border-box!important;
+  min-width:0!important;
+  padding:16px!important;
+  border:1px solid #24272C!important;
+  border-radius:12px!important;
+  background:#14171A!important;
+  color:#FFFFFF!important;
+}
+
+html body #root .app-shell .page-content :is(
+  .mw-opening-drill-board-panel,
+  .zh-analysis-board-card,
+  .puzzle-board-card,
+  .explorer-grid>.board-card,
+  .mw-blunder-board-card,
+  .mw-unlimited-board-card,
+  .endgame-layout>:first-child,
+  .middlegame-study>.middlegame-position
+) :is(.mw-opening-drill-board,.zh-analysis-board-wrap,.mw-blunder-board-stage,.mw-unlimited-board){
+  min-width:0!important;
+  margin-inline:auto!important;
+}
+
+@media(max-width:760px){
+  html body #root .app-shell .page-content :is(
+    .mw-opening-drill-layout,
+    .zh-analysis-workspace,
+    .puzzle-session-grid,
+    .explorer-grid,
+    .endgame-layout,
+    .middlegame-study,
+    .mw-blunder-workspace,
+    .mw-unlimited-layout
+  ){
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:12px!important;
+    width:100%!important;
+    max-width:100%!important;
+    margin-inline:0!important;
+  }
+  html body #root .app-shell .page-content :is(
+    .mw-opening-drill-board-panel,
+    .zh-analysis-board-column,
+    .puzzle-board-card,
+    .explorer-grid>.board-card,
+    .mw-blunder-board-card,
+    .mw-unlimited-board-card,
+    .endgame-layout>:first-child,
+    .middlegame-study>.middlegame-position,
+    .mw-opening-drill-coach,
+    .puzzle-info,
+    .explorer-grid>section:nth-child(2),
+    .mw-blunder-list,
+    .mw-unlimited-coach,
+    .endgame-explanation,
+    .middlegame-content
+  ){
+    grid-column:1!important;
+    grid-row:auto!important;
+    width:100%!important;
+    max-width:100%!important;
+  }
+  html body #root .app-shell .page-content :is(
+    .mw-opening-drill-board-panel,
+    .zh-analysis-board-card,
+    .puzzle-board-card,
+    .explorer-grid>.board-card,
+    .mw-blunder-board-card,
+    .mw-unlimited-board-card,
+    .endgame-layout>:first-child,
+    .middlegame-study>.middlegame-position
+  ){padding:10px!important}
+}
