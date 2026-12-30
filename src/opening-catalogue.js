@@ -89,7 +89,7 @@ export async function collectOpeningLineLeaves(variationPgn, getStats, delay = (
     }
     const data = await getStats(fen);
     const mover = new Chess(fen).turn();
-    const candidates = (data.moves || [])
+    const rankedCandidates = (data.moves || [])
       .filter(move => move?.uci && moveCount(move) > 0)
       .map(move => {
         const favorOpponentMistakes = Array.isArray(options.opponentMistakeTurns) &&
@@ -100,8 +100,15 @@ export async function collectOpeningLineLeaves(variationPgn, getStats, delay = (
         return { ...move, ...scored, selectionScore: favorOpponentMistakes
           ? scored.opponentMistakeScore : scored.practicalScore };
       })
-      .sort((a, b) => b.selectionScore - a.selectionScore || b.total - a.total)
-      .slice(0, branchPlan[depth] || branchLimit);
+      .sort((a, b) => b.selectionScore - a.selectionScore || b.total - a.total);
+    const branchCount = branchPlan[depth] || branchLimit;
+    let candidates = rankedCandidates.slice(0, branchCount);
+    if (Array.isArray(options.includeMostPopularTurns) && options.includeMostPopularTurns.includes(depth)) {
+      const mostPopular = [...rankedCandidates].sort((a, b) => b.total - a.total)[0];
+      if (mostPopular && !candidates.some(candidate => candidate.uci === mostPopular.uci)) {
+        candidates = [mostPopular, ...candidates].slice(0, branchCount);
+      }
+    }
 
     for (const candidate of candidates) {
       if (leaves.length >= maxLeaves) break;
