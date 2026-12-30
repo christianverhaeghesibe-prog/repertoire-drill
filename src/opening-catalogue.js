@@ -4,7 +4,7 @@ export const OPENING_PARENT_IDS = Object.freeze({
   "sicilian-najdorf": "sicilian",
   "sicilian-dragon": "sicilian",
   "sicilian-accelerated": "sicilian",
-  "sicilian-sveshnikov": "sicilian",
+  "sicilian-sveshnikov": "sicilian",\n  "sicilian-alapin": "sicilian",
   "french-advance": "french",
   "french-winawer": "french",
   "caro-advance": "caro",
