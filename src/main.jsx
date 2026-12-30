@@ -269,12 +269,13 @@ function Board({fen,onMove,disabled=false,orientation="Black",arrows=[],onDouble
 function BoardPreview({fen,orientation="White"}) {
  const game=useMemo(()=>{try{return new Chess(fen)}catch{return new Chess()}},[fen]);
  const flipped=orientation==="Black";
+ const pieceStyle=storageGet("gm-lines-piece-style")||"cburnett";
  const squares=[];
  for(let r=0;r<8;r++)for(let c=0;c<8;c++){
   const square="abcdefgh"[c]+(8-r),piece=game.get(square);
   const coordinates=getBoardCoordinateLabels(square,orientation);
   squares.push(<div key={square} className={"square "+((r+c)%2?"dark":"light")} aria-hidden="true">
-   {piece&&<ChessPiece type={piece.type} pieceStyle={storageGet("gm-lines-piece-style")||"cburnett"} className={piece.color==="w"?"white-piece":"black-piece"}/>}
+   {piece&&<ChessPiece type={piece.type} pieceStyle={pieceStyle} className={piece.color==="w"?"white-piece":"black-piece"}/>}
    {coordinates.rank&&<i>{square[1]}</i>}{coordinates.file&&<em>{square[0]}</em>}
   </div>);
  }
