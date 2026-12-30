@@ -217,8 +217,8 @@ async function buildLines(opening, variation, key, expectedCount = 50) {
     .sort((a, b) => b.practicalScore - a.practicalScore || b.games - a.games);
   let lines;
   if (curatedHuman) {
-    // Round-robin across distinct first replies so 20 exercises cover the
-    // practical continuation grid instead of overfilling the first branch.
+    // Round-robin across distinct first replies so each requested practice set
+    // covers the practical continuation grid instead of overfilling one branch.
     const prefix = new Chess();
     prefix.loadPgn(variation.moves);
     const prefixLength = prefix.history({ verbose: true }).length;
