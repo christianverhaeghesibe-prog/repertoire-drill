@@ -1,4 +1,5 @@
 import React from "react";
+import "./personal-repertoire.css";
 import { buildPersonalOpeningRecommendations, normalizePersonalRepertoirePreferences } from "./personal-repertoire.js";
 
 export default function PersonalRepertoire({ openings, repertoire, preferences, onPreferencesChange, onAdd }) {
