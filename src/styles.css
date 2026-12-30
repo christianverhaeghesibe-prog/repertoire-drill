@@ -7146,3 +7146,108 @@ button:disabled{filter:saturate(.55)}
 .zh-chesscom-trainer-pack-foot button{min-height:44px;}
 .zh-chesscom-trainer-pack-empty{display:block;margin-top:12px;color:var(--muted,#aeb4c3);font-size:12px;}
 @media(max-width:600px){.zh-chesscom-trainer-pack{padding:15px;}.zh-chesscom-trainer-pack-count{min-width:70px;padding:8px 10px;}.zh-chesscom-trainer-pack-foot{align-items:stretch;}.zh-chesscom-trainer-pack-foot button{width:100%;}}
+
+
+/* ZeroHeroChess global visual system — spacing, hierarchy, surfaces and motion */
+:root{
+ --zh-space-1:4px;--zh-space-2:8px;--zh-space-3:12px;--zh-space-4:16px;
+ --zh-space-5:20px;--zh-space-6:24px;--zh-space-8:32px;--zh-space-10:40px;
+ --zh-radius-sm:8px;--zh-radius-md:12px;--zh-radius-lg:16px;
+ --zh-shadow-soft:0 2px 8px rgba(13,24,38,.045);
+ --zh-shadow-card:0 5px 18px rgba(13,24,38,.065);
+ --zh-shadow-hover:0 9px 24px rgba(13,24,38,.09);
+ --zh-motion:180ms cubic-bezier(.2,.7,.25,1);
+}
+.app-shell .page-content{padding:clamp(20px,2.4vw,36px) clamp(16px,2.5vw,38px) 56px;}
+.app-shell .page-heading{gap:var(--zh-space-5);margin-bottom:var(--zh-space-6);}
+.app-shell .page-heading h1{font-size:clamp(25px,2.7vw,36px);line-height:1.16;letter-spacing:-.9px;font-weight:750;}
+.app-shell .page-heading p{max-width:70ch;line-height:1.6;}
+.app-shell .section-title,.app-shell .card-title{line-height:1.35;}
+.app-shell .section-title h2,.app-shell .card-title h3{letter-spacing:-.25px;font-weight:700;}
+.app-shell .card{border-radius:var(--zh-radius-md);border-color:color-mix(in srgb,var(--line,#dce4e9) 78%,transparent);box-shadow:var(--zh-shadow-soft);transition:box-shadow var(--zh-motion),border-color var(--zh-motion),transform var(--zh-motion);}
+.app-shell .page-content .card{padding:clamp(15px,1.35vw,21px);}
+.app-shell .page-content .two-col,
+.app-shell .page-content .three-col,
+.app-shell .page-content .dashboard-grid,
+.app-shell .page-content .stats-grid{gap:var(--zh-space-4);}
+.app-shell .page-content button,
+.app-shell .sidebar nav button,
+.app-shell .topbar button,
+.app-shell .board-draw-tools button,
+.app-shell .page-content a[role="button"]{
+ transition:background-color var(--zh-motion),border-color var(--zh-motion),color var(--zh-motion),box-shadow var(--zh-motion),transform var(--zh-motion),opacity var(--zh-motion);
+}
+.app-shell .page-content button:not(:disabled):hover,
+.app-shell .sidebar nav button:not(:disabled):hover,
+.app-shell .topbar button:not(:disabled):hover,
+.app-shell .board-draw-tools button:not(:disabled):hover{
+ filter:brightness(1.035);
+ box-shadow:0 3px 10px rgba(15,24,40,.09);
+}
+.app-shell .page-content button:not(:disabled):active,
+.app-shell .sidebar nav button:not(:disabled):active,
+.app-shell .topbar button:not(:disabled):active{transform:translateY(1px);}
+.app-shell .page-content .card[role="button"],
+.app-shell .page-content article[role="button"],
+.app-shell .page-content .quick-row,
+.app-shell .page-content .opening-card,
+.app-shell .page-content .variation-card,
+.app-shell .page-content .rep-card{
+ transition:box-shadow var(--zh-motion),border-color var(--zh-motion),transform var(--zh-motion),background-color var(--zh-motion);
+}
+.app-shell .page-content .card[role="button"]:hover,
+.app-shell .page-content article[role="button"]:hover,
+.app-shell .page-content .quick-row:hover,
+.app-shell .page-content .opening-card:hover,
+.app-shell .page-content .variation-card:hover,
+.app-shell .page-content .rep-card:hover{
+ border-color:color-mix(in srgb,var(--accent,#9b7bea) 34%,var(--line,#dce4e9));
+ box-shadow:var(--zh-shadow-hover);
+}
+.app-shell .page-content input,
+.app-shell .page-content select,
+.app-shell .page-content textarea{border-radius:var(--zh-radius-sm);transition:border-color var(--zh-motion),box-shadow var(--zh-motion);}
+.app-shell .page-content input:focus-visible,
+.app-shell .page-content select:focus-visible,
+.app-shell .page-content textarea:focus-visible,
+.app-shell button:focus-visible,
+.app-shell a:focus-visible{outline:2px solid var(--accent,#9b7bea);outline-offset:2px;}
+.app-shell .topbar{padding-inline:clamp(14px,2.5vw,38px);}
+.app-shell .sidebar{padding:22px 15px 16px;}
+.app-shell .sidebar nav{gap:5px;}
+.app-shell .sidebar nav button{min-height:42px;border-radius:10px;}
+.app-shell .notice,.app-shell .empty,.app-shell .modal{border-radius:var(--zh-radius-md);}
+@media(hover:hover) and (pointer:fine){
+ .app-shell .page-content .card[role="button"]:hover,
+ .app-shell .page-content article[role="button"]:hover,
+ .app-shell .page-content .opening-card:hover,
+ .app-shell .page-content .variation-card:hover,
+ .app-shell .page-content .rep-card:hover{transform:translateY(-2px);}
+}
+@media(max-width:900px){
+ .app-shell .page-content{padding:22px 18px 44px;}
+ .app-shell .topbar{padding-inline:16px;}
+ .app-shell .page-heading{align-items:flex-start;flex-direction:column;margin-bottom:20px;}
+ .app-shell .page-content .two-col{grid-template-columns:minmax(0,1fr);}
+}
+@media(max-width:620px){
+ .app-shell .page-content{padding:16px 12px calc(28px + env(safe-area-inset-bottom));}
+ .app-shell .topbar{min-height:56px;height:auto;padding:9px 12px;gap:8px;}
+ .app-shell .breadcrumbs{min-width:0;gap:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+ .app-shell .top-actions{gap:8px;}
+ .app-shell .page-heading{gap:10px;margin-bottom:16px;}
+ .app-shell .page-heading h1{font-size:clamp(23px,7vw,30px);letter-spacing:-.6px;}
+ .app-shell .page-content .card{padding:14px;border-radius:11px;}
+ .app-shell .page-content .two-col,
+ .app-shell .page-content .three-col,
+ .app-shell .page-content .dashboard-grid,
+ .app-shell .page-content .stats-grid{gap:10px;}
+ .app-shell .page-content button{min-height:40px;}
+ .app-shell .page-content input,.app-shell .page-content select,.app-shell .page-content textarea{min-height:42px;font-size:16px;}
+}
+@media(prefers-reduced-motion:reduce){
+ .app-shell .page-content button,.app-shell .sidebar nav button,.app-shell .topbar button,
+ .app-shell .page-content .card,.app-shell .page-content article,
+ .app-shell .page-content .quick-row,.app-shell .page-content .opening-card,
+ .app-shell .page-content .variation-card,.app-shell .page-content .rep-card{transition:none!important;transform:none!important;}
+}
