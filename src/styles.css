@@ -7851,3 +7851,149 @@ body,.app-shell,.app-shell .main-area{background:var(--zh-ui-bg)!important;color
  .app-shell .zh-topic-card{transition:none!important;transform:none!important}
 }
 /* Chessboard and piece styles remain unchanged. */
+
+
+/* Puzzle hub: consistent framed mode cards and readable tactical-theme panels.
+   Scoped to the puzzle components so chessboard and piece rendering are untouched. */
+html body #root .app-shell .puzzle-mode-grid{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:14px!important;
+  align-items:stretch!important;
+  margin:20px 0!important;
+}
+html body #root .app-shell .puzzle-mode-card{
+  appearance:none!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  justify-content:flex-start!important;
+  gap:9px!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:220px!important;
+  padding:20px!important;
+  overflow:hidden!important;
+  text-align:left!important;
+  white-space:normal!important;
+  color:#f5f7f5!important;
+  background:linear-gradient(145deg,#191d20 0%,#14171a 100%)!important;
+  border:1px solid #30363b!important;
+  border-radius:12px!important;
+  box-shadow:0 8px 22px rgba(0,0,0,.18)!important;
+  transition:transform 200ms ease,border-color 200ms ease,box-shadow 200ms ease,background 200ms ease!important;
+}
+html body #root .app-shell .puzzle-mode-card:hover:not(:disabled){
+  transform:translateY(-2px)!important;
+  border-color:rgba(83,252,24,.55)!important;
+  box-shadow:0 12px 26px rgba(0,0,0,.25)!important;
+  background:linear-gradient(145deg,#1d2225 0%,#161a1c 100%)!important;
+}
+html body #root .app-shell .puzzle-mode-card:active:not(:disabled){transform:translateY(0)!important}
+html body #root .app-shell .puzzle-mode-card:focus-visible{
+  outline:2px solid #53fc18!important;outline-offset:3px!important;
+}
+html body #root .app-shell .puzzle-mode-card:disabled{cursor:wait;opacity:.65}
+html body #root .app-shell .puzzle-mode-card .puzzle-mode-icon{
+  display:grid!important;place-items:center!important;
+  flex:0 0 42px!important;width:42px!important;height:42px!important;
+  margin:0 0 3px!important;border-radius:10px!important;
+  color:#53fc18!important;background:rgba(83,252,24,.09)!important;
+  border:1px solid rgba(83,252,24,.24)!important;
+}
+html body #root .app-shell .puzzle-mode-card>small{
+  display:block!important;color:#a9c49e!important;
+  font-size:10px!important;font-weight:750!important;letter-spacing:1.15px!important;
+  line-height:1.4!important;
+}
+html body #root .app-shell .puzzle-mode-card>b{
+  display:block!important;color:#fff!important;
+  font-size:clamp(16px,1.35vw,19px)!important;font-weight:780!important;
+  line-height:1.25!important;letter-spacing:-.3px!important;
+}
+html body #root .app-shell .puzzle-mode-card>p{
+  display:block!important;flex:1 1 auto!important;
+  margin:0!important;color:#c0c8c3!important;
+  font-size:12px!important;line-height:1.65!important;
+  overflow-wrap:anywhere!important;
+}
+html body #root .app-shell .puzzle-mode-card>strong{
+  display:flex!important;align-items:center!important;gap:8px!important;
+  margin-top:5px!important;padding-top:12px!important;width:100%!important;
+  border-top:1px solid #30383a!important;
+  color:#53fc18!important;font-size:12px!important;font-weight:750!important;
+}
+html body #root .app-shell .puzzle-category-grid{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:12px!important;align-items:stretch!important;
+}
+html body #root .app-shell .puzzle-category-card{
+  min-width:0!important;padding:0!important;overflow:hidden!important;
+  color:#f5f7f5!important;background:#171b1e!important;
+  border:1px solid #30363b!important;border-radius:11px!important;
+  box-shadow:0 6px 18px rgba(0,0,0,.14)!important;
+}
+html body #root .app-shell .puzzle-category-card .puzzle-category-top{
+  display:flex!important;align-items:center!important;gap:11px!important;
+  min-height:58px!important;padding:14px 15px!important;
+  color:#fff!important;background:transparent!important;
+}
+html body #root .app-shell .puzzle-category-card .puzzle-category-top>span{
+  display:grid!important;place-items:center!important;flex:0 0 34px!important;
+  width:34px!important;height:34px!important;border-radius:9px!important;
+  color:#53fc18!important;background:rgba(83,252,24,.09)!important;
+  border:1px solid rgba(83,252,24,.2)!important;
+}
+html body #root .app-shell .puzzle-category-card .puzzle-category-top>b{
+  flex:1!important;min-width:0!important;color:#fff!important;
+  font-size:14px!important;font-weight:750!important;
+}
+html body #root .app-shell .puzzle-category-card .puzzle-category-top>small{
+  color:#b8c2bc!important;font-size:10px!important;
+}
+html body #root .app-shell .puzzle-category-card>p{
+  margin:0!important;padding:0 15px 15px!important;
+  color:#c0c8c3!important;font-size:12px!important;line-height:1.6!important;
+}
+html body #root .app-shell .puzzle-category-card .puzzle-category-chips{
+  display:flex!important;flex-wrap:wrap!important;gap:8px!important;
+  padding:0 15px 15px!important;
+}
+html body #root .app-shell .puzzle-category-card .puzzle-theme{
+  min-height:36px!important;padding:8px 11px!important;
+  color:#e7eee8!important;background:#22282a!important;
+  border:1px solid #39423d!important;border-radius:8px!important;
+  font-size:11px!important;font-weight:650!important;
+}
+html body #root .app-shell .puzzle-category-card .puzzle-theme.active,
+html body #root .app-shell .puzzle-category-card .puzzle-theme:hover:not(:disabled){
+  color:#101710!important;background:#53fc18!important;
+  border-color:#53fc18!important;
+}
+html body #root .app-shell .puzzle-all-themes{
+  margin-top:14px!important;padding:16px!important;
+  color:#f5f7f5!important;background:#171b1e!important;
+  border:1px solid #30363b!important;border-radius:11px!important;
+}
+html body #root .app-shell .puzzle-all-themes label{
+  color:#d5ded7!important;font-size:10px!important;font-weight:750!important;
+}
+html body #root .app-shell .puzzle-all-themes select{
+  min-height:42px!important;margin-top:8px!important;
+  color:#f5f7f5!important;background:#202629!important;
+  border:1px solid #414a45!important;border-radius:8px!important;
+}
+@media(max-width:1050px){
+  html body #root .app-shell .puzzle-mode-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:680px){
+  html body #root .app-shell .puzzle-mode-grid,
+  html body #root .app-shell .puzzle-category-grid{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+  html body #root .app-shell .puzzle-mode-card{min-height:0!important;padding:17px!important}
+  html body #root .app-shell .puzzle-category-card .puzzle-category-top{min-height:54px!important;padding:12px!important}
+  html body #root .app-shell .puzzle-category-card>p{padding:0 12px 12px!important}
+  html body #root .app-shell .puzzle-category-card .puzzle-category-chips{padding:0 12px 12px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  html body #root .app-shell .puzzle-mode-card{transition:none!important}
+}
