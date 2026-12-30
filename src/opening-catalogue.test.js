@@ -201,7 +201,8 @@ test("validates exactly 20 unique legal Kholmov Gambit practice exercises", () =
       return;
     }
     for (const move of position.moves({ verbose: true })) {
-      const next = new Chess(position.fen());
+      const next = new Chess();
+      next.loadPgn(position.pgn());
       const played = next.move({ from: move.from, to: move.to, promotion: move.promotion });
       assert.ok(played, "Every generated Kholmov continuation move must be legal.");
       walk(next, depth + 1);
