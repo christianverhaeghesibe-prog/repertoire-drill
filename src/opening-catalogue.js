@@ -89,6 +89,61 @@ export function scoreOpponentReplyMove(move, mover = "w") {
   return { ...base, opponentMistakeScore };
 }
 
+/** Stable position key: board, side to move, castling rights and en-passant square. */
+export function openingPreferenceKey(openingId, fen) {
+  const position = String(fen || "").trim().split(/\\s+/).slice(0, 4).join(" ");
+  return String(openingId || "") + "::" + position;
+}
+
+/** Replace the first matching position's remaining line with its saved legal preference. */
+export function applyOpeningMovePreferences(baseMoves, startFen, openingId, preferences = {}) {
+  const moves = Array.isArray(baseMoves) ? [...baseMoves] : [];
+  const position = new Chess(startFen);
+  for (let index = 0; index < moves.length; index += 1) {
+    const preference = preferences[openingPreferenceKey(openingId, position.fen())];
+    if (Array.isArray(preference?.moves) && preference.moves.length) {
+      const candidate = new Chess(position.fen());
+      const replacement = [];
+      let valid = true;
+      for (const step of preference.moves) {
+        const played = playExplorerMove(candidate, step?.uci);
+        if (!played) { valid = false; break; }
+        replacement.push({ uci: played.from + played.to + (played.promotion || ""), san: played.san });
+      }
+      if (valid && replacement.length) return [...moves.slice(0, index), ...replacement];
+    }
+    const step = moves[index];
+    if (!playExplorerMove(position, step?.uci)) break;
+  }
+  return moves;
+}
+
+/** Build a legal human-game continuation beginning with the player's chosen move. */
+export async function buildPreferredContinuation(fen, firstUci, getStats, maxPlies = 4) {
+  const position = new Chess(fen);
+  const first = playExplorerMove(position, firstUci);
+  if (!first) throw new Error("That preferred move is not legal in this position.");
+  const continuation = [{ uci: first.from + first.to + (first.promotion || ""), san: first.san }];
+  const limit = Math.max(1, Math.min(8, Number(maxPlies) || 4));
+  while (continuation.length < limit && !position.isGameOver()) {
+    let data = null;
+    try { data = await getStats(position.fen()); } catch { break; }
+    const mover = position.turn();
+    const candidates = (data?.moves || [])
+      .filter(move => move?.uci && ((Number(move.white) || 0) + (Number(move.draws) || 0) + (Number(move.black) || 0)) > 0)
+      .map(move => ({ move, score: scoreExplorerMove(move, mover) }))
+      .sort((a, b) => b.score.practicalScore - a.score.practicalScore || b.score.total - a.score.total);
+    let played = null;
+    for (const candidate of candidates) {
+      played = playExplorerMove(position, candidate.move.uci);
+      if (played) break;
+    }
+    if (!played) break;
+    continuation.push({ uci: played.from + played.to + (played.promotion || ""), san: played.san });
+  }
+  return continuation;
+}
+
 /**
  * Collect distinct four-ply continuations. Stats are injected so this can be tested
  * offline; every candidate is replayed through chess.js before it is accepted.
