@@ -18,6 +18,15 @@ export function getParentOpeningId(openingId) {
   return OPENING_PARENT_IDS[id] || id;
 }
 
+/** Keep a child opening separate when its recommended playing side differs from its parent. */
+export function getParentOpeningIdForSide(openingId, side, parentSide) {
+  const id = String(openingId || "").replace(/^library-/, "");
+  if ((side === "White" || side === "Black") &&
+      (parentSide === "White" || parentSide === "Black") &&
+      side !== parentSide) return id;
+  return getParentOpeningId(id);
+}
+
 /** Convert Explorer UCI (including king-to-rook castling) into a legal chess.js move. */
 export function playExplorerMove(position, uci) {
   if (!position || typeof uci !== "string" || !/^[a-h][1-8][a-h][1-8][qrbn]?$/i.test(uci)) return null;
