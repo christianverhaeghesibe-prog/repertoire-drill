@@ -140,7 +140,7 @@ const rankedMoves = (moves, mover) => (moves || [])
   .sort((a, b) => b.practicalScore - a.practicalScore || b.total - a.total);
 
 async function buildLines(opening, variation, key, expectedCount = 50) {
-  const curatedPetrov = opening.id === "petrov" && expectedCount === 20;
+  const curatedPetrov = opening.id === "petrov";
   const wideSearch = expectedCount > 50;
   const searchOptions = curatedPetrov
     ? { branchPlan: [8, 2, 2, 2], maxLeaves: 96, opponentMistakeTurns: [0, 2], includeMostPopularTurns: [1, 3] }
