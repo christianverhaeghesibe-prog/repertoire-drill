@@ -141,7 +141,7 @@ const rankedMoves = (moves, mover) => (moves || [])
 async function buildLines(opening, variation, key, expectedCount = 50) {
   const wideSearch = expectedCount > 50;
   let leaves = await collectOpeningLineLeaves(variation.moves, explorer, undefined, wideSearch
-    ? { branchPlan: [4, 8, 8, 8], maxLeaves: 180 }
+    ? { branchPlan: [8, 8, 8, 8], maxLeaves: 400 }
     : { branchPlan: [2, 4, 8], maxLeaves: 64 });
   if (leaves.length < expectedCount) {
     console.warn(opening.name + " / " + variation.name + ": widening shared-data search to six/eight moves per position.");
@@ -217,7 +217,7 @@ for (const opening of openings) {
       const expectedVariations = opening.id === "petrov" ? 3 : 2;
       const valid = old.schemaVersion === 3 && old.openingId === opening.id && old.ratingBand === "all" &&
         old.variations?.length === expectedVariations && old.variations.every(variation =>
-          validateOpeningPracticeLines(variation.lines, variation.moves, variation.key === "kholmov-gambit" ? 100 : 50).valid);
+          validateOpeningPracticeLines(variation.lines, variation.moves, variation.key === "kholmov-gambit" ? 250 : 50).valid);
       if (valid) { skipped++; console.log("Verified existing catalogue:", opening.name); continue; }
       console.log("Rebuilding stale or invalid catalogue:", opening.name);
     } catch {}
@@ -268,8 +268,8 @@ for (const opening of openings) {
       moves: kholmov.pgn(),
       games: kholmovGames,
       practicalScore: 0,
-      lineCount: 100,
-      description: "The Kholmov Gambit (C42): 1.e4 e5 2.Nf3 Nf6 3.Nxe5 Nxe4 4.Qe2 Qe7. White challenges the e-file; after 5.Qxe4, Black commonly uses ...d6 to attack the e5-knight. The 100 practice continuations are selected from aggregate Lichess games and validated move by move.",
+      lineCount: 250,
+      description: "The Kholmov Gambit (C42): 1.e4 e5 2.Nf3 Nf6 3.Nxe5 Nxe4 4.Qe2 Qe7. White challenges the e-file; after 5.Qxe4, Black commonly uses ...d6 to attack the e5-knight. The 250 practice continuations are selected from aggregate Lichess games and validated move by move.",
     });
   }
 
@@ -285,7 +285,7 @@ for (const opening of openings) {
   }
   const expectedVariationCount = opening.id === "petrov" ? 3 : 2;
   if (variations.length !== expectedVariationCount || variations.some(variation =>
-    variation.lines.length !== (variation.key === "kholmov-gambit" ? 100 : 50))) {
+    variation.lines.length !== (variation.key === "kholmov-gambit" ? 250 : 50))) {
     throw new Error(opening.name + ": final catalogue validation failed.");
   }
   const catalogue = {
