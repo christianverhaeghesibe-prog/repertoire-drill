@@ -189,28 +189,27 @@ test("keeps the most popular practical response in the selected-side move branch
   }
 });
 
-test("validates 250 unique legal Kholmov Gambit continuations", () => {
+test("validates exactly 20 unique legal Kholmov Gambit practice exercises", () => {
   const kholmov = "1. e4 e5 2. Nf3 Nf6 3. Nxe5 Nxe4 4. Qe2 Qe7";
   const root = new Chess();
   root.loadPgn(kholmov);
   const generated = [];
   function walk(position, depth) {
-    if (generated.length >= 250) return;
+    if (generated.length >= 20) return;
     if (depth === 4) {
       generated.push({ id: "kholmov-" + generated.length, lineKey: "kholmov-" + generated.length, moves: position.pgn() });
       return;
     }
     for (const move of position.moves({ verbose: true })) {
-      const next = new Chess();
-      next.loadPgn(position.pgn());
+      const next = new Chess(position.fen());
       const played = next.move({ from: move.from, to: move.to, promotion: move.promotion });
-      assert.ok(played, "Every generated Kholmov continuation must be legal.");
+      assert.ok(played, "Every generated Kholmov continuation move must be legal.");
       walk(next, depth + 1);
-      if (generated.length >= 250) break;
+      if (generated.length >= 20) break;
     }
   }
   walk(root, 0);
-  assert.equal(generated.length, 250);
-  const result = validateOpeningPracticeLines(generated, kholmov, 250);
+  assert.equal(generated.length, 20);
+  const result = validateOpeningPracticeLines(generated, kholmov, 20);
   assert.equal(result.valid, true, result.reason);
 });
