@@ -35,3 +35,65 @@ export function buildPersonalOpeningRecommendations(openings = [], preferences =
     .sort((a, b) => b.recommendationScore - a.recommendationScore || a.name.localeCompare(b.name))
     .slice(0, 6);
 }
+
+import { Chess } from "chess.js";
+
+const VALID_SIDES = new Set(["White", "Black"]);
+const VALID_OUTCOMES = new Set(["win", "loss", "draw"]);
+function normalizeSide(value) { const side=String(value||"").trim().toLowerCase(); return side==="white"?"White":side==="black"?"Black":""; }
+function gameOutcome(game,headers,side) {
+ if(VALID_OUTCOMES.has(game?.outcome))return game.outcome;
+ const result=String(headers?.Result||game?.result||"").trim();
+ if(result==="1/2-1/2"||result==="½-½")return "draw";
+ if(result==="1-0")return side==="White"?"win":"loss";
+ if(result==="0-1")return side==="Black"?"win":"loss";
+ return "unknown";
+}
+function slug(value){return String(value||"").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,48)||"opening";}
+function stableHash(value){let hash=2166136261;for(let i=0;i<value.length;i++){hash^=value.charCodeAt(i);hash=Math.imul(hash,16777619);}return(hash>>>0).toString(36);}
+function scoreOf(stats){const total=stats.wins+stats.draws+stats.losses;return total?Math.round((stats.wins+stats.draws/2)/total*100):null;}
+
+/** Build repertoire lines from games already imported by the existing Chess.com connection. */
+export function buildChessComPersonalRepertoire(games=[],username="",savedIds=[]) {
+ const account=String(username||"").trim().toLowerCase(),saved=new Set((savedIds||[]).map(String)),groups=new Map();
+ let analysedGames=0;
+ for(const game of Array.isArray(games)?games:[]) {
+  if(String(game?.source||"").toLowerCase()!=="chess.com"||!game?.pgn)continue;
+  try {
+   const parsed=new Chess();parsed.loadPgn(String(game.pgn));const headers=parsed.getHeaders();
+   const side=normalizeSide(game.userColor)||(account&&String(headers.White||game.white||"").toLowerCase()===account?"White":account&&String(headers.Black||game.black||"").toLowerCase()===account?"Black":"");
+   if(!VALID_SIDES.has(side))continue;
+   const eco=String(headers.ECO||game.eco||"").trim().toUpperCase();
+   const opening=String(headers.Opening||"").trim()||(eco?"Opening "+eco:"");
+   if(!opening)continue;
+   const variation=String(headers.Variation||headers.SubVariation||"").trim(),history=parsed.history({verbose:true});
+   if(!history.length)continue;
+   const prefix=history.slice(0,Math.min(12,history.length)),lineGame=new Chess();
+   for(const move of prefix)lineGame.move({from:move.from,to:move.to,promotion:move.promotion||undefined});
+   const pgn=lineGame.pgn({maxWidth:1000}),moveKey=prefix.map(move=>move.from+move.to+(move.promotion||"")).join("-");
+   if(!moveKey||!pgn)continue;
+   const groupKey=[side,eco,opening.toLowerCase(),variation.toLowerCase()].join("|");
+   if(!groups.has(groupKey))groups.set(groupKey,{side,eco,opening,variation,games:0,wins:0,draws:0,losses:0,branches:new Map()});
+   const group=groups.get(groupKey);group.games++;
+   const outcome=gameOutcome(game,headers,side);
+   if(outcome==="win")group.wins++;if(outcome==="draw")group.draws++;if(outcome==="loss")group.losses++;
+   if(!group.branches.has(moveKey))group.branches.set(moveKey,{pgn,moveKey,count:0,wins:0,draws:0,losses:0,lastPlayed:Number(game.timestamp)||0});
+   const branch=group.branches.get(moveKey);branch.count++;branch.lastPlayed=Math.max(branch.lastPlayed,Number(game.timestamp)||0);
+   if(outcome==="win")branch.wins++;if(outcome==="draw")branch.draws++;if(outcome==="loss")branch.losses++;
+   analysedGames++;
+  } catch { /* Skip malformed archive PGNs without losing other games. */ }
+ }
+ const recommendations=[];
+ for(const group of groups.values()) {
+  const branches=[...group.branches.values()].sort((a,b)=>b.count-a.count||b.lastPlayed-a.lastPlayed);
+  branches.forEach((branch,index)=>{
+   const name=group.opening+(group.variation?" — "+group.variation:"")+(branches.length>1?" · Your line "+(index+1):"");
+   const id="chesscom-personal-"+slug(group.side+"-"+group.eco+"-"+group.opening+"-"+group.variation)+"-"+stableHash(branch.moveKey);
+   if(saved.has(id)||saved.has("library-"+id))return;
+   const record=group.wins+"W "+group.draws+"D "+group.losses+"L";
+   recommendations.push({id,name,side:group.side,eco:group.eco||"—",moves:branch.pgn,gameCount:branch.count,openingGameCount:group.games,wins:group.wins,draws:group.draws,losses:group.losses,score:scoreOf(group),lineScore:scoreOf(branch),source:"Chess.com",description:"Built from "+branch.count+" of your Chess.com games. Opening record: "+record+(scoreOf(group)===null?"":" · "+scoreOf(group)+"% score")+".",tag:"Your game data"});
+  });
+ }
+ recommendations.sort((a,b)=>b.gameCount-a.gameCount||(b.lineScore??-1)-(a.lineScore??-1)||b.openingGameCount-a.openingGameCount||a.name.localeCompare(b.name));
+ return {recommendations:recommendations.slice(0,12),analysedGames,openingCount:groups.size};
+}
