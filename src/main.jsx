@@ -1130,8 +1130,9 @@ function saveSelectedRepertoireLines(){
  if(!selectedOpening||!selectedOpeningVariation)return;
  const prefix="library-"+selectedOpening.id+"-variation-"+selectedOpeningVariation.key+"-practice-";
  const selectedIds=new Set(repertoireLineSelection.map(String));
- const validation=validateOpeningPracticeLines(openingVariationLines,selectedOpeningVariation.moves,50);
- if(!validation.valid){flash("This variation does not have a complete, verified set of 50 lines: "+validation.reason);return}
+ const expectedLines=String(selectedOpeningVariation.key)==="kholmov-gambit"?250:50;
+ const validation=validateOpeningPracticeLines(openingVariationLines,selectedOpeningVariation.moves,expectedLines);
+ if(!validation.valid){flash("This variation does not have a complete, verified set of "+expectedLines+" lines: "+validation.reason);return}
  const chosen=validation.lines.filter(line=>selectedIds.has(String(line.id)));
  const additions=chosen.map(line=>{
   const index=openingVariationLines.findIndex(entry=>entry.id===line.id);
@@ -1799,7 +1800,7 @@ return <div className={"app-shell "+(sidebarCollapsed?"sidebar-collapsed ":"")+(
   <input type="checkbox" checked={checked} onChange={event=>setRepertoireLineSelection(old=>event.target.checked?[...old,String(line.id)]:old.filter(value=>value!==String(line.id)))} style={{width:18,height:18,marginTop:3,accentColor:"var(--accent,#8b5cf6)",flexShrink:0}}/>
   <span style={{display:"grid",gap:6,minWidth:0,flex:1}}><b>Line {index+1}{alreadySaved?" · Already in repertoire":""}</b><span style={{fontSize:13,opacity:.8,lineHeight:1.55}}>{line.moveText||line.moves||"Move sequence unavailable"}</span><small style={{opacity:.7}}>{Number(line.games||0).toLocaleString()} human games{line.averageRating?" · average rating "+Math.round(line.averageRating):""}</small></span>
  </label>})}
- </div><div className="zh-opening-variation-actions" style={{position:"sticky",bottom:12,zIndex:2,marginTop:18,padding:12,background:"var(--panel,rgba(20,20,30,.96))",borderRadius:14,justifyContent:"space-between"}}><span>{repertoireLineSelection.length} selected</span><button className="primary" onClick={saveSelectedRepertoireLines}><Check size={14}/> Save selected lines</button></div></>}
+ </div><div className="zh-opening-variation-actions" style={{position:"sticky",bottom:12,zIndex:2,marginTop:18,padding:12,background:"var(--panel,rgba(20,20,30,.96))",borderRadius:14,justifyContent:"space-between"}}><span>{repertoireLineSelection.length} selected</span><button className="primary" disabled={!repertoireLineSelection.length||openingVariationLinesBusy} onClick={saveSelectedRepertoireLines}><Check size={14}/> Save selected lines</button></div></>}
  </section>}
 {page==="opening-variation-lines"&&selectedOpening&&selectedOpeningVariation&&<section className="zh-opening-variations-page">
   <div className="zh-opening-variations-top"><button className="chip" onClick={()=>{setPage("opening-variations");setSelectedOpeningVariation(null)}}><ArrowRight size={14} style={{transform:"rotate(180deg)"}}/> Back to {selectedOpening.name} variations</button><span>{selectedOpening.eco} · LICHESS GAMES · ALL RATING LEVELS</span></div>
