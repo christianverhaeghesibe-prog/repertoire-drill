@@ -1066,7 +1066,7 @@ async function openLibraryVariationPage(item,returnPage="openings"){
   if(!response.ok)throw Error("The prepared catalogue for "+item.name+" is not available yet (HTTP "+response.status+").");
   const catalogue=await response.json();
   const expectedVariationCount=item.id==="petrov"?13:2;
-  if(catalogue?.openingId!==item.id||catalogue?.ratingBand!=="all"||!Array.isArray(catalogue.variations)||catalogue.variations.length!==expectedVariationCount)throw Error("The prepared catalogue for "+item.name+" must contain "+expectedVariationCount+" verified variations.");
+  if(catalogue?.openingId!==item.id||catalogue?.ratingBand!=="all"||!Array.isArray(catalogue.variations)||catalogue.variations.length!==expectedVariationCount||(item.id==="petrov"&&(catalogue.schemaVersion!==5||catalogue.variations.reduce((sum,entry)=>sum+Number(entry.lineCount||0),0)!==20)))throw Error("The prepared catalogue for "+item.name+" must contain "+expectedVariationCount+" verified variations.");
   const cards=catalogue.variations.map((variation,index)=>{
    const game=new Chess();game.loadPgn(variation.moves);
    const history=game.history({verbose:true});
@@ -1096,7 +1096,7 @@ async function loadOpeningVariationLines(variation,forRepertoire=false){
   if(!response.ok)throw Error("The prepared catalogue for "+selectedOpening.name+" is missing (HTTP "+response.status+").");
   const catalogue=await response.json();
   const expectedVariationCount=selectedOpening.id==="petrov"?13:2;
-  if(catalogue?.openingId!==selectedOpening.id||catalogue?.ratingBand!=="all"||!Array.isArray(catalogue.variations)||catalogue.variations.length!==expectedVariationCount)throw Error("The prepared catalogue for "+selectedOpening.name+" is incomplete.");
+  if(catalogue?.openingId!==selectedOpening.id||catalogue?.ratingBand!=="all"||!Array.isArray(catalogue.variations)||catalogue.variations.length!==expectedVariationCount||(selectedOpening.id==="petrov"&&(catalogue.schemaVersion!==5||catalogue.variations.reduce((sum,entry)=>sum+Number(entry.lineCount||0),0)!==20)))throw Error("The prepared catalogue for "+selectedOpening.name+" is incomplete.");
   const prepared=catalogue.variations.find((entry,index)=>String(entry.key??index)===String(variation.key));
   const expectedLines=selectedOpening.id==="petrov"?Number(variation.practiceLines):50;
   if(!prepared||prepared.moves!==variation.moves||!Array.isArray(prepared.lines)||prepared.lines.length!==expectedLines)throw Error("This variation does not have exactly "+expectedLines+" prepared practice lines.");
