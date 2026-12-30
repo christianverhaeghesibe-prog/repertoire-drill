@@ -7251,3 +7251,173 @@ button:disabled{filter:saturate(.55)}
  .app-shell .page-content .quick-row,.app-shell .page-content .opening-card,
  .app-shell .page-content .variation-card,.app-shell .page-content .rep-card{transition:none!important;transform:none!important;}
 }
+
+
+/* ZeroHeroChess — Stripe / Linear-inspired application redesign.
+   Intentionally leaves .board, its squares, coordinates and piece artwork untouched. */
+:root{
+  --zh-ink:#171923;
+  --zh-ink-soft:#34394a;
+  --zh-muted:#777f91;
+  --zh-canvas:#f6f7fb;
+  --zh-surface:#ffffff;
+  --zh-surface-subtle:#f9faff;
+  --zh-line:#e7e9f0;
+  --zh-line-strong:#d9dce7;
+  --zh-accent:#6657e8;
+  --zh-accent-hover:#5748d8;
+  --zh-accent-soft:#f0efff;
+  --zh-sidebar:#171923;
+  --zh-sidebar-muted:#9a9daf;
+  --zh-radius:12px;
+  --zh-radius-lg:16px;
+  --zh-shadow:0 1px 2px rgba(20,24,40,.035),0 5px 18px rgba(20,24,40,.035);
+  --zh-shadow-raised:0 10px 28px rgba(20,24,40,.09);
+  --zh-ease:160ms cubic-bezier(.2,.7,.25,1);
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  color:var(--zh-ink);
+  background:var(--zh-canvas);
+}
+body{background:var(--zh-canvas);color:var(--zh-ink);letter-spacing:-.01em}
+.app-shell{background:var(--zh-canvas);color:var(--zh-ink)}
+.app-shell .sidebar{
+  background:var(--zh-sidebar);color:#f5f5fa;border-right:1px solid rgba(255,255,255,.06);
+  padding:22px 14px 16px;box-shadow:4px 0 24px rgba(18,20,32,.045)
+}
+.app-shell .brand{padding:2px 9px 24px;gap:12px}
+.app-shell .brand-mark{border-radius:11px;background:linear-gradient(145deg,#786cf4,#5144c9);color:white;box-shadow:0 5px 16px #6657e844}
+.app-shell .brand b{font-size:14px;letter-spacing:1.55px;font-weight:800}
+.app-shell .brand b span{color:#aaa2ff}
+.app-shell .brand small{color:#898da2;font-size:8px;letter-spacing:1.35px}
+.app-shell .player-card{background:#202331;border:1px solid #303346;border-radius:12px;padding:11px;margin:0 2px 25px}
+.app-shell .player-avatar,.app-shell .mini-avatar{background:#35315b;color:#c9c4ff}
+.app-shell .player-card b{font-size:11px;color:#f4f4fa}
+.app-shell .player-card small{color:#a0a3b5}
+.app-shell .nav-caption{color:#777c91;font-size:9px;letter-spacing:1.4px;padding:0 11px 9px}
+.app-shell .sidebar nav{gap:4px}
+.app-shell .sidebar nav button{
+  min-height:40px;padding:9px 11px;border-radius:9px;color:#b8bbca;
+  font-size:12px;font-weight:550;letter-spacing:0;border:1px solid transparent;
+  background:transparent;box-shadow:none
+}
+.app-shell .sidebar nav button:hover{background:#242738;color:#f6f6fc;box-shadow:none}
+.app-shell .sidebar nav button.nav-active{
+  color:#fff;background:linear-gradient(90deg,#302b54,#29263f);
+  border-color:#413b6a;box-shadow:inset 2px 0 #8e83ff
+}
+.app-shell .nav-tag{color:#b6afff}
+.app-shell .source-card{background:#202331;border:1px solid #343648;border-radius:12px}
+.app-shell .source-card>small{color:#9699ad}
+.app-shell .source-card p{color:#d8d9e3}
+.app-shell .source-card p b{color:#b7afff}
+.app-shell .source-card p i{background:#8c80f4}
+.app-shell .source-card button{background:#302b54;border:1px solid #4b4479;color:#d9d5ff;border-radius:8px}
+.app-shell .privacy{color:#777c91}
+.app-shell .main-area{background:var(--zh-canvas)}
+.app-shell .topbar{
+  height:62px;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--zh-line);padding:0 clamp(18px,2.7vw,40px);
+  box-shadow:0 1px 0 rgba(20,24,40,.015)
+}
+.app-shell .sidebar-toggle{background:#fff;border:1px solid var(--zh-line);color:#5d6477;border-radius:9px}
+.app-shell .sidebar-toggle:hover{background:#f5f5fb;color:var(--zh-ink)}
+.app-shell .breadcrumbs{color:#9298a8;font-size:10px;letter-spacing:.55px}
+.app-shell .breadcrumbs b{color:#373b4a;font-size:11px;font-weight:650}
+.app-shell .live-dot{color:#5d9c78}
+.app-shell .page-content{max-width:1600px;margin:0 auto;padding:30px clamp(20px,3vw,46px) 60px}
+.app-shell .page-heading{margin-bottom:26px;gap:18px}
+.app-shell .page-heading>div>small,.app-shell .card-title>small,.app-shell .section-title>small,.app-shell .eyebrow{
+  color:#8a8fa1;font-size:9px;letter-spacing:1.25px;font-weight:650
+}
+.app-shell .page-heading h1{
+  color:var(--zh-ink);font-size:clamp(27px,2.6vw,36px);font-weight:760;
+  line-height:1.13;letter-spacing:-1.25px;margin:9px 0 8px
+}
+.app-shell .page-heading h1 em{color:var(--zh-accent)}
+.app-shell .page-heading p{color:#747b8e;font-size:12px;line-height:1.7;max-width:72ch}
+.app-shell .section-title{margin:30px 0 14px}
+.app-shell .section-title h2{color:#272a38;font-size:17px;font-weight:700;letter-spacing:-.45px}
+.app-shell .card,.app-shell .stat{
+  background:var(--zh-surface);border:1px solid var(--zh-line);border-radius:var(--zh-radius);
+  box-shadow:var(--zh-shadow)
+}
+.app-shell .page-content .card{padding:clamp(16px,1.5vw,22px)}
+.app-shell .stat{padding:17px;min-height:112px}
+.app-shell .card h2,.app-shell .card h3,.app-shell .card h4{color:#242736;letter-spacing:-.35px}
+.app-shell .card p,.app-shell .muted{color:#747b8e}
+.app-shell .notice{background:#f1f0ff;border:1px solid #dedbff;color:#5147a7;border-radius:11px}
+.app-shell .empty{background:#fff;border:1px dashed #d9dce8;border-radius:13px;color:#747b8e}
+.app-shell .primary,.app-shell button.primary{
+  background:var(--zh-accent);border:1px solid var(--zh-accent);color:#fff;
+  border-radius:9px;padding:10px 15px;font-size:11px;font-weight:680;
+  box-shadow:0 2px 5px rgba(102,87,232,.16)
+}
+.app-shell .primary:hover,.app-shell button.primary:hover{background:var(--zh-accent-hover);border-color:var(--zh-accent-hover)}
+.app-shell .btn-light,.app-shell .chip,.app-shell button.chip{
+  background:#fff;border:1px solid var(--zh-line-strong);color:#4b5061;
+  border-radius:9px;padding:9px 13px;font-size:11px;font-weight:620
+}
+.app-shell .chip.active,.app-shell button.chip.active{background:var(--zh-accent-soft);border-color:#d8d3ff;color:#5548c9}
+.app-shell .page-content input,.app-shell .page-content select,.app-shell .page-content textarea{
+  background:#fff;border:1px solid var(--zh-line-strong);border-radius:9px;color:#292d3c;
+  box-shadow:0 1px 2px rgba(20,24,40,.025)
+}
+.app-shell .page-content input:focus,.app-shell .page-content select:focus,.app-shell .page-content textarea:focus{
+  border-color:#9c93f5;box-shadow:0 0 0 3px rgba(102,87,232,.12);outline:none
+}
+.app-shell .page-content label{color:#73798b;font-size:10px;font-weight:650;letter-spacing:.35px}
+.app-shell .pill{background:#f0efff;color:#5a50bf;border:1px solid #e1deff;border-radius:999px}
+.app-shell .hero{
+  background:linear-gradient(118deg,#25243b 0%,#34305b 55%,#464078 100%);
+  border:1px solid #46416e;border-radius:18px;box-shadow:0 12px 30px rgba(39,35,76,.12)
+}
+.app-shell .hero>div:first-child>small{color:#c6c1ff}
+.app-shell .hero h2{color:#fff}
+.app-shell .hero h2 i{color:#c2bbff}
+.app-shell .hero p{color:#d4d1e8}
+.app-shell .btn-light{background:#fff;border-color:#fff;color:#39325f}
+.app-shell .page-content button:not(:disabled):not(.board button):not(.board-wrap button),
+.app-shell .sidebar nav button:not(:disabled),.app-shell .topbar button:not(:disabled){
+  transition:background-color var(--zh-ease),border-color var(--zh-ease),color var(--zh-ease),box-shadow var(--zh-ease),transform var(--zh-ease),opacity var(--zh-ease)
+}
+.app-shell .page-content button:not(:disabled):not(.board button):not(.board-wrap button):hover{
+  box-shadow:0 4px 12px rgba(28,30,55,.09)
+}
+.app-shell .page-content button:not(:disabled):not(.board button):not(.board-wrap button):active{transform:translateY(1px)}
+.app-shell .page-content .card[role="button"],.app-shell .page-content article[role="button"],
+.app-shell .page-content .quick-row,.app-shell .page-content .opening-card,
+.app-shell .page-content .variation-card,.app-shell .page-content .rep-card{
+  transition:box-shadow var(--zh-ease),border-color var(--zh-ease),transform var(--zh-ease),background-color var(--zh-ease)
+}
+.app-shell .page-content .card[role="button"]:hover,.app-shell .page-content article[role="button"]:hover,
+.app-shell .page-content .quick-row:hover,.app-shell .page-content .opening-card:hover,
+.app-shell .page-content .variation-card:hover,.app-shell .page-content .rep-card:hover{
+  border-color:#d3cffb;box-shadow:var(--zh-shadow-raised)
+}
+@media(hover:hover) and (pointer:fine){
+ .app-shell .page-content .card[role="button"]:hover,.app-shell .page-content article[role="button"]:hover,
+ .app-shell .page-content .opening-card:hover,.app-shell .page-content .variation-card:hover,
+ .app-shell .page-content .rep-card:hover{transform:translateY(-2px)}
+}
+@media(max-width:900px){
+ .app-shell .page-content{padding:24px 18px 48px}
+ .app-shell .topbar{padding-inline:16px}
+}
+@media(max-width:620px){
+ .app-shell .page-content{padding:17px 12px calc(30px + env(safe-area-inset-bottom))}
+ .app-shell .topbar{height:auto;min-height:56px;padding:9px 12px}
+ .app-shell .page-heading{gap:10px;margin-bottom:18px}
+ .app-shell .page-heading h1{font-size:clamp(23px,7vw,30px);letter-spacing:-.7px}
+ .app-shell .page-content .card{padding:14px;border-radius:11px}
+ .app-shell .page-content button:not(:disabled):not(.board button):not(.board-wrap button){min-height:40px}
+ .app-shell .page-content input,.app-shell .page-content select,.app-shell .page-content textarea{min-height:42px;font-size:16px}
+ .app-shell .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){
+ .app-shell .page-content button,.app-shell .sidebar nav button,.app-shell .topbar button,
+ .app-shell .page-content .card,.app-shell .page-content article,.app-shell .page-content .quick-row,
+ .app-shell .page-content .opening-card,.app-shell .page-content .variation-card,.app-shell .page-content .rep-card{
+  transition:none!important;transform:none!important
+ }
+}
+/* Board and piece rendering is deliberately not restyled by this design layer. */
