@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Chess } from "chess.js";
-import { collectOpeningLineLeaves, getParentOpeningId, playExplorerMove, scoreExplorerMove, validateOpeningPracticeLines } from "./opening-catalogue.js";
+import { collectOpeningLineLeaves, getParentOpeningId, playExplorerMove, scoreExplorerMove, scoreOpponentReplyMove, validateOpeningPracticeLines } from "./opening-catalogue.js";
 
 const prefix = "1. e4 e5 2. Nf3 Nc6";
 const line = (id, moves) => ({ id, lineKey: id, moves });
@@ -116,6 +116,78 @@ test("scores aggregate moves from the perspective of the side choosing the move"
   assert.ok(highRated.practicalScore > baseline.practicalScore);
 });
 
+
+test("ranks frequent opponent mistakes above better-performing replies", () => {
+  const commonMistake = scoreOpponentReplyMove({ white: 20, draws: 10, black: 70 }, "w");
+  const soundReply = scoreOpponentReplyMove({ white: 60, draws: 20, black: 20 }, "w");
+  assert.ok(commonMistake.opponentMistakeScore > soundReply.opponentMistakeScore);
+  assert.ok(commonMistake.moverWinRate < soundReply.moverWinRate);
+});
+
+test("balances 250-plus Kholmov continuations across human replies and punishing moves", async () => {
+  const kholmov = "1. e4 e5 2. Nf3 Nf6 3. Nxe5 Nxe4 4. Qe2 Qe7";
+  const fakeLichess = async fen => {
+    const board = new Chess(fen);
+    return {
+      moves: board.moves({ verbose: true }).map(move => {
+        const uci = move.from + move.to + (move.promotion || "");
+        return {
+          uci, san: move.san,
+          white: uci === "a2a3" ? 10 : 40,
+          draws: uci === "a2a3" ? 10 : 20,
+          black: uci === "a2a3" ? 80 : 40,
+          performance: 1800,
+        };
+      }),
+    };
+  };
+  const leaves = await collectOpeningLineLeaves(kholmov, fakeLichess, undefined, {
+    branchPlan: [8, 2, 2, 8],
+    maxLeaves: 300,
+    opponentMistakeTurns: [0, 2],
+  });
+  assert.equal(leaves.length, 256);
+  const firstReplies = new Set(leaves.map(leaf => leaf.path[0].uci));
+  assert.equal(firstReplies.size, 8, "The catalogue should cover eight distinct initial White replies.");
+  assert.ok(firstReplies.has("a2a3"), "A common but unsuccessful human reply should be included.");
+  for (const firstReply of firstReplies) {
+    const branches = leaves.filter(leaf => leaf.path[0].uci === firstReply);
+    assert.equal(new Set(branches.map(leaf => leaf.path[1].uci)).size, 2,
+      "Each first reply should branch into two distinct practical Black responses.");
+  }
+});
+
+test("keeps the most popular practical response in the selected-side move branches", async () => {
+  const kholmov = "1. e4 e5 2. Nf3 Nf6 3. Nxe5 Nxe4 4. Qe2 Qe7";
+  const fakeLichess = async fen => {
+    const board = new Chess(fen);
+    return {
+      moves: board.moves({ verbose: true }).map((move, index) => ({
+        uci: move.from + move.to + (move.promotion || ""),
+        san: move.san,
+        white: index === 0 ? 1000 : 10,
+        draws: 0,
+        black: 0,
+      })),
+    };
+  };
+  const leaves = await collectOpeningLineLeaves(kholmov, fakeLichess, undefined, {
+    branchPlan: [2, 2, 2, 2],
+    maxLeaves: 50,
+    includeMostPopularTurns: [1],
+  });
+  const firstReplies = new Set(leaves.map(leaf => leaf.path[0].uci));
+  for (const firstReply of firstReplies) {
+    const position = new Chess();
+    position.loadPgn(kholmov);
+    const first = position.move({ from: firstReply.slice(0, 2), to: firstReply.slice(2, 4), promotion: firstReply[4] || "q" });
+    assert.ok(first);
+    const mostPopularBlack = position.moves({ verbose: true })[0];
+    const expected = mostPopularBlack.from + mostPopularBlack.to + (mostPopularBlack.promotion || "");
+    const branch = leaves.find(leaf => leaf.path[0].uci === firstReply);
+    assert.equal(branch.path[1].uci, expected);
+  }
+});
 
 test("validates 250 unique legal Kholmov Gambit continuations", () => {
   const kholmov = "1. e4 e5 2. Nf3 Nf6 3. Nxe5 Nxe4 4. Qe2 Qe7";

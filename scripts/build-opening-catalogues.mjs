@@ -141,11 +141,13 @@ const rankedMoves = (moves, mover) => (moves || [])
 async function buildLines(opening, variation, key, expectedCount = 50) {
   const wideSearch = expectedCount > 50;
   let leaves = await collectOpeningLineLeaves(variation.moves, explorer, undefined, wideSearch
-    ? { branchPlan: [8, 8, 8, 8], maxLeaves: 400 }
+    ? { branchPlan: [8, 2, 2, 8], maxLeaves: 400, opponentMistakeTurns: [0, 2], includeMostPopularTurns: [1, 3] }
     : { branchPlan: [2, 4, 8], maxLeaves: 64 });
   if (leaves.length < expectedCount) {
-    console.warn(opening.name + " / " + variation.name + ": widening shared-data search to six/eight moves per position.");
-    leaves = await collectOpeningLineLeaves(variation.moves, explorer, undefined, { branchLimit: 8, maxLeaves: 400 });
+    console.warn(opening.name + " / " + variation.name + ": widening with a balanced human-reply search.");
+    leaves = await collectOpeningLineLeaves(variation.moves, explorer, undefined, wideSearch
+      ? { branchPlan: [8, 3, 3, 8], maxLeaves: 500, opponentMistakeTurns: [0, 2], includeMostPopularTurns: [1, 3] }
+      : { branchLimit: 8, maxLeaves: 400 });
   }
   const unique = new Map();
   for (const leaf of leaves) {
@@ -168,11 +170,18 @@ async function buildLines(opening, variation, key, expectedCount = 50) {
     const practicalScore = leaf.path.reduce((sum, move) => sum + (Number(move.stats?.practicalScore) || 0), 0) / 4;
     const averageRating = Math.round(leaf.path.reduce((sum, move) => sum + (Number(move.stats?.performance) || 1800), 0) / 4);
     const firstStats = leaf.firstStats || leaf.path[0].stats || {};
+    const opponentSteps = leaf.path.filter((move, index) => index % 2 === 0);
+    const opponentMistakes = opponentSteps.filter(move => Number(move.stats?.moverWinRate) <= 0.42 && Number(move.stats?.total) >= 10).length;
+    const practiceType = opponentMistakes ? "punish-mistake" :
+      opponentSteps.some(move => Number(move.stats?.total) >= 30) ? "common-reply" : "human-sideline";
     unique.set(continuationKey, {
       id: "lichess-" + continuationKey,
       key: "practice-" + unique.size,
       lineKey: opening.id + ":" + key + ":" + continuationKey,
-      name: "Practical human continuation",
+      name: practiceType === "punish-mistake" ? "Punish a common opponent mistake" :
+        practiceType === "common-reply" ? "Common human reply" : "Practical human sideline",
+      practiceType,
+      opponentMistakes,
       moves: game.pgn(),
       previewFen: preview.fen(),
       moveText: history.map((move, index) => (index % 2 === 0 ? Math.floor(index / 2) + 1 + ". " : "") + (index % 2 === 1 ? " " : "") + move.san).join(" "),
@@ -187,7 +196,11 @@ async function buildLines(opening, variation, key, expectedCount = 50) {
       engineScore: null,
       engineDepth: 0,
       engineBestMove: null,
-      description: "A legal continuation ranked using shared Lichess game frequency and results for the side choosing each move.",
+      description: practiceType === "punish-mistake"
+        ? "A frequent human reply that scores poorly for the opponent, followed by a practical Black response selected from real-game results."
+        : practiceType === "common-reply"
+          ? "A common human continuation with Black's reply selected using practical game results rather than engine preference."
+          : "A less common but legal human continuation, included to prepare for realistic sideline choices.",
       validatedUci: uci,
     });
   }

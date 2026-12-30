@@ -7095,3 +7095,16 @@ button:disabled{filter:saturate(.55)}
   .mw-spectator-coordinate-rank,
   .mw-spectator-coordinate-file { font-size: 9px; }
 }
+
+
+/* Live engine evaluation in the Variation Trainer */
+.mw-drill-eval{display:grid;gap:8px;margin:12px 0 4px;padding:12px 14px;border:1px solid rgba(160,139,220,.28);border-radius:12px;background:linear-gradient(135deg,rgba(31,27,48,.94),rgba(20,29,43,.94));box-shadow:0 8px 22px rgba(0,0,0,.18)}
+.mw-drill-eval-label,.mw-drill-eval-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mw-drill-eval-label span{font-size:10px;font-weight:850;letter-spacing:.13em;color:#b9a9e8}
+.mw-drill-eval-label b{font-size:16px;font-weight:900;color:#f5f1ff;font-variant-numeric:tabular-nums}
+.mw-drill-eval-track{display:flex;width:100%;height:11px;overflow:hidden;border-radius:999px;background:#17151e;box-shadow:inset 0 1px 3px #0008}
+.mw-drill-eval-white{display:block;height:100%;background:linear-gradient(90deg,#f8f7ff,#d9d4eb);transition:width .28s ease}
+.mw-drill-eval-black{display:block;height:100%;background:linear-gradient(90deg,#4b4659,#17151e);transition:width .28s ease}
+.mw-drill-eval-foot{font-size:10px;font-weight:750;letter-spacing:.04em;color:#b8b2c8}
+.mw-drill-eval-foot span:nth-child(2){font-weight:600;letter-spacing:0;text-align:center;opacity:.78}
+@media(max-width:620px){.mw-drill-eval{padding:10px 11px}.mw-drill-eval-foot{font-size:9px}.mw-drill-eval-foot span:nth-child(2){max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
