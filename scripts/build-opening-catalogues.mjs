@@ -200,7 +200,7 @@ async function buildLines(opening, variation, key, expectedCount = 50) {
         ? "A frequent human reply that scores poorly for the opponent, followed by a practical Black response selected from real-game results."
         : practiceType === "common-reply"
           ? "A common human continuation with Black's reply selected using practical game results rather than engine preference."
-          : "A less common but legal human continuation, included to prepare for realistic sideline choices."
+          : "A less common but legal human continuation, included to prepare for realistic sideline choices.",
       validatedUci: uci,
     });
   }
