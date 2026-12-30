@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Chess } from "chess.js";
-import { collectOpeningLineLeaves, getParentOpeningId, playExplorerMove, scoreExplorerMove, scoreOpponentReplyMove, validateOpeningPracticeLines } from "./opening-catalogue.js";
+import { collectOpeningLineLeaves, getParentOpeningId, getParentOpeningIdForSide, playExplorerMove, scoreExplorerMove, scoreOpponentReplyMove, validateOpeningPracticeLines } from "./opening-catalogue.js";
 import { PETROV_VARIATIONS } from "./petrov-variations.js";
 
 const prefix = "1. e4 e5 2. Nf3 Nc6";
@@ -11,6 +11,10 @@ test("groups named opening branches under their parent", () => {
   assert.equal(getParentOpeningId("sicilian-najdorf"), "sicilian");
   assert.equal(getParentOpeningId("sicilian-dragon"), "sicilian");
   assert.equal(getParentOpeningId("sicilian-alapin"), "sicilian");
+  assert.equal(getParentOpeningIdForSide("sicilian-alapin", "White", "Black"), "sicilian-alapin",
+    "Alapin is a White repertoire and must remain separate from the Black Sicilian parent.");
+  assert.equal(getParentOpeningIdForSide("sicilian-najdorf", "Black", "Black"), "sicilian",
+    "Black Sicilian branches should remain grouped under the Black Sicilian parent.");
   assert.equal(getParentOpeningId("french-winawer"), "french");
   assert.equal(getParentOpeningId("caro-advance"), "caro");
   assert.equal(getParentOpeningId("qga"), "queens-gambit");
