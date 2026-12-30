@@ -104,3 +104,14 @@ test("matches ordinary endgame categories using Lichess puzzle tags", () => {
   assert.equal(matchesLichessEndgameTheme(data, oppositeBishopFen, "rookEndgame"), true);
   assert.equal(matchesLichessEndgameTheme(data, oppositeBishopFen, "pawnEndgame"), false);
 });
+
+test("rejects bishop-colour categories when other piece types remain", () => {
+  const mixedPosition = "4b2k/8/8/8/8/8/8/K1BR4 w - - 0 1";
+  const data = { puzzle: { themes: ["endgame", "bishopEndgame"] } };
+  assert.equal(matchesLichessEndgameTheme(data, mixedPosition, "oppositeBishops"), false);
+});
+
+test("requires the official bishopEndgame tag for bishop-colour sub-categories", () => {
+  const data = { puzzle: { themes: ["endgame", "rookEndgame"] } };
+  assert.equal(matchesLichessEndgameTheme(data, oppositeBishopFen, "oppositeBishops"), false);
+});
