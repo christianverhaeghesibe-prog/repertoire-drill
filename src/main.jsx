@@ -3,7 +3,7 @@ import{createKokoroTts,createWebSpeechTts,DEFAULT_KOKORO_MODEL}from"@superactive
 import{createRoot}from"react-dom/client";
 import{Chess}from"chess.js";
 import{validateLichessPuzzle,playLichessPuzzleMove,normalizeLichessBatchPuzzle,getRushPuzzleDifficulty}from"./puzzle-logic.js";
-import{collectOpeningLineLeaves,getParentOpeningId,resolveOpeningLibraryId,validateOpeningPracticeLines}from"./opening-catalogue.js";
+import{collectOpeningLineLeaves,getParentOpeningId,resolveOpeningLibraryId,sameOpeningMoveSequence,validateOpeningPracticeLines}from"./opening-catalogue.js";
 import{getBoardCoordinateLabels}from"./board-coordinates.js";
 import{supabase,supabaseFunctionUrl,supabaseFunctionHeaders}from"./lib/supabase.js";
 import SocialHub from "./SocialHub.jsx";
@@ -1105,7 +1105,7 @@ async function loadOpeningVariationLines(variation,forRepertoire=false){
   if(catalogue?.openingId!==selectedOpening.id||catalogue?.ratingBand!=="all"||!Array.isArray(catalogue.variations)||catalogue.variations.length!==expectedVariationCount)throw Error("The prepared catalogue for "+selectedOpening.name+" is incomplete.");
   const prepared=catalogue.variations.find((entry,index)=>String(entry.key??index)===String(variation.key));
   const expectedLines=selectedOpening.id==="petrov"?20:10;
-  if(!prepared||prepared.moves!==variation.moves||!Array.isArray(prepared.lines)||prepared.lines.length!==expectedLines)throw Error("This variation does not have exactly "+expectedLines+" prepared practice lines.");
+  if(!prepared||!sameOpeningMoveSequence(prepared.moves,variation.moves)||!Array.isArray(prepared.lines)||prepared.lines.length!==expectedLines)throw Error("This variation does not have exactly "+expectedLines+" prepared practice lines.");
   const validation=validateOpeningPracticeLines(prepared.lines,variation.moves,expectedLines);
   if(!validation.valid)throw Error("The prepared catalogue failed legal-line validation: "+validation.reason);
   const reviews=practiceLineReviews||{};
