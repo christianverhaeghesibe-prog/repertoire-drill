@@ -53,9 +53,21 @@ export function scoreExplorerMove(move, mover = "w") {
   return { total, moverWinRate, performance, practicalScore };
 }
 
+/** Score a frequent opponent reply more highly when it performs poorly for the side choosing it. */
+export function scoreOpponentReplyMove(move, mover = "w") {
+  const base = scoreExplorerMove(move, mover);
+  if (!base.total) return { ...base, opponentMistakeScore: Number.NEGATIVE_INFINITY };
+  const confidence = Math.min(1, Math.log1p(base.total) / Math.log1p(500));
+  const opponentMistakeScore = Math.log1p(base.total) * 2.2 +
+    (0.5 - base.moverWinRate) * 2.4 * confidence;
+  return { ...base, opponentMistakeScore };
+}
+
 /**
  * Collect distinct four-ply continuations. Stats are injected so this can be tested
  * offline; every candidate is replayed through chess.js before it is accepted.
+ * Optional opponentMistakeTurns ranks those plies by frequency plus poor results
+ * for the player making the reply, surfacing practical mistakes to punish.
  */
 export async function collectOpeningLineLeaves(variationPgn, getStats, delay = () => Promise.resolve(), options = {}) {
   const base = new Chess();
@@ -79,8 +91,16 @@ export async function collectOpeningLineLeaves(variationPgn, getStats, delay = (
     const mover = new Chess(fen).turn();
     const candidates = (data.moves || [])
       .filter(move => move?.uci && moveCount(move) > 0)
-      .map(move => ({ ...move, ...scoreExplorerMove(move, mover) }))
-      .sort((a, b) => b.practicalScore - a.practicalScore || b.total - a.total)
+      .map(move => {
+        const favorOpponentMistakes = Array.isArray(options.opponentMistakeTurns) &&
+          options.opponentMistakeTurns.includes(depth);
+        const scored = favorOpponentMistakes
+          ? scoreOpponentReplyMove(move, mover)
+          : scoreExplorerMove(move, mover);
+        return { ...move, ...scored, selectionScore: favorOpponentMistakes
+          ? scored.opponentMistakeScore : scored.practicalScore };
+      })
+      .sort((a, b) => b.selectionScore - a.selectionScore || b.total - a.total)
       .slice(0, branchPlan[depth] || branchLimit);
 
     for (const candidate of candidates) {
