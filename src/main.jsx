@@ -978,7 +978,7 @@ useEffect(()=>{if(!cloudReady||!authorized||!authSession?.user?.id)return;supaba
 async function loadEndgamePuzzle(theme=endgameTheme){
  const request=++endgameLoadSequence.current;
  const bishopColourFilter=theme==="oppositeBishops"||theme==="sameBishops";
- const feedTheme=bishopColourFilter?"endgame":theme;
+ const feedTheme=bishopColourFilter?"bishopEndgame":theme;
  setEndgameBusy(true);
  setEndgamePuzzle(null);
  setEndgameDone(false);
