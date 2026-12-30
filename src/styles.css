@@ -7660,3 +7660,194 @@ body{background:var(--zh-ui-bg)!important;color:var(--zh-ui-ink)}
  .app-shell .page-content button,.app-shell .topbar button,.app-shell .mw-sidebar-group>button,
  .app-shell .zh-topic-card{transition:none!important}
 }
+
+
+/* ZeroHeroChess green refresh — Kick-inspired palette and 8pt rhythm.
+   UI shell and shared surfaces only. Chessboard, squares, pieces, coordinates
+   and board interaction styles are intentionally excluded. */
+:root{
+  --zh-space-1:8px;--zh-space-2:16px;--zh-space-3:24px;
+  --zh-space-4:32px;--zh-space-5:40px;--zh-space-6:48px;
+  --zh-green:#53fc18;--zh-green-hover:#43dc10;--zh-green-soft:#eaffdf;
+  --zh-green-ink:#183b12;--zh-ui-bg:#f5f7f5;--zh-ui-panel:#fff;
+  --zh-ui-ink:#171c19;--zh-ui-muted:#68736b;--zh-ui-border:#e1e8e2;
+  --zh-ui-shadow:0 2px 4px rgba(13,31,17,.025),0 10px 28px rgba(13,31,17,.045);
+}
+body,.app-shell,.app-shell .main-area{background:var(--zh-ui-bg)!important;color:var(--zh-ui-ink)!important}
+.app-shell .sidebar{
+ background:#101711!important;color:#f2f7f2!important;
+ border-right:1px solid #263329!important;
+ box-shadow:8px 0 28px rgba(9,24,12,.09)!important;
+ padding:24px 16px 16px!important
+}
+.app-shell .brand{padding:8px 8px 24px!important}
+.app-shell .brand-mark{
+ background:var(--zh-green)!important;color:#10200c!important;
+ border-radius:12px!important;box-shadow:0 5px 18px rgba(83,252,24,.16)!important
+}
+.app-shell .brand b{color:#f4faf4!important;letter-spacing:-.4px!important}
+.app-shell .brand b span{color:var(--zh-green)!important}
+.app-shell .brand small,.app-shell .player-card small{color:#9ba99d!important}
+.app-shell .player-card,.app-shell .mw-sidebar-coach,.app-shell .source-card{
+ background:#19231b!important;border:1px solid #2b3a2e!important;
+ border-radius:12px!important;padding:16px!important
+}
+.app-shell .player-card b,.app-shell .mw-sidebar-coach>b{color:#f4faf4!important}
+.app-shell .mw-sidebar-groups{gap:24px!important;padding:0 2px 16px!important}
+.app-shell .mw-sidebar-group{gap:8px!important}
+.app-shell .mw-sidebar-group>small{
+ color:#829486!important;font-size:10px!important;font-weight:750!important;
+ letter-spacing:1.35px!important;padding:0 12px 8px!important
+}
+.app-shell .mw-sidebar-group>button{
+ min-height:44px!important;padding:10px 12px!important;gap:12px!important;
+ border:1px solid transparent!important;border-radius:10px!important;
+ background:transparent!important;color:#c1cec3!important;
+ transition:background-color 200ms ease,border-color 200ms ease,color 200ms ease,transform 200ms ease!important
+}
+.app-shell .mw-sidebar-group>button:hover{
+ background:#1e2b20!important;border-color:#314633!important;color:#fff!important
+}
+.app-shell .mw-sidebar-group>button.nav-active{
+ background:rgba(83,252,24,.12)!important;border-color:rgba(83,252,24,.26)!important;
+ color:#f4fff0!important;box-shadow:inset 3px 0 var(--zh-green)!important
+}
+.app-shell .mw-sidebar-group>button.nav-active>svg{color:var(--zh-green)!important}
+.app-shell .mw-sidebar-group>button>svg{color:#91a294!important}
+.app-shell .sidebar-bottom{border-top:1px solid #2a382c!important;padding-top:16px!important}
+.app-shell .mw-sidebar-coach>small,.app-shell .source-card p b{color:var(--zh-green)!important}
+.app-shell .mw-sidebar-coach>button,.app-shell .source-card button{
+ background:#233323!important;border:1px solid #3c573b!important;color:#d9fbd0!important;border-radius:9px!important
+}
+.app-shell .source-card>small,.app-shell .source-card p{color:#aab8ac!important}
+.app-shell .privacy{color:#87968a!important}
+.app-shell .main-area{min-width:0!important}
+.app-shell .topbar{
+ min-height:64px!important;background:rgba(255,255,255,.94)!important;
+ border-bottom:1px solid var(--zh-ui-border)!important;
+ box-shadow:0 1px 0 rgba(17,35,20,.02)!important;backdrop-filter:blur(16px)!important
+}
+.app-shell .breadcrumbs{color:#849087!important;letter-spacing:.5px!important}
+.app-shell .breadcrumbs b{color:#202a22!important}
+.app-shell .sidebar-toggle,.app-shell .mw-admin-login-icon{
+ background:#fff!important;border:1px solid var(--zh-ui-border)!important;
+ border-radius:10px!important;color:#435047!important
+}
+.app-shell .page-content{
+ max-width:1600px!important;margin:0 auto!important;
+ padding:32px clamp(16px,3vw,48px) 64px!important;color:var(--zh-ui-ink)!important
+}
+.app-shell .page-content>.page-heading,.app-shell .page-content>.mw-page-hero{
+ padding:0 0 24px!important;margin:0 0 32px!important;border-bottom:1px solid var(--zh-ui-border)!important
+}
+.app-shell .mw-page-hero>div>small{
+ color:#68806c!important;font-size:10px!important;font-weight:750!important;letter-spacing:1.4px!important
+}
+.app-shell .mw-page-hero h1{
+ color:#172019!important;font-size:clamp(28px,3vw,40px)!important;
+ line-height:1.12!important;font-weight:800!important;letter-spacing:-1.6px!important
+}
+.app-shell .mw-page-hero p{color:#68756b!important;font-size:14px!important;line-height:1.7!important}
+.app-shell .section-title{margin:32px 0 16px!important}
+.app-shell .section-title h2{color:#202a22!important;font-size:20px!important;font-weight:760!important;letter-spacing:-.65px!important}
+.app-shell .section-title small{color:#78857b!important}
+.app-shell .page-content .card,.app-shell .page-content section.card,
+.app-shell .page-content article.card,.app-shell .page-content .stat{
+ background:var(--zh-ui-panel)!important;border:1px solid var(--zh-ui-border)!important;
+ border-radius:14px!important;box-shadow:var(--zh-ui-shadow)!important
+}
+.app-shell .page-content .card h2,.app-shell .page-content .card h3,
+.app-shell .page-content .card h4,.app-shell .page-content article.card h2,
+.app-shell .page-content article.card h3{color:#202a22!important;letter-spacing:-.35px!important}
+.app-shell .page-content .card p,.app-shell .page-content .card .micro,
+.app-shell .page-content .muted{color:#68756b!important}
+.app-shell .page-content .primary,.app-shell .page-content button.primary{
+ background:var(--zh-green)!important;border:1px solid var(--zh-green)!important;
+ color:#10200c!important;border-radius:10px!important;font-weight:750!important;
+ box-shadow:0 3px 10px rgba(54,180,22,.15)!important
+}
+.app-shell .page-content .primary:hover,.app-shell .page-content button.primary:hover{
+ background:var(--zh-green-hover)!important;border-color:var(--zh-green-hover)!important;
+ box-shadow:0 6px 16px rgba(54,180,22,.22)!important
+}
+.app-shell .page-content button.chip,.app-shell .page-content .chip,
+.app-shell .page-content .btn-light{
+ background:#fff!important;border:1px solid #dfe7df!important;color:#48564b!important;border-radius:9px!important
+}
+.app-shell .page-content button.chip.active,.app-shell .page-content .chip.active{
+ background:var(--zh-green-soft)!important;border-color:#c8edbb!important;color:#285d1c!important
+}
+.app-shell .page-content input,.app-shell .page-content select,.app-shell .page-content textarea{
+ background:#fff!important;border:1px solid #dfe7df!important;border-radius:9px!important;color:#202a22!important
+}
+.app-shell .page-content input:focus,.app-shell .page-content select:focus,
+.app-shell .page-content textarea:focus{
+ border-color:#79d95a!important;box-shadow:0 0 0 3px rgba(83,252,24,.18)!important;outline:0!important
+}
+.app-shell .page-content button:not(:disabled),.app-shell .topbar button,
+.app-shell .mw-sidebar-group>button,.app-shell .page-content .card[role="button"],
+.app-shell .page-content article[role="button"]{
+ transition:background-color 200ms ease,border-color 200ms ease,color 200ms ease,
+ box-shadow 200ms ease,transform 200ms ease!important
+}
+.app-shell .page-content button:not(:disabled):active,
+.app-shell .topbar button:active,.app-shell .mw-sidebar-group>button:active{
+ transform:translateY(1px)!important
+}
+.app-shell .page-content button:focus-visible,.app-shell .topbar button:focus-visible,
+.app-shell .mw-sidebar-group>button:focus-visible,
+.app-shell .page-content .card[role="button"]:focus-visible,
+.app-shell .page-content article[role="button"]:focus-visible{
+ outline:2px solid #43c91a!important;outline-offset:3px!important;
+ box-shadow:0 0 0 4px rgba(83,252,24,.14)!important
+}
+.app-shell .page-content .card[role="button"]:hover,
+.app-shell .page-content article[role="button"]:hover,
+.app-shell .page-content .zh-library-opening-card:hover,
+.app-shell .page-content .zh-opening-line-card:hover,
+.app-shell .page-content .mw-upcoming-task:hover{
+ border-color:#bde8ae!important;box-shadow:0 12px 30px rgba(20,50,24,.09)!important;transform:translateY(-2px)!important
+}
+.app-shell .mw-home-hero{
+ background:linear-gradient(125deg,#101b13 0%,#1b2c1d 58%,#263d27 100%)!important;
+ border:1px solid #344d35!important;border-radius:20px!important;
+ box-shadow:0 18px 44px rgba(15,35,17,.16)!important
+}
+.app-shell .mw-home-hero .mw-home-wordmark,.app-shell .mw-home-hero h1{color:#f7fff5!important}
+.app-shell .mw-home-hero .mw-home-kicker{color:var(--zh-green)!important;letter-spacing:1.5px!important}
+.app-shell .mw-home-hero h1{letter-spacing:-1.7px!important}
+.app-shell .mw-home-hero h1 em{color:var(--zh-green)!important}
+.app-shell .mw-home-hero .mw-home-description{color:#c6d3c7!important}
+.app-shell .mw-home-hero .mw-home-primary{
+ background:var(--zh-green)!important;border:1px solid var(--zh-green)!important;
+ color:#10200c!important;border-radius:10px!important;font-weight:750!important
+}
+.app-shell .zh-home-topics-heading h2{color:#202a22!important;font-weight:780!important;letter-spacing:-.8px!important}
+.app-shell .zh-home-topics-heading small{color:#738276!important;letter-spacing:1.4px!important}
+.app-shell .zh-topic-card{
+ border:1px solid rgba(255,255,255,.2)!important;border-radius:16px!important;
+ box-shadow:0 8px 24px rgba(14,32,16,.14)!important;
+ transition:transform 200ms ease,box-shadow 200ms ease,border-color 200ms ease!important
+}
+.app-shell .zh-topic-card:hover{
+ transform:translateY(-3px)!important;box-shadow:0 16px 34px rgba(14,32,16,.2)!important;
+ border-color:rgba(83,252,24,.55)!important
+}
+.app-shell .zh-topic-card-content b{font-weight:780!important;letter-spacing:-.35px!important}
+.app-shell .zh-topic-card-content em{color:var(--zh-green)!important}
+@media(max-width:900px){
+ .app-shell .page-content{padding:24px 16px 48px!important}
+ .app-shell .mw-sidebar-groups{gap:16px!important}
+}
+@media(max-width:620px){
+ .app-shell .topbar{min-height:56px!important;height:auto!important;padding:8px 12px!important}
+ .app-shell .page-content{padding:16px 12px calc(32px + env(safe-area-inset-bottom))!important}
+ .app-shell .mw-page-hero{padding-bottom:16px!important;margin-bottom:24px!important}
+ .app-shell .mw-page-hero h1{font-size:clamp(25px,7vw,32px)!important}
+ .app-shell .page-content .card{border-radius:12px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .app-shell .page-content button,.app-shell .topbar button,.app-shell .mw-sidebar-group>button,
+ .app-shell .zh-topic-card{transition:none!important;transform:none!important}
+}
+/* Chessboard and piece styles remain unchanged. */
