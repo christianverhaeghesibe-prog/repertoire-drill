@@ -91,7 +91,7 @@ export function scoreOpponentReplyMove(move, mover = "w") {
 
 /** Stable position key: board, side to move, castling rights and en-passant square. */
 export function openingPreferenceKey(openingId, fen) {
-  const position = String(fen || "").trim().split(/\\s+/).slice(0, 4).join(" ");
+  const position = String(fen || "").trim().split(/\s+/).slice(0, 4).join(" ");
   return String(openingId || "") + "::" + position;
 }
 
