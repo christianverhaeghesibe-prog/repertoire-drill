@@ -211,3 +211,175 @@ body{color:var(--zh-kick-white)!important}
 @media(prefers-reduced-motion:reduce){
  .app-shell *, .app-shell *:before,.app-shell *:after{transition-duration:.01ms!important;animation-duration:.01ms!important}
 }
+
+
+/* Workspace panel language — consistent frames across every hub section.
+   The board surface and chess-piece artwork remain intentionally untouched. */
+.app-shell .mw-sidebar-group>button[aria-current="page"],
+.app-shell .mw-sidebar-group>button.nav-active{
+  background:var(--zh-kick-green)!important;
+  color:#071006!important;
+  border:1px solid var(--zh-kick-green)!important;
+  box-shadow:0 0 0 1px rgba(83,252,24,.12),0 4px 14px rgba(83,252,24,.10)!important;
+  font-weight:800!important;
+}
+.app-shell .mw-sidebar-group>button[aria-current="page"] svg,
+.app-shell .mw-sidebar-group>button.nav-active svg{color:#071006!important}
+.app-shell .mw-sidebar-group>button[aria-current="page"] span,
+.app-shell .mw-sidebar-group>button.nav-active span{color:#071006!important}
+
+/* Reusable frame treatment for cards and section panels throughout the app. */
+.app-shell .page-content .card,
+.app-shell .page-content .mw-repertoire-section,
+.app-shell .page-content .mw-blunder-workspace,
+.app-shell .page-content .zh-analysis-workspace,
+.app-shell .page-content .mw-rush-dedicated-panel,
+.app-shell .page-content .mw-rush-side-panel,
+.app-shell .page-content .mw-opening-drill-board-panel,
+.app-shell .page-content .mw-preferred-move-panel,
+.app-shell .page-content .mw-puzzle-elo-panel,
+.app-shell .page-content .mw-unlimited-board-card,
+.app-shell .page-content .mw-coach-voice-panel,
+.app-shell .page-content .mw-coach-movement-panel,
+.app-shell .page-content .mw-coach-settings,
+.app-shell .page-content .mw-calendar-card,
+.app-shell .page-content .mw-planner-editor,
+.app-shell .page-content .mw-planner-upcoming,
+.app-shell .page-content .mw-planner-notifications,
+.app-shell .page-content .mw-profile-panel,
+.app-shell .page-content .mw-customisation-card,
+.app-shell .page-content .board-studio-card,
+.app-shell .page-content .mw-board-effects-card,
+.app-shell .page-content .mw-tour-card,
+.app-shell .page-content .zh-library-opening-card,
+.app-shell .page-content .zh-repertoire-opening-card,
+.app-shell .page-content .zh-repertoire-line-card,
+.app-shell .page-content .zh-opening-variation-card,
+.app-shell .page-content .zh-opening-line-card,
+.app-shell .page-content .mw-world-bracket,
+.app-shell .page-content .mw-world-players,
+.app-shell .page-content .mw-world-empty,
+.app-shell .page-content .mw-my-games-card,
+.app-shell .page-content .import-card,
+.app-shell .page-content .endgame-study-card,
+.app-shell .page-content .endgame-principles,
+.app-shell .page-content .middlegame-study,
+.app-shell .page-content .middle-opening-picker,
+.app-shell .page-content .puzzle-mode-card,
+.app-shell .page-content .puzzle-category-card,
+.app-shell .page-content .puzzle-board-card,
+.app-shell .page-content .puzzle-info,
+.app-shell .page-content .zh-coach-hero,
+.app-shell .page-content .zh-coach-chat,
+.app-shell .page-content .zh-coach-focus,
+.app-shell .page-content .zh-coach-skills,
+.app-shell .page-content .zh-coach-next,
+.app-shell .page-content .zh-coach-recent,
+.app-shell .page-content .mw-auth-card,
+.app-shell .page-content .progress-note{
+  background:#14171A!important;
+  border:1px solid #24272C!important;
+  border-radius:10px!important;
+  color:#fff!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.20)!important;
+  min-width:0!important;
+}
+.app-shell .page-content .mw-repertoire-section,
+.app-shell .page-content .mw-blunder-workspace,
+.app-shell .page-content .zh-analysis-workspace{
+  padding:clamp(12px,1.8vw,22px)!important;
+}
+.app-shell .page-content .card>h2,
+.app-shell .page-content .card>h3,
+.app-shell .page-content .card>h4,
+.app-shell .page-content [class*="-card"] h2,
+.app-shell .page-content [class*="-card"] h3,
+.app-shell .page-content [class*="-panel"] h2,
+.app-shell .page-content [class*="-panel"] h3,
+.app-shell .page-content .mw-repertoire-section-head h2,
+.app-shell .page-content .zh-analysis-section-head h2{
+  color:#fff!important;
+}
+.app-shell .page-content .card p,
+.app-shell .page-content [class*="-card"] p,
+.app-shell .page-content [class*="-panel"] p,
+.app-shell .page-content .mw-repertoire-section p{
+  color:var(--zh-kick-muted)!important;
+}
+.app-shell .page-content .zh-library-opening-card,
+.app-shell .page-content .zh-repertoire-opening-card,
+.app-shell .page-content .zh-repertoire-line-card,
+.app-shell .page-content .zh-opening-variation-card,
+.app-shell .page-content .puzzle-mode-card,
+.app-shell .page-content .puzzle-category-card,
+.app-shell .page-content .mw-calendar-card,
+.app-shell .page-content .mw-planner-upcoming,
+.app-shell .page-content .mw-planner-notifications,
+.app-shell .page-content .mw-tour-card{
+  transition:background-color 200ms ease,border-color 200ms ease,box-shadow 200ms ease,transform 200ms ease!important;
+}
+.app-shell .page-content .zh-library-opening-card:hover,
+.app-shell .page-content .zh-repertoire-opening-card:hover,
+.app-shell .page-content .zh-repertoire-line-card:hover,
+.app-shell .page-content .zh-opening-variation-card:hover,
+.app-shell .page-content .puzzle-mode-card:hover,
+.app-shell .page-content .puzzle-category-card:hover,
+.app-shell .page-content .mw-calendar-card:hover,
+.app-shell .page-content .mw-planner-upcoming:hover,
+.app-shell .page-content .mw-planner-notifications:hover,
+.app-shell .page-content .mw-tour-card:hover{
+  border-color:rgba(83,252,24,.68)!important;
+  box-shadow:0 10px 26px rgba(0,0,0,.28),0 0 0 1px rgba(83,252,24,.08)!important;
+  transform:translateY(-2px);
+}
+.app-shell .page-content .active,
+.app-shell .page-content [aria-pressed="true"],
+.app-shell .page-content [aria-selected="true"]{
+  border-color:var(--zh-kick-green)!important;
+}
+.app-shell .page-content .tag,
+.app-shell .page-content .eyebrow,
+.app-shell .page-content .section-kicker,
+.app-shell .page-content .mw-repertoire-section-head small,
+.app-shell .page-content .zh-analysis-section-head small{
+  color:var(--zh-kick-green)!important;
+}
+.app-shell .page-content .stat,
+.app-shell .page-content .mw-opening-master-line,
+.app-shell .page-content .zh-opening-master-line,
+.app-shell .page-content .mw-blunder-move-panel,
+.app-shell .page-content .zh-analysis-engine-panel,
+.app-shell .page-content .mw-blunder-move-panel-head{
+  background:#191B1F!important;
+  border:1px solid #24272C!important;
+  border-radius:9px!important;
+  color:#fff!important;
+}
+.app-shell .page-content .mw-repertoire-section-head,
+.app-shell .page-content .zh-analysis-section-head,
+.app-shell .page-content .mw-planner-section-head{
+  color:#fff!important;
+  border-color:#24272C!important;
+}
+.app-shell .page-content .mw-repertoire-section-head h2,
+.app-shell .page-content .zh-analysis-section-head h2,
+.app-shell .page-content .mw-planner-section-head h2{color:#fff!important}
+.app-shell .page-content .mw-repertoire-section-head p,
+.app-shell .page-content .zh-analysis-section-head p{color:var(--zh-kick-muted)!important}
+
+@media(max-width:760px){
+ .app-shell .page-content .mw-repertoire-section,
+ .app-shell .page-content .mw-blunder-workspace,
+ .app-shell .page-content .zh-analysis-workspace{padding:12px!important}
+ .app-shell .page-content .card,
+ .app-shell .page-content [class*="-card"],
+ .app-shell .page-content [class*="-panel"]{min-width:0!important;max-width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+ .app-shell .page-content .zh-library-opening-card,
+ .app-shell .page-content .zh-repertoire-opening-card,
+ .app-shell .page-content .zh-repertoire-line-card,
+ .app-shell .page-content .zh-opening-variation-card,
+ .app-shell .page-content .puzzle-mode-card,
+ .app-shell .page-content .puzzle-category-card{transition:none!important}
+}
