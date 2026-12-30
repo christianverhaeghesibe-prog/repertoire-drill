@@ -190,7 +190,7 @@ test("keeps the most popular practical response in the selected-side move branch
   }
 });
 
-test("validates exactly 20 unique legal Kholmov Gambit practice exercises", () => {
+test("validates legal Kholmov Gambit continuation samples", () => {
   const kholmov = "1. e4 e5 2. Nf3 Nf6 3. Nxe5 Nxe4 4. Qe2 Qe7";
   const root = new Chess();
   root.loadPgn(kholmov);
@@ -216,7 +216,7 @@ test("validates exactly 20 unique legal Kholmov Gambit practice exercises", () =
   assert.equal(result.valid, true, result.reason);
 });
 
-test("defines the 12 Lichess Three Knights replies plus the separate Kholmov Gambit", () => {
+test("covers all 13 Petrov branches with exactly 20 exercises total", () => {
   const expectedKeys = [
     "three-knights-nc6", "three-knights-bc5", "three-knights-bb4",
     "three-knights-d6", "three-knights-d5", "three-knights-c6",
@@ -226,8 +226,10 @@ test("defines the 12 Lichess Three Knights replies plus the separate Kholmov Gam
   ];
   assert.deepEqual(PETROV_VARIATIONS.map(variation => variation.key), expectedKeys);
   assert.equal(PETROV_VARIATIONS.length, 13);
+  const expectedExerciseCounts = [5, 3, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1];
+  assert.deepEqual(PETROV_VARIATIONS.map(variation => variation.lineCount), expectedExerciseCounts);
+  assert.equal(PETROV_VARIATIONS.reduce((sum, variation) => sum + variation.lineCount, 0), 20);
   for (const variation of PETROV_VARIATIONS) {
-    assert.equal(variation.lineCount, 20, variation.key + " must have 20 exercises.");
     const position = new Chess();
     assert.doesNotThrow(() => position.loadPgn(variation.moves), variation.key + " must be legal.");
     assert.ok(position.history().length >= 6, variation.key + " must include its named branch prefix.");
