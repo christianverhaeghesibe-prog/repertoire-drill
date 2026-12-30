@@ -251,11 +251,12 @@ function Board({fen,onMove,disabled=false,orientation="Black",arrows=[],onDouble
   const fromPos=squarePosition(movingPiece.from),toPos=squarePosition(movingPiece.to);
   animatedStyle={left:(fromPos.x-.5)*12.5+"%",top:(fromPos.y-.5)*12.5+"%",transform:movingPiece.stage===1?"translate3d("+((toPos.x-fromPos.x)*100)+"%,"+((toPos.y-fromPos.y)*100)+"%,0)":"translate3d(0,0,0)"};
  }
- return <div className="board-wrap" onContextMenu={event=>event.preventDefault()}>
-  <div className="board-draw-tools">
-   <button type="button" className={drawMode?"active":""} title={drawMode?"Exit arrow drawing":"Draw arrows"} aria-label="Toggle arrow drawing" onClick={()=>{setDrawMode(value=>!value);setDrawSource(null)}}><ArrowRight size={15}/><span>{drawMode?"Drawing":"Arrows"}</span></button>
-   {(userArrows.length>0||userCircles.length>0||drawSource)&&<button type="button" title="Clear drawn arrows and circles" onClick={()=>{setUserArrows([]);setUserCircles([]);setDrawSource(null)}}><X size={14}/><span>Clear</span></button>}
+ return <div className="board-layout" onContextMenu={event=>event.preventDefault()}>
+  <div className="board-draw-tools" role="toolbar" aria-label="Board annotation tools">
+   <button type="button" className={drawMode?"active":""} title={drawMode?"Exit arrow drawing":"Draw arrows"} aria-label={drawMode?"Exit arrow drawing mode":"Draw arrows"} aria-pressed={drawMode} onClick={()=>{setDrawMode(value=>!value);setDrawSource(null)}}><ArrowRight size={15}/><span>{drawMode?"Drawing":"Draw arrows"}</span></button>
+   {(userArrows.length>0||userCircles.length>0||drawSource)&&<button type="button" title="Clear drawn arrows and circles" aria-label="Clear drawn arrows and circles" onClick={()=>{setUserArrows([]);setUserCircles([]);setDrawSource(null)}}><X size={14}/><span>Clear</span></button>}
   </div>
+  <div className="board-wrap">
   <div className={"board"+(flipped?" flipped":"")}>{squares}</div>
   {movingPiece&&<div className={"board-animation-layer"+(flipped?" flipped":"")} aria-hidden="true"><div className={"board-animation-piece mw-animation-"+effects.speed} style={animatedStyle}><ChessPiece type={movingPiece.piece} pieceStyle={pieceStyle} className={movingPiece.color==="w"?"white-piece":"black-piece"}/></div></div>}
   {(allArrows.length>0||userCircles.length>0)&&<svg className={"board-arrows"+(flipped?" flipped":"")} viewBox="0 0 8 8" preserveAspectRatio="none" aria-label="Move arrows and board annotations">
@@ -263,6 +264,7 @@ function Board({fen,onMove,disabled=false,orientation="Black",arrows=[],onDouble
    {userCircles.map(square=>{const p=squarePosition(square);return <circle key={"circle-"+square} cx={p.x} cy={p.y} r=".43" fill="none" stroke="#e1a62f" strokeWidth=".09" opacity=".95"/>})}
    {allArrows.map((arrow,index)=>{const a=squarePosition(arrow.from),b=squarePosition(arrow.to),selected=index===0&&arrow.kind==="selected",color=selected?"#6f9f73":index%2?"#2786c7":"#e1a62f";return <g key={index}>{selected&&<rect x={a.x-.5} y={a.y-.5} width="1" height="1" rx=".04" fill="#6f9f73" opacity=".24"/>}<line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={color} strokeWidth={selected?".13":arrow.kind==="best"?".095":".11"} strokeLinecap="round" opacity={selected?".78":".78"} markerEnd={"url(#move-arrow-"+arrowId+")"}/></g>})}
   </svg>}
+  </div>
  </div>;
 }
 
