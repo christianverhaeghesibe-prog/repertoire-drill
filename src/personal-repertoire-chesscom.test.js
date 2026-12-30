@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildChessComPersonalRepertoire, getSavedChessComPersonalRepertoireIds } from "./personal-repertoire.js";
+import { buildChessComPersonalRepertoire, getSavedChessComPersonalRepertoireIds, getSavedChessComPersonalRepertoireLines } from "./personal-repertoire.js";
 const whiteWin=`[Event "Live Chess"]
 [Site "Chess.com"]
 [Date "2026.12.01"]
@@ -56,4 +56,20 @@ test("normalizes saved Chess.com line IDs for visible added-state checks",()=>{
  assert.equal(ids.has("chesscom-personal-italian-abc"),true);
  assert.equal(ids.has("chesscom-personal-sicilian-def"),true);
  assert.equal(ids.has("other-opening"),false);
+});
+
+test("collects only saved playable Chess.com lines and respects the selected side",()=>{
+ const repertoire=[
+  {id:"library-chesscom-personal-italian-white",colour:"White",moves:whiteWin},
+  {id:"library-chesscom-personal-italian-black",colour:"Black",moves:blackLoss},
+  {id:"library-other-opening",colour:"White",moves:whiteWin},
+  {id:"library-chesscom-personal-empty",colour:"White",moves:""},
+ ];
+ assert.deepEqual(getSavedChessComPersonalRepertoireLines(repertoire).map(item=>item.id),[
+  "library-chesscom-personal-italian-white",
+  "library-chesscom-personal-italian-black",
+ ]);
+ assert.deepEqual(getSavedChessComPersonalRepertoireLines(repertoire,"White").map(item=>item.id),[
+  "library-chesscom-personal-italian-white",
+ ]);
 });
