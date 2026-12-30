@@ -13,6 +13,13 @@ export const OPENING_PARENT_IDS = Object.freeze({
   "four-knights-english": "english",
 });
 
+/** Resolve a saved repertoire line to its exact library opening, not its parent family. */
+export function resolveOpeningLibraryId(openingId, openingIds = []) {
+  const id = String(openingId || "").replace(/^library-/, "");
+  return [...openingIds].sort((a, b) => String(b).length - String(a).length)
+    .find(candidate => id === candidate || id.startsWith(candidate + "-")) || null;
+}
+
 export function getParentOpeningId(openingId) {
   const id = String(openingId || "").replace(/^library-/, "");
   return OPENING_PARENT_IDS[id] || id;
