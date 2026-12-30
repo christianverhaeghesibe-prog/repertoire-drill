@@ -7997,3 +7997,124 @@ html body #root .app-shell .puzzle-all-themes select{
 @media(prefers-reduced-motion:reduce){
   html body #root .app-shell .puzzle-mode-card{transition:none!important}
 }
+
+
+/* ZeroHeroChess production theme correction.
+   This final layer intentionally supersedes legacy violet theme rules above.
+   Chessboard squares, coordinates, pieces and board geometry are not targeted. */
+:root{
+  --zh-readable-primary:#fff;
+  --zh-readable-secondary:#d3d9e3;
+  --zh-readable-muted:#a8b3cf;
+  --zh-readable-accent:#53fc18;
+  --zh-purple:#53fc18;
+  --zh-purple-bright:#53fc18;
+  --zh-purple-soft:rgba(83,252,24,.12);
+  --zh-purple-border:#24272c;
+}
+html body #root .app-shell,
+html body #root .app-shell .main-area,
+html body #root .app-shell .page-content,
+html body #root .app-shell .page-content-puzzles,
+html body #root .app-shell.opening-drill-mode .mw-opening-drill-page{
+  background:#0b0e0f!important;
+  color:#fff!important;
+}
+html body #root .app-shell .page-content :is(
+  .card,.stat,.panel,.mw-panel,.mw-section,.mw-feature-card,.mw-info-card,
+  .mw-profile-panel,.mw-customisation-card,.puzzle-section-card,.opening-card,
+  .opening-line,.side-preview,.mw-repertoire-section,.mw-blunder-workspace,
+  .zh-analysis-workspace,.mw-rush-dedicated-panel,.mw-rush-side-panel,
+  .mw-opening-drill-board-panel,.mw-opening-drill-coach,.mw-preferred-move-panel,
+  .mw-puzzle-elo-panel,.mw-unlimited-board-card,.mw-coach-voice-panel,
+  .mw-coach-movement-panel,.mw-coach-settings,.mw-calendar-card,
+  .mw-planner-editor,.mw-planner-upcoming,.mw-planner-notifications,
+  .mw-customisation-card,.board-studio-card,.mw-board-effects-card,.mw-tour-card,
+  .zh-library-opening-card,.zh-repertoire-opening-card,.zh-repertoire-line-card,
+  .zh-opening-variation-card,.zh-opening-line-card,.mw-world-bracket,
+  .mw-world-players,.mw-world-empty,.mw-my-games-card,.import-card,
+  .endgame-study-card,.endgame-principles,.middlegame-study,.middle-opening-picker,
+  .puzzle-mode-card,.puzzle-category-card,.puzzle-board-card,.puzzle-info,
+  .zh-coach-hero,.zh-coach-chat,.zh-coach-focus,.zh-coach-skills,.zh-coach-next,
+  .zh-coach-recent,.mw-auth-card,.progress-note,.zh-opening-master-line
+){
+  background:#14171a!important;
+  border-color:#24272c!important;
+  color:#fff!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.2)!important;
+}
+html body #root .app-shell .page-content :is(
+  .section-title,.mw-coach-section-head,.mw-planner-section-head,
+  .mw-repertoire-section-head,.mw-world-section-head,.mw-online-section-heading,
+  .puzzle-section-heading,.zh-library-carousel-head,.zh-analysis-section-head,
+  .zh-analysis-engine-head
+){
+  background:#14171a!important;
+  border:1px solid #24272c!important;
+  border-left:3px solid #53fc18!important;
+  border-radius:10px!important;
+  box-shadow:none!important;
+}
+html body #root .app-shell .page-content :is(
+  h1,h2,h3,h4,h5,h6,.card-title b,.section-title b
+){color:#fff!important}
+html body #root .app-shell .page-content :is(
+  p,li,small,.micro,.muted,.hint,.helper-text,.description,.subtext,.caption,
+  .empty-state,.form-hint,.stat>small,.card small
+){color:#a8b3cf!important}
+html body #root .app-shell .page-content :is(.eyebrow,.card-title>small,.section-title>small,
+.page-heading>div>small,.mw-section-kicker,.mw-kicker){color:#53fc18!important}
+html body #root .app-shell .page-content :is(input,select,textarea){
+  color:#fff!important;background:#0b0e0f!important;border-color:#30363d!important;
+}
+html body #root .app-shell .page-content :is(input,select,textarea):focus-visible{
+  outline:2px solid #53fc18!important;border-color:#53fc18!important;
+}
+html body #root .app-shell .page-content :is(.notice,.callout,.status-message){
+  background:#18251a!important;border-color:#385333!important;color:#eaffdf!important;
+}
+html body #root .app-shell .mw-sidebar-group>button.nav-active,
+html body #root .app-shell .mw-sidebar-group>button[aria-current="page"]{
+  background:#53fc18!important;
+  background-color:#53fc18!important;
+  border:1px solid #53fc18!important;
+  color:#071006!important;
+  font-weight:850!important;
+  box-shadow:0 0 0 1px rgba(83,252,24,.18),0 4px 16px rgba(83,252,24,.12)!important;
+}
+html body #root .app-shell .mw-sidebar-group>button.nav-active :is(svg,span),
+html body #root .app-shell .mw-sidebar-group>button[aria-current="page"] :is(svg,span){
+  color:#071006!important;
+}
+html body #root .app-shell .mw-sidebar-group>button:not(.nav-active):hover{
+  background:#20252a!important;border-color:#343b42!important;color:#fff!important;
+}
+
+/* Match the Casual room's board-left / information-right composition.
+   Keep each section's existing board size, piece set and board rendering intact. */
+@media(min-width:1051px){
+  html body #root .app-shell .page-content :is(
+    .mw-opening-drill-layout,.zh-analysis-workspace,.puzzle-session-grid,
+    .endgame-layout,.middlegame-study,.mw-blunder-workspace
+  ){
+    display:grid!important;
+    grid-template-columns:minmax(0,1.42fr) minmax(260px,.78fr)!important;
+    align-items:start!important;
+    gap:20px!important;
+    width:100%!important;
+    max-width:1180px!important;
+    margin-inline:auto!important;
+  }
+}
+@media(max-width:1050px){
+  html body #root .app-shell .page-content :is(
+    .mw-opening-drill-layout,.zh-analysis-workspace,.puzzle-session-grid,
+    .endgame-layout,.middlegame-study,.mw-blunder-workspace
+  ){grid-template-columns:minmax(0,1fr)!important}
+}
+@media(max-width:760px){
+  html body #root .app-shell .page-content :is(
+    .mw-opening-drill-layout,.zh-analysis-workspace,.puzzle-session-grid,
+    .endgame-layout,.middlegame-study,.mw-blunder-workspace
+  ){display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+}
