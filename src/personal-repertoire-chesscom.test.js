@@ -41,7 +41,7 @@ test("excludes lines already saved in the repertoire",()=>{
 });
 
 test("keeps different continuations in the same opening as separate addable lines",()=>{
- const secondLine=whiteWin.replace("4. c3 Nf6 5. d3 d6","4. d3 Bc5 5. c3 d6");
+ const secondLine=whiteWin.replace("4. c3 Nf6 5. d3 d6","4. d3 d5 5. exd5 Nxd5");
  const result=buildChessComPersonalRepertoire([
   {source:"Chess.com",pgn:whiteWin,userColor:"white",outcome:"win"},
   {source:"Chess.com",pgn:secondLine,userColor:"white",outcome:"loss"},
