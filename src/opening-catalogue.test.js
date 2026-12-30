@@ -157,6 +157,38 @@ test("balances 250-plus Kholmov continuations across human replies and punishing
   }
 });
 
+test("keeps the most popular practical response in the selected-side move branches", async () => {
+  const kholmov = "1. e4 e5 2. Nf3 Nf6 3. Nxe5 Nxe4 4. Qe2 Qe7";
+  const fakeLichess = async fen => {
+    const board = new Chess(fen);
+    return {
+      moves: board.moves({ verbose: true }).map((move, index) => ({
+        uci: move.from + move.to + (move.promotion || ""),
+        san: move.san,
+        white: index === 0 ? 1000 : 10,
+        draws: 0,
+        black: 0,
+      })),
+    };
+  };
+  const leaves = await collectOpeningLineLeaves(kholmov, fakeLichess, undefined, {
+    branchPlan: [2, 2, 2, 2],
+    maxLeaves: 50,
+    includeMostPopularTurns: [1],
+  });
+  const firstReplies = new Set(leaves.map(leaf => leaf.path[0].uci));
+  for (const firstReply of firstReplies) {
+    const position = new Chess();
+    position.loadPgn(kholmov);
+    const first = position.move({ from: firstReply.slice(0, 2), to: firstReply.slice(2, 4), promotion: firstReply[4] || "q" });
+    assert.ok(first);
+    const mostPopularBlack = position.moves({ verbose: true })[0];
+    const expected = mostPopularBlack.from + mostPopularBlack.to + (mostPopularBlack.promotion || "");
+    const branch = leaves.find(leaf => leaf.path[0].uci === firstReply);
+    assert.equal(branch.path[1].uci, expected);
+  }
+});
+
 test("validates 250 unique legal Kholmov Gambit continuations", () => {
   const kholmov = "1. e4 e5 2. Nf3 Nf6 3. Nxe5 Nxe4 4. Qe2 Qe7";
   const root = new Chess();
