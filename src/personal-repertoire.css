@@ -16,3 +16,9 @@
 .zh-personal-repertoire-item button{flex-shrink:0}
 .zh-personal-repertoire-empty{grid-column:1/-1;color:var(--muted,#a9adbd)}
 @media(max-width:760px){.zh-personal-repertoire-controls,.zh-personal-repertoire-results{grid-template-columns:1fr}.zh-personal-repertoire-heading{flex-direction:column}.zh-personal-repertoire-item{align-items:flex-start}.zh-personal-repertoire-item button{min-height:38px}}
+
+.zh-chesscom-repertoire{border-color:rgba(95,164,218,.42);background:linear-gradient(145deg,rgba(27,48,72,.72),rgba(22,29,43,.94))}
+.zh-chesscom-repertoire .zh-personal-repertoire-count{color:#b9e2ff;border-color:rgba(95,164,218,.48)}
+.zh-chesscom-repertoire-summary{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.zh-chesscom-repertoire-summary span{padding:9px 12px;border:1px solid rgba(95,164,218,.25);border-radius:9px;background:rgba(9,18,31,.38);font-size:12px;color:var(--muted,#a9adbd)}
+.zh-chesscom-repertoire-summary b{color:var(--text,#fff);margin-right:4px}
