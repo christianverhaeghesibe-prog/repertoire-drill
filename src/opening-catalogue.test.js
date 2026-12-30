@@ -9,7 +9,8 @@ const line = (id, moves) => ({ id, lineKey: id, moves });
 
 test("groups named opening branches under their parent", () => {
   assert.equal(getParentOpeningId("sicilian-najdorf"), "sicilian");
-  assert.equal(getParentOpeningId("sicilian-dragon"), "sicilian");\n  assert.equal(getParentOpeningId("sicilian-alapin"), "sicilian");
+  assert.equal(getParentOpeningId("sicilian-dragon"), "sicilian");
+  assert.equal(getParentOpeningId("sicilian-alapin"), "sicilian");
   assert.equal(getParentOpeningId("french-winawer"), "french");
   assert.equal(getParentOpeningId("caro-advance"), "caro");
   assert.equal(getParentOpeningId("qga"), "queens-gambit");
@@ -237,4 +238,11 @@ test("defines the 12 Lichess Three Knights replies plus the separate Kholmov Gam
   assert.equal(PETROV_VARIATIONS[11].moves, "1. e4 e5 2. Nf3 Nf6 3. Nc3 Ng4");
   assert.equal(PETROV_VARIATIONS[12].moves, "1. e4 e5 2. Nf3 Nf6 3. Nxe5 Nxe4 4. Qe2 Qe7");
 });
-\n\ntest("defines the Sicilian Alapin Variation as a legal, independent library opening", () => {\n  const alapin = new Chess();\n  alapin.loadPgn("1. e4 c5 2. c3");\n  assert.equal(alapin.turn(), "b");\n  assert.equal(alapin.history().length, 3);\n});\n
+
+
+test("defines the Sicilian Alapin Variation as a legal, independent library opening", () => {
+  const alapin = new Chess();
+  alapin.loadPgn("1. e4 c5 2. c3");
+  assert.equal(alapin.turn(), "b");
+  assert.equal(alapin.history().length, 3);
+});
