@@ -117,13 +117,13 @@ test("scores aggregate moves from the perspective of the side choosing the move"
 });
 
 
-test("validates 100 unique legal Kholmov Gambit continuations", () => {
+test("validates 250 unique legal Kholmov Gambit continuations", () => {
   const kholmov = "1. e4 e5 2. Nf3 Nf6 3. Nxe5 Nxe4 4. Qe2 Qe7";
   const root = new Chess();
   root.loadPgn(kholmov);
   const generated = [];
   function walk(position, depth) {
-    if (generated.length >= 100) return;
+    if (generated.length >= 250) return;
     if (depth === 4) {
       generated.push({ id: "kholmov-" + generated.length, lineKey: "kholmov-" + generated.length, moves: position.pgn() });
       return;
@@ -134,11 +134,11 @@ test("validates 100 unique legal Kholmov Gambit continuations", () => {
       const played = next.move({ from: move.from, to: move.to, promotion: move.promotion });
       assert.ok(played, "Every generated Kholmov continuation must be legal.");
       walk(next, depth + 1);
-      if (generated.length >= 100) break;
+      if (generated.length >= 250) break;
     }
   }
   walk(root, 0);
-  assert.equal(generated.length, 100);
-  const result = validateOpeningPracticeLines(generated, kholmov, 100);
+  assert.equal(generated.length, 250);
+  const result = validateOpeningPracticeLines(generated, kholmov, 250);
   assert.equal(result.valid, true, result.reason);
 });
