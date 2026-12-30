@@ -141,12 +141,12 @@ const rankedMoves = (moves, mover) => (moves || [])
 async function buildLines(opening, variation, key, expectedCount = 50) {
   const wideSearch = expectedCount > 50;
   let leaves = await collectOpeningLineLeaves(variation.moves, explorer, undefined, wideSearch
-    ? { branchPlan: [8, 2, 2, 8], maxLeaves: 400, opponentMistakeTurns: [0, 2] }
+    ? { branchPlan: [8, 2, 2, 8], maxLeaves: 400, opponentMistakeTurns: [0, 2], includeMostPopularTurns: [1, 3] }
     : { branchPlan: [2, 4, 8], maxLeaves: 64 });
   if (leaves.length < expectedCount) {
     console.warn(opening.name + " / " + variation.name + ": widening with a balanced human-reply search.");
     leaves = await collectOpeningLineLeaves(variation.moves, explorer, undefined, wideSearch
-      ? { branchPlan: [8, 3, 3, 8], maxLeaves: 500, opponentMistakeTurns: [0, 2] }
+      ? { branchPlan: [8, 3, 3, 8], maxLeaves: 500, opponentMistakeTurns: [0, 2], includeMostPopularTurns: [1, 3] }
       : { branchLimit: 8, maxLeaves: 400 });
   }
   const unique = new Map();
