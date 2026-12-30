@@ -383,3 +383,103 @@ body{color:var(--zh-kick-white)!important}
  .app-shell .page-content .puzzle-mode-card,
  .app-shell .page-content .puzzle-category-card{transition:none!important}
 }
+
+
+/* Match the shared board sizing and two-column play composition used by Casual Play.
+   Board art, squares and pieces are deliberately not restyled here. */
+.app-shell .board-layout{
+  width:100%!important;
+  max-width:680px!important;
+  min-width:0!important;
+  margin:0 auto!important;
+  gap:12px!important;
+  align-items:center!important;
+}
+.app-shell .board-layout .board-wrap{
+  width:100%!important;
+  max-width:680px!important;
+  min-width:0!important;
+  flex:1 1 0!important;
+  margin:0 auto!important;
+  aspect-ratio:1/1;
+}
+.app-shell .board-layout .board{
+  width:100%!important;
+  max-width:680px!important;
+  height:auto!important;
+  aspect-ratio:1/1;
+  margin:0!important;
+}
+.app-shell .mw-opening-drill-board-panel,
+.app-shell .zh-analysis-board-card,
+.app-shell .mw-blunder-board-card,
+.app-shell .puzzle-board-card,
+.app-shell .board-card{
+  min-width:0!important;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+}
+.app-shell .mw-opening-drill-board-panel>.mw-opening-drill-board,
+.app-shell .zh-analysis-board-card>.zh-analysis-board-wrap,
+.app-shell .mw-blunder-board-card>.mw-blunder-board-stage,
+.app-shell .puzzle-board-card>.board-layout,
+.app-shell .board-card>.board-layout{
+  width:100%;
+  min-width:0;
+}
+.app-shell .mw-opening-drill-board-panel .mw-opening-drill-board{
+  max-width:680px;
+  margin-inline:auto;
+}
+.app-shell .mw-opening-drill-board-panel .mw-opening-drill-board>.board-layout{
+  max-width:680px!important;
+}
+.app-shell .zh-analysis-board-card .zh-analysis-board-wrap{
+  display:flex;
+  justify-content:center;
+  align-items:flex-start;
+  padding:8px;
+}
+.app-shell .zh-analysis-board-card .board-layout{
+  max-width:680px!important;
+}
+.app-shell .mw-blunder-board-card .board-layout{
+  max-width:680px!important;
+}
+.app-shell .puzzle-board-card>.board{
+  width:min(100%,680px)!important;
+  max-width:680px!important;
+  height:auto!important;
+  aspect-ratio:1/1;
+  margin-inline:auto!important;
+}
+.app-shell .mw-opening-drill-layout,
+.app-shell .zh-analysis-workspace,
+.app-shell .mw-blunder-workspace{
+  min-width:0;
+}
+@media(max-width:760px){
+ .app-shell .board-layout{
+   max-width:min(100%,680px)!important;
+   flex-direction:column!important;
+   align-items:stretch!important;
+   gap:8px!important;
+ }
+ .app-shell .board-layout .board-wrap,
+ .app-shell .board-layout .board{
+   width:100%!important;
+   max-width:100%!important;
+ }
+ .app-shell .board-draw-tools{
+   order:0;
+   align-self:flex-start;
+ }
+ .app-shell .mw-opening-drill-board-panel,
+ .app-shell .zh-analysis-board-card,
+ .app-shell .mw-blunder-board-card,
+ .app-shell .puzzle-board-card{
+   width:100%;
+   min-width:0;
+ }
+}
