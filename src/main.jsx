@@ -4,6 +4,7 @@ import{createRoot}from"react-dom/client";
 import{Chess}from"chess.js";
 import{validateLichessPuzzle,playLichessPuzzleMove,normalizeLichessBatchPuzzle,getRushPuzzleDifficulty}from"./puzzle-logic.js";
 import{collectOpeningLineLeaves,getParentOpeningId,validateOpeningPracticeLines}from"./opening-catalogue.js";
+import{getBoardCoordinateLabels}from"./board-coordinates.js";
 import{supabase,supabaseFunctionUrl,supabaseFunctionHeaders}from"./lib/supabase.js";
 import SocialHub from "./SocialHub.jsx";
 import CommunityHub from "./CommunityHub.jsx";
@@ -234,7 +235,7 @@ function Board({fen,onMove,disabled=false,orientation="Black",arrows=[]}){
    className={"square "+((r+c)%2?"dark":"light")+(from===sq?" selected":"")+(isTarget?" target":"")+(isCaptureTarget?" capture-target":"")+(drawSource===sq?" draw-source":"")+(userCircles.includes(sq)?" user-circle":"")}
    onClick={()=>{if(suppressClickRef.current){suppressClickRef.current=false;return}squareClick(sq)}}>
    {p&&!hideDestination&&<ChessPiece key={sq+"-"+p.color+"-"+p.type} type={p.type} pieceStyle={pieceStyle} className={(p.color==="w"?"white-piece":"black-piece")+" mw-piece-motion mw-motion-"+effects.style+" mw-speed-"+effects.speed}/>}
-   {r===0&&<i>{8-r}</i>}{r===7&&<em>{"abcdefgh"[c]}</em>}
+   {(()=>{const coordinates=getBoardCoordinateLabels(sq,orientation);return <>{coordinates.rank&&<i>{sq[1]}</i>}{coordinates.file&&<em>{sq[0]}</em>}</>})()}
   </button>);
  }
  let animatedStyle={};
