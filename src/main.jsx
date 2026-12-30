@@ -3,7 +3,7 @@ import{createKokoroTts,createWebSpeechTts,DEFAULT_KOKORO_MODEL}from"@superactive
 import{createRoot}from"react-dom/client";
 import{Chess}from"chess.js";
 import{validateLichessPuzzle,playLichessPuzzleMove,normalizeLichessBatchPuzzle,getRushPuzzleDifficulty}from"./puzzle-logic.js";
-import{collectOpeningLineLeaves,getParentOpeningId,validateOpeningPracticeLines}from"./opening-catalogue.js";
+import{collectOpeningLineLeaves,getParentOpeningId,getParentOpeningIdForSide,validateOpeningPracticeLines}from"./opening-catalogue.js";
 import{getBoardCoordinateLabels}from"./board-coordinates.js";
 import{supabase,supabaseFunctionUrl,supabaseFunctionHeaders}from"./lib/supabase.js";
 import SocialHub from "./SocialHub.jsx";
@@ -85,7 +85,8 @@ function getParentLibraryOpening(item){
  const byName=[...OPENING_LIBRARY].sort((a,b)=>b.name.length-a.name.length).find(opening=>{const name=String(item?.name||"").trim();return name===opening.name||name.startsWith(opening.name+" · ")||name.startsWith(opening.name+":")});
  const matched=byId||byName;
  if(!matched)return null;
- const parentId=getParentOpeningId(matched.id);
+ const parent=OPENING_LIBRARY.find(opening=>opening.id===getParentOpeningId(matched.id));
+ const parentId=getParentOpeningIdForSide(matched.id,matched.side,parent?.side);
  return OPENING_LIBRARY.find(opening=>opening.id===parentId)||matched;
 }
 function getRepertoireGroupInfo(item){
