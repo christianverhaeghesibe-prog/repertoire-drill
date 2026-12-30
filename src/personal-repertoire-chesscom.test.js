@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildChessComPersonalRepertoire } from "./personal-repertoire.js";
+import { buildChessComPersonalRepertoire, getSavedChessComPersonalRepertoireIds } from "./personal-repertoire.js";
 const whiteWin=`[Event "Live Chess"]
 [Site "Chess.com"]
 [Date "2026.12.01"]
@@ -49,3 +49,4 @@ test("keeps different continuations in the same opening as separate addable line
  assert.equal(result.recommendations.length,2);
  assert.notEqual(result.recommendations[0].id,result.recommendations[1].id);
 });
+\n\ntest("normalizes saved Chess.com line IDs for visible added-state checks",()=>{\n const ids=getSavedChessComPersonalRepertoireIds([{id:"library-chesscom-personal-italian-abc"},{id:"other-opening"},{id:"chesscom-personal-sicilian-def"}]);\n assert.equal(ids.has("chesscom-personal-italian-abc"),true);\n assert.equal(ids.has("chesscom-personal-sicilian-def"),true);\n assert.equal(ids.has("other-opening"),false);\n});\n
