@@ -63,6 +63,16 @@ export function getSavedChessComPersonalRepertoireIds(repertoire = []) {
  return ids;
 }
 
+/** Return the saved Chess.com personal lines included in the combined Variation Trainer. */
+export function getSavedChessComPersonalRepertoireLines(repertoire = [], side = "All") {
+ return (Array.isArray(repertoire) ? repertoire : []).filter(item => {
+  const id = String(item?.id || "").replace(/^library-/, "");
+  return id.startsWith("chesscom-personal-") &&
+   typeof item?.moves === "string" && item.moves.trim() &&
+   (side === "All" || item.colour === side);
+ });
+}
+
 /** Build repertoire lines from games already imported by the existing Chess.com connection. */
 export function buildChessComPersonalRepertoire(games=[],username="",savedIds=[]) {
  const account=String(username||"").trim().toLowerCase(),saved=new Set((savedIds||[]).map(String)),groups=new Map();
