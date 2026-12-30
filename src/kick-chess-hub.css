@@ -588,7 +588,7 @@ html body #root .modal-game-analysis .review-controls .primary{
   }
   html body #root .app-shell .page-content :is(
     .mw-opening-drill-coach,
-    .zh-analysis-workspace>.zh-analysis-side-column,
+    .zh-analysis-workspace>.zh-analysis-side,
     .puzzle-info,
     .explorer-grid>section:nth-child(2),
     .mw-blunder-list,
@@ -635,7 +635,7 @@ html body #root .app-shell .page-content :is(
 
 html body #root .app-shell .page-content :is(
   .mw-opening-drill-coach,
-  .zh-analysis-workspace>.zh-analysis-side-column,
+  .zh-analysis-workspace>.zh-analysis-side,
   .puzzle-info,
   .explorer-grid>section:nth-child(2),
   .mw-blunder-list,
