@@ -140,9 +140,9 @@ const rankedMoves = (moves, mover) => (moves || [])
   .sort((a, b) => b.practicalScore - a.practicalScore || b.total - a.total);
 
 async function buildLines(opening, variation, key, expectedCount = 50) {
-  const curatedPetrov = opening.id === "petrov" && expectedCount === 20;
+  const curatedHuman = expectedCount <= 20;
   const wideSearch = expectedCount > 50;
-  const searchOptions = curatedPetrov
+  const searchOptions = curatedHuman
     ? { branchPlan: [8, 2, 2, 2], maxLeaves: 96, opponentMistakeTurns: [0, 2], includeMostPopularTurns: [1, 3] }
     : wideSearch
       ? { branchPlan: [8, 2, 2, 8], maxLeaves: 400, opponentMistakeTurns: [0, 2], includeMostPopularTurns: [1, 3] }
@@ -150,7 +150,7 @@ async function buildLines(opening, variation, key, expectedCount = 50) {
   let leaves = await collectOpeningLineLeaves(variation.moves, explorer, undefined, searchOptions);
   if (leaves.length < expectedCount) {
     console.warn(opening.name + " / " + variation.name + ": widening with a balanced human-reply search.");
-    const fallbackOptions = curatedPetrov
+    const fallbackOptions = curatedHuman
       ? { branchPlan: [8, 3, 3, 2], maxLeaves: 180, opponentMistakeTurns: [0, 2], includeMostPopularTurns: [1, 3] }
       : wideSearch
         ? { branchPlan: [8, 3, 3, 8], maxLeaves: 500, opponentMistakeTurns: [0, 2], includeMostPopularTurns: [1, 3] }
@@ -216,7 +216,7 @@ async function buildLines(opening, variation, key, expectedCount = 50) {
   const rankedLines = [...unique.values()]
     .sort((a, b) => b.practicalScore - a.practicalScore || b.games - a.games);
   let lines;
-  if (curatedPetrov) {
+  if (curatedHuman) {
     // Round-robin across distinct first replies so 20 exercises cover the
     // practical continuation grid instead of overfilling the first branch.
     const prefix = new Chess();
@@ -264,10 +264,10 @@ for (const opening of openings) {
     try {
       const old = JSON.parse(await readFile(output, "utf8"));
       const expectedVariations = opening.id === "petrov" ? 13 : 2;
-      const expectedSchemaVersion = opening.id === "petrov" ? 4 : 3;
+      const expectedSchemaVersion = 4;
       const valid = old.schemaVersion === expectedSchemaVersion && old.openingId === opening.id && old.ratingBand === "all" &&
         old.variations?.length === expectedVariations && old.variations.every(variation =>
-          validateOpeningPracticeLines(variation.lines, variation.moves, opening.id === "petrov" ? 20 : 50).valid);
+          validateOpeningPracticeLines(variation.lines, variation.moves, opening.id === "petrov" ? 20 : 10).valid);
       if (valid) { skipped++; console.log("Verified existing catalogue:", opening.name); continue; }
       console.log("Rebuilding stale or invalid catalogue:", opening.name);
     } catch {}
@@ -312,7 +312,7 @@ for (const opening of openings) {
           moves,
           games: rootMove.total,
           practicalScore: (rootMove.practicalScore + reply.practicalScore) / 2,
-          lineCount: 50,
+          lineCount: 10,
           description: "A distinct variation selected from shared human-game frequency and results.",
         });
       }
@@ -334,12 +334,12 @@ for (const opening of openings) {
   }
   const expectedVariationCount = opening.id === "petrov" ? 13 : 2;
   if (variations.length !== expectedVariationCount || variations.some(variation =>
-    variation.lines.length !== (opening.id === "petrov" ? 20 : 50))) {
+    variation.lines.length !== (opening.id === "petrov" ? 20 : 10))) {
     throw new Error(opening.name + ": final catalogue validation failed.");
   }
   const catalogue = {
-    // Only the Petrov catalogue changes shape; leave unrelated catalogues on schema 3.
-    schemaVersion: opening.id === "petrov" ? 4 : 3,
+    // Schema 4 standardizes human-style practice sets across the Opening Library.
+    schemaVersion: 4,
     openingId: opening.id,
     openingName: opening.name,
     ratingBand: "all",
@@ -354,7 +354,7 @@ for (const opening of openings) {
   };
   await writeFile(output, JSON.stringify(catalogue, null, 2) + "\n", "utf8");
   built++;
-  console.log("Built " + opening.name + ": " + variations.length + " variations with " + (opening.id === "petrov" ? "20" : "50") + " verified lines each.");
+  console.log("Built " + opening.name + ": " + variations.length + " variations with " + (opening.id === "petrov" ? "20" : "10") + " verified lines each.");
 }
 await persistCache();
 console.log("Shared opening catalogue build complete. Built:", built, "verified existing:", skipped, "total:", openings.length);
