@@ -7121,3 +7121,53 @@ button:disabled{filter:saturate(.55)}
 .mw-preferred-move-options button:disabled{opacity:.55;cursor:wait}
 .mw-preferred-original{align-self:flex-start;border:0;background:transparent;color:#c4b5fd;text-decoration:underline;font-size:12px;cursor:pointer;padding:2px 0}
 .mw-preferred-move-help{margin:8px 0 0}
+
+
+/* Mobile and iPad responsiveness/performance */
+@media (min-width:761px) and (max-width:1024px){
+  .sidebar{width:218px;padding:20px 12px 16px}
+  .main-area{margin-left:218px}
+  .topbar{padding-left:18px;padding-right:18px}
+  .page-content{padding:24px 18px 42px}
+  .mw-sidebar-group>small{font-size:8px}
+  .sidebar nav button{gap:9px;padding:10px;font-size:11px}
+  .mw-header-context{display:none}
+}
+@media (min-width:761px) and (max-width:900px){
+  .sidebar{width:204px;padding-left:10px;padding-right:10px}
+  .main-area{margin-left:204px}
+  .topbar{padding-left:13px;padding-right:13px}
+  .page-content{padding-left:14px;padding-right:14px}
+  .stats{gap:8px}
+  .two-col{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  html{scroll-padding-top:62px}
+  body{min-height:100%;overscroll-behavior-y:contain}
+  .app-shell{min-height:100vh;min-height:100dvh}
+  .main-area{min-height:100vh;min-height:100dvh}
+  .sidebar{height:100vh;height:100dvh;overflow-y:auto;overscroll-behavior:contain;padding-top:max(18px,env(safe-area-inset-top));padding-bottom:max(16px,env(safe-area-inset-bottom))}
+  .topbar{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));padding-top:env(safe-area-inset-top)}
+  .page-content{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));padding-bottom:max(30px,env(safe-area-inset-bottom))}
+  .sidebar nav button,.hamburger,.mobile-close{min-height:44px}
+  .top-actions{min-width:0}
+  .breadcrumbs{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:9px}
+  .page-content,.card,.mw-repertoire-section,.mw-social-layout{min-width:0;max-width:100%}
+  .card{overflow-wrap:anywhere}
+  .modal-backdrop{padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}
+  .modal,.modal.modal-wide{max-height:calc(100dvh - 20px);overflow-y:auto;overscroll-behavior:contain}
+  .board-wrap{width:100%;max-width:min(100%,calc(100vw - 24px))}
+  .board{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+  .square{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .mw-drill-eval,.mw-preferred-move-panel{contain:layout paint}
+}
+@media (hover:none) and (pointer:coarse){
+  button,.chip,.practice-btn,.opening-card{ -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+  .sidebar nav button:hover,.sidebar nav button.nav-active{background:#344a3a}
+  .app-shell .square:hover span,.board .square:hover span{transform:none;filter:none}
+  .opening-card:hover{transform:none;box-shadow:none}
+  .app-shell .square span{animation:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .sidebar,.opening-card,.app-shell .square span,.mw-drill-eval-white,.mw-drill-eval-black{transition:none!important;animation:none!important}
+}
