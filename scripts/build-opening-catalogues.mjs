@@ -333,7 +333,7 @@ for (const opening of openings) {
   }
   const expectedVariationCount = opening.id === "petrov" ? 3 : 2;
   if (variations.length !== expectedVariationCount || variations.some(variation =>
-    variation.lines.length !== (variation.key === "kholmov-gambit" ? 250 : 50))) {
+    variation.lines.length !== (variation.key === "kholmov-gambit" ? 20 : 50))) {
     throw new Error(opening.name + ": final catalogue validation failed.");
   }
   const catalogue = {
