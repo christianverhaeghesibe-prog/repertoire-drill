@@ -139,15 +139,22 @@ const rankedMoves = (moves, mover) => (moves || [])
   .sort((a, b) => b.practicalScore - a.practicalScore || b.total - a.total);
 
 async function buildLines(opening, variation, key, expectedCount = 50) {
+  const curatedKholmov = key === "kholmov-gambit" && expectedCount === 20;
   const wideSearch = expectedCount > 50;
-  let leaves = await collectOpeningLineLeaves(variation.moves, explorer, undefined, wideSearch
-    ? { branchPlan: [8, 2, 2, 8], maxLeaves: 400, opponentMistakeTurns: [0, 2], includeMostPopularTurns: [1, 3] }
-    : { branchPlan: [2, 4, 8], maxLeaves: 64 });
+  const searchOptions = curatedKholmov
+    ? { branchPlan: [8, 2, 2, 2], maxLeaves: 96, opponentMistakeTurns: [0, 2], includeMostPopularTurns: [1, 3] }
+    : wideSearch
+      ? { branchPlan: [8, 2, 2, 8], maxLeaves: 400, opponentMistakeTurns: [0, 2], includeMostPopularTurns: [1, 3] }
+      : { branchPlan: [2, 4, 8], maxLeaves: 64 };
+  let leaves = await collectOpeningLineLeaves(variation.moves, explorer, undefined, searchOptions);
   if (leaves.length < expectedCount) {
     console.warn(opening.name + " / " + variation.name + ": widening with a balanced human-reply search.");
-    leaves = await collectOpeningLineLeaves(variation.moves, explorer, undefined, wideSearch
-      ? { branchPlan: [8, 3, 3, 8], maxLeaves: 500, opponentMistakeTurns: [0, 2], includeMostPopularTurns: [1, 3] }
-      : { branchLimit: 8, maxLeaves: 400 });
+    const fallbackOptions = curatedKholmov
+      ? { branchPlan: [8, 3, 3, 2], maxLeaves: 180, opponentMistakeTurns: [0, 2], includeMostPopularTurns: [1, 3] }
+      : wideSearch
+        ? { branchPlan: [8, 3, 3, 8], maxLeaves: 500, opponentMistakeTurns: [0, 2], includeMostPopularTurns: [1, 3] }
+        : { branchLimit: 8, maxLeaves: 400 };
+    leaves = await collectOpeningLineLeaves(variation.moves, explorer, undefined, fallbackOptions);
   }
   const unique = new Map();
   for (const leaf of leaves) {
@@ -205,9 +212,37 @@ async function buildLines(opening, variation, key, expectedCount = 50) {
     });
   }
 
-  const lines = [...unique.values()]
-    .sort((a, b) => b.practicalScore - a.practicalScore || b.games - a.games)
-    .slice(0, expectedCount);
+  const rankedLines = [...unique.values()]
+    .sort((a, b) => b.practicalScore - a.practicalScore || b.games - a.games);
+  let lines;
+  if (curatedKholmov) {
+    // Round-robin across distinct first replies so 20 exercises cover the
+    // practical continuation grid instead of overfilling the first branch.
+    const prefix = new Chess();
+    prefix.loadPgn(variation.moves);
+    const prefixLength = prefix.history({ verbose: true }).length;
+    const branches = new Map();
+    for (const line of rankedLines) {
+      const firstReply = line.validatedUci[prefixLength];
+      if (!branches.has(firstReply)) branches.set(firstReply, []);
+      branches.get(firstReply).push(line);
+    }
+    const queues = [...branches.values()];
+    lines = [];
+    for (let depth = 0; lines.length < expectedCount; depth++) {
+      let added = false;
+      for (const queue of queues) {
+        if (queue[depth] && lines.length < expectedCount) {
+          lines.push(queue[depth]);
+          added = true;
+        }
+      }
+      if (!added) break;
+    }
+    lines.sort((a, b) => b.practicalScore - a.practicalScore || b.games - a.games);
+  } else {
+    lines = rankedLines.slice(0, expectedCount);
+  }
   if (lines.length !== expectedCount) {
     throw new Error(opening.name + " / " + variation.name + ": only " + lines.length + " unique legal lines were found; refusing to publish fewer than " + expectedCount + ".");
   }
@@ -228,9 +263,9 @@ for (const opening of openings) {
     try {
       const old = JSON.parse(await readFile(output, "utf8"));
       const expectedVariations = opening.id === "petrov" ? 3 : 2;
-      const valid = old.schemaVersion === 3 && old.openingId === opening.id && old.ratingBand === "all" &&
+      const valid = old.schemaVersion === 4 && old.openingId === opening.id && old.ratingBand === "all" &&
         old.variations?.length === expectedVariations && old.variations.every(variation =>
-          validateOpeningPracticeLines(variation.lines, variation.moves, variation.key === "kholmov-gambit" ? 250 : 50).valid);
+          validateOpeningPracticeLines(variation.lines, variation.moves, variation.key === "kholmov-gambit" ? 20 : 50).valid);
       if (valid) { skipped++; console.log("Verified existing catalogue:", opening.name); continue; }
       console.log("Rebuilding stale or invalid catalogue:", opening.name);
     } catch {}
@@ -281,8 +316,8 @@ for (const opening of openings) {
       moves: kholmov.pgn(),
       games: kholmovGames,
       practicalScore: 0,
-      lineCount: 250,
-      description: "The Kholmov Gambit (C42): 1.e4 e5 2.Nf3 Nf6 3.Nxe5 Nxe4 4.Qe2 Qe7. White challenges the e-file; after 5.Qxe4, Black commonly uses ...d6 to attack the e5-knight. The 250 practice continuations are selected from aggregate Lichess games and validated move by move.",
+      lineCount: 20,
+      description: "The Kholmov Gambit (C42): 1.e4 e5 2.Nf3 Nf6 3.Nxe5 Nxe4 4.Qe2 Qe7. White challenges the e-file; after 5.Qxe4, Black commonly uses ...d6 to attack the e5-knight. The 20 curated practice exercises cover popular continuations, common human mistakes and tactical traps, selected from aggregate Lichess games and validated move by move.",
     });
   }
 
@@ -302,7 +337,7 @@ for (const opening of openings) {
     throw new Error(opening.name + ": final catalogue validation failed.");
   }
   const catalogue = {
-    schemaVersion: 3,
+    schemaVersion: 4,
     openingId: opening.id,
     openingName: opening.name,
     ratingBand: "all",
