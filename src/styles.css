@@ -8118,3 +8118,67 @@ html body #root .app-shell .mw-sidebar-group>button:not(.nav-active):hover{
     .endgame-layout,.middlegame-study,.mw-blunder-workspace
   ){display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
 }
+
+
+/* Site-wide chessboard finish — deliberately last in styles.css so older
+   section-specific texture rules cannot restyle Variation Training previews. */
+html body #root .app-shell .page-content .board,
+html body #root .app-shell .page-content .board-wrap .board {
+  box-sizing:border-box!important;
+  border:6px solid var(--board-frame,#4d6540)!important;
+  border-radius:8px!important;
+  background:var(--board-frame,#4d6540)!important;
+  background-image:none!important;
+  box-shadow:0 10px 28px rgba(0,0,0,.34)!important;
+  overflow:hidden!important;
+  gap:0!important;
+}
+html body #root .app-shell .page-content .board .square,
+html body #root .app-shell .page-content .board-wrap .board .square {
+  box-sizing:border-box!important;
+  aspect-ratio:1!important;
+  border:0!important;
+  border-radius:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  background-image:none!important;
+  filter:none!important;
+  opacity:1!important;
+  mix-blend-mode:normal!important;
+  backdrop-filter:none!important;
+}
+html body #root .app-shell .page-content .board .square.light,
+html body #root .app-shell .page-content .board-wrap .board .square.light {
+  background:var(--board-light,#eeeed2)!important;
+  background-color:var(--board-light,#eeeed2)!important;
+  background-image:none!important;
+}
+html body #root .app-shell .page-content .board .square.dark,
+html body #root .app-shell .page-content .board-wrap .board .square.dark {
+  background:var(--board-dark,#769656)!important;
+  background-color:var(--board-dark,#769656)!important;
+  background-image:none!important;
+}
+html body #root .app-shell .page-content .board .square.selected,
+html body #root .app-shell .page-content .board-wrap .board .square.selected {
+  background:#e8c85b!important;
+  background-image:none!important;
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.28)!important;
+}
+html body #root .app-shell .page-content .board .square.target:after,
+html body #root .app-shell .page-content .board-wrap .board .square.target:after {
+  background:#24351dcc!important;
+  box-shadow:none!important;
+}
+html body #root .app-shell .page-content .board .square.capture-target:after,
+html body #root .app-shell .page-content .board-wrap .board .square.capture-target:after {
+  background:transparent!important;
+  border:5px solid rgba(36,53,40,.72)!important;
+  width:82%!important;
+  height:82%!important;
+}
+html body #root .app-shell .page-content .board .square:hover:not(:disabled),
+html body #root .app-shell .page-content .board-wrap .board .square:hover:not(:disabled) {
+  filter:none!important;
+  box-shadow:none!important;
+}
