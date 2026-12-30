@@ -49,7 +49,8 @@ function gameOutcome(game,headers,side) {
  if(result==="0-1")return side==="Black"?"win":"loss";
  return "unknown";
 }
-function slug(value){return String(value||"").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,64)||"opening";}
+function slug(value){return String(value||"").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,48)||"opening";}
+function stableHash(value){let hash=2166136261;for(let i=0;i<value.length;i++){hash^=value.charCodeAt(i);hash=Math.imul(hash,16777619);}return(hash>>>0).toString(36);}
 function scoreOf(stats){const total=stats.wins+stats.draws+stats.losses;return total?Math.round((stats.wins+stats.draws/2)/total*100):null;}
 
 /** Build repertoire lines from games already imported by the existing Chess.com connection. */
@@ -87,7 +88,7 @@ export function buildChessComPersonalRepertoire(games=[],username="",savedIds=[]
   const branches=[...group.branches.values()].sort((a,b)=>b.count-a.count||b.lastPlayed-a.lastPlayed);
   branches.forEach((branch,index)=>{
    const name=group.opening+(group.variation?" — "+group.variation:"")+(branches.length>1?" · Your line "+(index+1):"");
-   const id="chesscom-personal-"+slug(group.side+"-"+group.eco+"-"+name+"-"+branch.moveKey);
+   const id="chesscom-personal-"+slug(group.side+"-"+group.eco+"-"+group.opening+"-"+group.variation)+"-"+stableHash(branch.moveKey);
    if(saved.has(id)||saved.has("library-"+id))return;
    const record=group.wins+"W "+group.draws+"D "+group.losses+"L";
    recommendations.push({id,name,side:group.side,eco:group.eco||"—",moves:branch.pgn,gameCount:branch.count,openingGameCount:group.games,wins:group.wins,draws:group.draws,losses:group.losses,score:scoreOf(group),lineScore:scoreOf(branch),source:"Chess.com",description:"Built from "+branch.count+" of your Chess.com games. Opening record: "+record+(scoreOf(group)===null?"":" · "+scoreOf(group)+"% score")+".",tag:"Your game data"});
