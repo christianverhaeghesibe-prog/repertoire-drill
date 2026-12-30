@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Chess } from "chess.js";
-import { collectOpeningLineLeaves, getParentOpeningId, resolveOpeningLibraryId, playExplorerMove, scoreExplorerMove, scoreOpponentReplyMove, validateOpeningPracticeLines } from "./opening-catalogue.js";
+import { collectOpeningLineLeaves, getParentOpeningId, resolveOpeningLibraryId, sameOpeningMoveSequence, playExplorerMove, scoreExplorerMove, scoreOpponentReplyMove, validateOpeningPracticeLines } from "./opening-catalogue.js";
 import { PETROV_VARIATIONS } from "./petrov-variations.js";
 
 const prefix = "1. e4 e5 2. Nf3 Nc6";
@@ -12,6 +12,12 @@ test("resolves saved Alapin lines to Alapin rather than the parent Sicilian", ()
   assert.equal(resolveOpeningLibraryId("library-sicilian-alapin-variation-main-practice-1", ids), "sicilian-alapin");
   assert.equal(resolveOpeningLibraryId("library-sicilian-variation-main-practice-1", ids), "sicilian");
   assert.equal(resolveOpeningLibraryId("library-sicilian-najdorf-variation-main-practice-1", ids), "sicilian-najdorf");
+});
+
+test("matches the same opening variation despite harmless PGN formatting differences", () => {
+  assert.equal(sameOpeningMoveSequence("1. e4 c5 2. c3", "1. e4 c5 2. c3 *"), true);
+  assert.equal(sameOpeningMoveSequence("1. e4 c5 2. c3", "1. e4 c5 2. Nf3"), false);
+  assert.equal(sameOpeningMoveSequence("not a PGN", "1. e4 e5"), false);
 });
 
 test("groups named opening branches under their parent", () => {
