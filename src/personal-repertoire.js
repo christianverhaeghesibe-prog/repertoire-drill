@@ -53,6 +53,16 @@ function slug(value){return String(value||"").toLowerCase().normalize("NFKD").re
 function stableHash(value){let hash=2166136261;for(let i=0;i<value.length;i++){hash^=value.charCodeAt(i);hash=Math.imul(hash,16777619);}return(hash>>>0).toString(36);}
 function scoreOf(stats){const total=stats.wins+stats.draws+stats.losses;return total?Math.round((stats.wins+stats.draws/2)/total*100):null;}
 
+/** Normalize saved Chess.com repertoire IDs for fast added-state lookups. */
+export function getSavedChessComPersonalRepertoireIds(repertoire = []) {
+ const ids = new Set();
+ for (const item of Array.isArray(repertoire) ? repertoire : []) {
+  const id = String(item?.id || "").replace(/^library-/, "");
+  if (id.startsWith("chesscom-personal-")) ids.add(id);
+ }
+ return ids;
+}
+
 /** Build repertoire lines from games already imported by the existing Chess.com connection. */
 export function buildChessComPersonalRepertoire(games=[],username="",savedIds=[]) {
  const account=String(username||"").trim().toLowerCase(),saved=new Set((savedIds||[]).map(String)),groups=new Map();

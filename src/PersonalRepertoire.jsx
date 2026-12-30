@@ -4,6 +4,7 @@ import {
   buildChessComPersonalRepertoire,
   buildPersonalOpeningRecommendations,
   normalizePersonalRepertoirePreferences,
+  getSavedChessComPersonalRepertoireIds,
 } from "./personal-repertoire.js";
 
 export default function PersonalRepertoire({
@@ -14,7 +15,9 @@ export default function PersonalRepertoire({
   const savedIds = repertoire.map(item => String(item.id || "").replace(/^library-/, "").split("-variation-")[0].split("-practice-")[0]);
   const suggestions = buildPersonalOpeningRecommendations(openings, prefs, savedIds);
   const connectedName = chessComProfile?.username || chessComUsername;
-  const chessCom = buildChessComPersonalRepertoire(games, connectedName, repertoire.map(item => item.id));
+  // Parsing imported PGNs is the expensive part. Keep it stable while repertoire changes.
+  const chessCom = React.useMemo(() => buildChessComPersonalRepertoire(games, connectedName), [games, connectedName]);
+  const savedChessComIds = React.useMemo(() => getSavedChessComPersonalRepertoireIds(repertoire), [repertoire]);
   const update = (key, value) => onPreferencesChange({ ...prefs, [key]: value });
 
   return <>
@@ -32,18 +35,18 @@ export default function PersonalRepertoire({
         <>
           <div className="zh-chesscom-repertoire-summary">
             <span><b>{chessCom.openingCount}</b> opening and side combinations</span>
-            <span><b>{chessCom.recommendations.length}</b> available repertoire lines</span>
+            <span><b>{chessCom.recommendations.length}</b> personal lines</span>
           </div>
           <div className="zh-personal-repertoire-results">
-            {chessCom.recommendations.map((opening, index) => <article key={opening.id} className="zh-personal-repertoire-item">
+            {chessCom.recommendations.map((opening, index) => { const alreadyAdded = savedChessComIds.has(opening.id); return <article key={opening.id} className="zh-personal-repertoire-item">
               <div>
                 <small>CHESS.COM DATA · {opening.eco} · {opening.side.toUpperCase()}</small>
                 <b>{opening.name}</b>
                 <p>{opening.description}</p>
                 <span>{opening.gameCount} game{opening.gameCount === 1 ? "" : "s"} share this continuation · {opening.lineScore === null ? "Result unavailable" : opening.lineScore + "% score on this line"}</span>
               </div>
-              <button type="button" className="primary" onClick={() => onAdd(opening)}>＋ Add line</button>
-            </article>)}
+              <button type="button" className="primary" disabled={alreadyAdded} aria-label={alreadyAdded ? opening.name + " already added" : "Add " + opening.name} onClick={() => onAdd(opening)}>{alreadyAdded ? "✓ Added" : "＋ Add line"}</button>
+            </article>; })}
             {!chessCom.recommendations.length && <p className="zh-personal-repertoire-empty">Your current repertoire already contains all the suggested Chess.com lines. Import more games to discover additional variations.</p>}
           </div>
         </>
