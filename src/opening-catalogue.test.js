@@ -1,11 +1,18 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Chess } from "chess.js";
-import { collectOpeningLineLeaves, getParentOpeningId, playExplorerMove, scoreExplorerMove, scoreOpponentReplyMove, validateOpeningPracticeLines } from "./opening-catalogue.js";
+import { collectOpeningLineLeaves, getParentOpeningId, resolveOpeningLibraryId, playExplorerMove, scoreExplorerMove, scoreOpponentReplyMove, validateOpeningPracticeLines } from "./opening-catalogue.js";
 import { PETROV_VARIATIONS } from "./petrov-variations.js";
 
 const prefix = "1. e4 e5 2. Nf3 Nc6";
 const line = (id, moves) => ({ id, lineKey: id, moves });
+
+test("resolves saved Alapin lines to Alapin rather than the parent Sicilian", () => {
+  const ids = ["sicilian", "sicilian-alapin", "sicilian-najdorf", "sicilian-dragon"];
+  assert.equal(resolveOpeningLibraryId("library-sicilian-alapin-variation-main-practice-1", ids), "sicilian-alapin");
+  assert.equal(resolveOpeningLibraryId("library-sicilian-variation-main-practice-1", ids), "sicilian");
+  assert.equal(resolveOpeningLibraryId("library-sicilian-najdorf-variation-main-practice-1", ids), "sicilian-najdorf");
+});
 
 test("groups named opening branches under their parent", () => {
   assert.equal(getParentOpeningId("sicilian-najdorf"), "sicilian");

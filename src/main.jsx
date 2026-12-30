@@ -3,7 +3,7 @@ import{createKokoroTts,createWebSpeechTts,DEFAULT_KOKORO_MODEL}from"@superactive
 import{createRoot}from"react-dom/client";
 import{Chess}from"chess.js";
 import{validateLichessPuzzle,playLichessPuzzleMove,normalizeLichessBatchPuzzle,getRushPuzzleDifficulty}from"./puzzle-logic.js";
-import{collectOpeningLineLeaves,getParentOpeningId,validateOpeningPracticeLines}from"./opening-catalogue.js";
+import{collectOpeningLineLeaves,getParentOpeningId,resolveOpeningLibraryId,validateOpeningPracticeLines}from"./opening-catalogue.js";
 import{getBoardCoordinateLabels}from"./board-coordinates.js";
 import{supabase,supabaseFunctionUrl,supabaseFunctionHeaders}from"./lib/supabase.js";
 import SocialHub from "./SocialHub.jsx";
@@ -85,8 +85,10 @@ function getParentLibraryOpening(item){
  const byName=[...OPENING_LIBRARY].sort((a,b)=>b.name.length-a.name.length).find(opening=>{const name=String(item?.name||"").trim();return name===opening.name||name.startsWith(opening.name+" · ")||name.startsWith(opening.name+":")});
  const matched=byId||byName;
  if(!matched)return null;
- const parentId=getParentOpeningId(matched.id);
- return OPENING_LIBRARY.find(opening=>opening.id===parentId)||matched;
+ // Keep each named variation (especially White Alapin) as its own repertoire card.
+ // Collapsing to the parent Sicilian loses the variation-specific starting position.
+ const exactId=resolveOpeningLibraryId(item?.id,OPENING_LIBRARY.map(opening=>opening.id));
+ return OPENING_LIBRARY.find(opening=>opening.id===(exactId||matched.id))||matched;
 }
 function getRepertoireGroupInfo(item){
  const library=getParentLibraryOpening(item);
