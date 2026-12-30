@@ -779,3 +779,63 @@ html body #root .app-shell .mw-online-board-panel>.mw-online-clock{
     width:100%!important;
   }
 }
+
+
+/* FINAL BOARD-SURFACE CONTRACT
+   Every page uses the same square finish as Casual/Competitive. The old
+   Puzzle Rush-only tan/brown square overrides are intentionally neutralised.
+   Palette variables remain controlled by Board Appearance settings. */
+html body #root .app-shell .board,
+html body #root .app-shell .board-wrap .board {
+  box-sizing:border-box!important;
+  border:6px solid var(--board-frame,#4d6540)!important;
+  border-radius:8px!important;
+  background:var(--board-frame,#4d6540)!important;
+  box-shadow:0 10px 28px rgba(0,0,0,.34)!important;
+  overflow:hidden!important;
+}
+html body #root .app-shell .board .square,
+html body #root .app-shell .board-wrap .board .square {
+  box-sizing:border-box!important;
+  border:0!important;
+  border-radius:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  background-image:none!important;
+  filter:none!important;
+}
+html body #root .app-shell .board .square.light,
+html body #root .app-shell .board-wrap .board .square.light {
+  background:var(--board-light,#eeeed2)!important;
+  background-color:var(--board-light,#eeeed2)!important;
+  background-image:none!important;
+}
+html body #root .app-shell .board .square.dark,
+html body #root .app-shell .board-wrap .board .square.dark {
+  background:var(--board-dark,#769656)!important;
+  background-color:var(--board-dark,#769656)!important;
+  background-image:none!important;
+}
+html body #root .app-shell .board .square.selected,
+html body #root .app-shell .board-wrap .board .square.selected {
+  background:#e8c85b!important;
+  background-image:none!important;
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.28)!important;
+}
+html body #root .app-shell .board .square.target:after,
+html body #root .app-shell .board-wrap .board .square.target:after {
+  background:#24351dcc!important;
+  box-shadow:none!important;
+}
+html body #root .app-shell .board .square.capture-target:after,
+html body #root .app-shell .board-wrap .board .square.capture-target:after {
+  background:transparent!important;
+  border:5px solid rgba(36,53,40,.72)!important;
+  width:82%!important;
+  height:82%!important;
+}
+html body #root .app-shell .board .square:hover:not(:disabled),
+html body #root .app-shell .board-wrap .board .square:hover:not(:disabled) {
+  filter:none!important;
+  box-shadow:none!important;
+}
