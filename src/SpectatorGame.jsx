@@ -2,6 +2,7 @@ import React,{useEffect,useMemo,useState} from "react";
 import {Chess} from "chess.js";
 import {ArrowLeft,Eye,RefreshCw} from "lucide-react";
 import {supabase} from "./lib/supabase.js";
+import {getBoardCoordinateLabels} from "./board-coordinates.js";
 
 const glyph={wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟"};
 const SpectatorGame=({roomId,onBack})=>{
@@ -25,7 +26,7 @@ const SpectatorGame=({roomId,onBack})=>{
   <button className="mw-social-quiet" onClick={onBack}><ArrowLeft size={15}/> Back to friends</button>
   <div className="mw-social-spectator-layout">
    <section className="mw-social-card"><div className="mw-social-spectator-player"><b>{white}</b><span>White</span></div>
-    <div className="mw-social-spectator-board" role="img" aria-label="Live chessboard, read only">{board.flatMap((row,r)=>row.map((piece,col)=>{const square=String.fromCharCode(97+col)+(8-r);return <div key={square} className={"mw-social-spectator-square "+((r+col)%2?"dark":"light")}>{piece&&<span className={piece.color==="w"?"white-piece":"black-piece"}>{glyph[piece.color+piece.type]}</span>}</div>}))}</div>
+    <div className="mw-social-spectator-board" role="img" aria-label="Live chessboard, read only">{board.flatMap((row,r)=>row.map((piece,col)=>{const square=String.fromCharCode(97+col)+(8-r);const coordinates=getBoardCoordinateLabels(square,"White");return <div key={square} className={"mw-social-spectator-square "+((r+col)%2?"dark":"light")}>{piece&&<span className={piece.color==="w"?"white-piece":"black-piece"}>{glyph[piece.color+piece.type]}</span>}{coordinates.rank&&<small className="mw-spectator-coordinate-rank">{square[1]}</small>}{coordinates.file&&<small className="mw-spectator-coordinate-file">{square[0]}</small>}</div>}))}</div>
     <div className="mw-social-spectator-player"><b>{black}</b><span>Black</span></div>
    </section>
    <aside className="mw-social-card mw-social-spectator-moves"><small>LIVE MOVE LIST</small><h2>{moves.length} moves played</h2><div>{Array.from({length:Math.ceil(moves.length/2)},(_,i)=><p key={i}><b>{i+1}.</b> {moves[i*2]?.san||"…"} <span>{moves[i*2+1]?.san||""}</span></p>)}</div>{room.status==="playing"?<span className="mw-social-live-pill">● LIVE GAME</span>:<p>Game finished: {room.result||"Result unavailable"}</p>}</aside>
