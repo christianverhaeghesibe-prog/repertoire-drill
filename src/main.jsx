@@ -33,7 +33,7 @@ const nav=[["home","Overview",Home],["online-play","Casual",Activity],["ranked",
 const glyph={wk:"♚",wq:"♛",wr:"♜",wb:"♝",wn:"♞",wp:"♟",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟"};
 const OPENING_LIBRARY=[
 {id:"petrov",name:"Petrov Defence",eco:"C42",side:"Black",category:"Open Game",tag:"Solid",description:"A practical Petrov repertoire built around the 12 Three Knights replies from the Lichess explorer plus the Kholmov Gambit, with 20 legal human-game exercises for every branch.",moves:"1. e4 e5 2. Nf3 Nf6"},
-{id:"sicilian",name:"Sicilian Defence",eco:"B20",side:"Black",category:"Semi-Open",tag:"Dynamic",description:"An ambitious answer to 1.e4. Black fights for counterplay and accepts an unbalanced position.",moves:"1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6"},
+{id:"sicilian",name:"Sicilian Defence",eco:"B20",side:"Black",category:"Semi-Open",tag:"Dynamic",description:"An ambitious answer to 1.e4. Black fights for counterplay and accepts an unbalanced position.",moves:"1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6"},\n{id:"sicilian-alapin",name:"Sicilian: Alapin Variation",eco:"B22",side:"White",category:"Semi-Open",tag:"Central control",description:"White meets the Sicilian with 2.c3, preparing d4 and a broad central pawn centre. Practise Black’s main replies and practical White continuations.",moves:"1. e4 c5 2. c3"},
 {id:"ruy",name:"Ruy Lopez",eco:"C60",side:"White",category:"Open Game",tag:"Classical",description:"A classical 1.e4 opening that builds long-term pressure on the centre and the e5-pawn.",moves:"1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7"},
 {id:"italian",name:"Italian Game",eco:"C50",side:"White",category:"Open Game",tag:"Attacking",description:"Rapid development and central control, with plans ranging from quiet manoeuvring to direct kingside attacks.",moves:"1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d3"},
 {id:"french",name:"French Defence",eco:"C00",side:"Black",category:"Semi-Open",tag:"Strategic",description:"Black challenges the centre with ...d5 and creates a characteristic pawn structure with clear counterplay.",moves:"1. e4 e6 2. d4 d5 3. Nc3 Nf6 4. e5 Nfd7 5. f4 c5"},
@@ -1070,7 +1070,7 @@ async function openLibraryVariationPage(item,returnPage="openings"){
   const cards=catalogue.variations.map((variation,index)=>{
    const game=new Chess();game.loadPgn(variation.moves);
    const history=game.history({verbose:true});
-   const expectedLines=item.id==="petrov"?20:50;
+   const expectedLines=item.id==="petrov"?20:10;
    if(!history.length||!Array.isArray(variation.lines)||variation.lines.length!==expectedLines)throw Error("A variation catalogue for "+item.name+" must contain exactly "+expectedLines+" verified lines.");
    const preview=new Chess();for(const move of history.slice(0,10))preview.move({from:move.from,to:move.to,promotion:move.promotion||"q"});
    return {key:String(variation.key??index),name:variation.name,moves:game.pgn(),description:variation.description||"A prepared master-game variation with "+expectedLines+" verified practice lines.",games:Number(variation.games)||0,practiceLines:expectedLines,previewFen:preview.fen(),moveText:history.map((move,i)=>(i%2===0?Math.floor(i/2)+1+". ":"")+(i%2===1?" ":"")+move.san).join(" ")};
@@ -1098,7 +1098,7 @@ async function loadOpeningVariationLines(variation,forRepertoire=false){
   const expectedVariationCount=selectedOpening.id==="petrov"?13:2;
   if(catalogue?.openingId!==selectedOpening.id||catalogue?.ratingBand!=="all"||!Array.isArray(catalogue.variations)||catalogue.variations.length!==expectedVariationCount)throw Error("The prepared catalogue for "+selectedOpening.name+" is incomplete.");
   const prepared=catalogue.variations.find((entry,index)=>String(entry.key??index)===String(variation.key));
-  const expectedLines=selectedOpening.id==="petrov"?20:50;
+  const expectedLines=selectedOpening.id==="petrov"?20:10;
   if(!prepared||prepared.moves!==variation.moves||!Array.isArray(prepared.lines)||prepared.lines.length!==expectedLines)throw Error("This variation does not have exactly "+expectedLines+" prepared practice lines.");
   const validation=validateOpeningPracticeLines(prepared.lines,variation.moves,expectedLines);
   if(!validation.valid)throw Error("The prepared catalogue failed legal-line validation: "+validation.reason);
