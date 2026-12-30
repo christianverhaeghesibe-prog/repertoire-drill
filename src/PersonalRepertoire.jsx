@@ -15,7 +15,9 @@ export default function PersonalRepertoire({
   const savedIds = repertoire.map(item => String(item.id || "").replace(/^library-/, "").split("-variation-")[0].split("-practice-")[0]);
   const suggestions = buildPersonalOpeningRecommendations(openings, prefs, savedIds);
   const connectedName = chessComProfile?.username || chessComUsername;
-  // Parsing imported PGNs is the expensive part. Keep it stable while repertoire changes.\n  const chessCom = React.useMemo(() => buildChessComPersonalRepertoire(games, connectedName), [games, connectedName]);\n  const savedChessComIds = React.useMemo(() => getSavedChessComPersonalRepertoireIds(repertoire), [repertoire]);
+  // Parsing imported PGNs is the expensive part. Keep it stable while repertoire changes.
+  const chessCom = React.useMemo(() => buildChessComPersonalRepertoire(games, connectedName), [games, connectedName]);
+  const savedChessComIds = React.useMemo(() => getSavedChessComPersonalRepertoireIds(repertoire), [repertoire]);
   const update = (key, value) => onPreferencesChange({ ...prefs, [key]: value });
 
   return <>
@@ -43,8 +45,8 @@ export default function PersonalRepertoire({
                 <p>{opening.description}</p>
                 <span>{opening.gameCount} game{opening.gameCount === 1 ? "" : "s"} share this continuation · {opening.lineScore === null ? "Result unavailable" : opening.lineScore + "% score on this line"}</span>
               </div>
-              <button type="button" className="primary" onClick={() => onAdd(opening)}>＋ Add line</button>
-            </article>)}
+              <button type="button" className="primary" disabled={alreadyAdded} aria-label={alreadyAdded ? opening.name + " already added" : "Add " + opening.name} onClick={() => onAdd(opening)}>{alreadyAdded ? "✓ Added" : "＋ Add line"}</button>
+            </article>; })}
             {!chessCom.recommendations.length && <p className="zh-personal-repertoire-empty">Your current repertoire already contains all the suggested Chess.com lines. Import more games to discover additional variations.</p>}
           </div>
         </>
