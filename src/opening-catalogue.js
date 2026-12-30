@@ -20,6 +20,24 @@ export function resolveOpeningLibraryId(openingId, openingIds = []) {
     .find(candidate => id === candidate || id.startsWith(candidate + "-")) || null;
 }
 
+/** Compare PGNs by their legal move sequence, not their formatting or headers. */
+export function sameOpeningMoveSequence(firstPgn, secondPgn) {
+  try {
+    const first = new Chess();
+    const second = new Chess();
+    first.loadPgn(String(firstPgn || ""));
+    second.loadPgn(String(secondPgn || ""));
+    const uci = game => game.history({ verbose: true })
+      .map(move => move.from + move.to + (move.promotion || ""));
+    const firstMoves = uci(first);
+    const secondMoves = uci(second);
+    return firstMoves.length > 0 && firstMoves.length === secondMoves.length &&
+      firstMoves.every((move, index) => move === secondMoves[index]);
+  } catch {
+    return false;
+  }
+}
+
 export function getParentOpeningId(openingId) {
   const id = String(openingId || "").replace(/^library-/, "");
   return OPENING_PARENT_IDS[id] || id;
