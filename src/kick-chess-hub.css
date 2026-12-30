@@ -383,3 +383,164 @@ body{color:var(--zh-kick-white)!important}
  .app-shell .page-content .puzzle-mode-card,
  .app-shell .page-content .puzzle-category-card{transition:none!important}
 }
+
+
+
+/* Final production cascade: enforce the Kick palette after legacy theme CSS.
+   This layer is intentionally last in the document and does not touch board squares,
+   pieces, coordinates, or the board's existing dimensions. */
+:root{
+  --zh-purple:#53FC18!important;
+  --zh-purple-bright:#53FC18!important;
+  --zh-purple-soft:rgba(83,252,24,.12)!important;
+  --zh-purple-border:#24272C!important;
+  --zh-ui-violet:#53FC18!important;
+  --zh-ui-violet-soft:rgba(83,252,24,.12)!important;
+  --anime-accent:#53FC18!important;
+  --anime-board-light:#e5e3d8!important;
+  --anime-board-dark:#77936f!important;
+  --anime-ink:#14171A!important;
+  --anime-glow:#53FC18!important;
+  --anime-accent-soft:rgba(83,252,24,.12)!important;
+}
+html body #root .app-shell,
+html body #root .app-shell:is(.anime-theme-sakura,.anime-theme-midnight,.anime-theme-shonen,.anime-theme-cyber,.anime-theme-custom){
+  --zh-purple:#53FC18!important;
+  --zh-purple-bright:#53FC18!important;
+  --zh-purple-soft:rgba(83,252,24,.12)!important;
+  --zh-purple-border:#24272C!important;
+  --zh-ui-violet:#53FC18!important;
+  --zh-ui-violet-soft:rgba(83,252,24,.12)!important;
+  --anime-accent:#53FC18!important;
+  --anime-accent-soft:rgba(83,252,24,.12)!important;
+}
+html body #root .app-shell .sidebar .mw-sidebar-groups .mw-sidebar-group>button.nav-active,
+html body #root .app-shell .sidebar .mw-sidebar-groups .mw-sidebar-group>button[aria-current="page"]{
+  background:#53FC18!important;
+  background-color:#53FC18!important;
+  color:#071006!important;
+  border:1px solid #53FC18!important;
+  box-shadow:0 0 0 1px rgba(83,252,24,.2)!important;
+  font-weight:850!important;
+}
+html body #root .app-shell .sidebar .mw-sidebar-groups .mw-sidebar-group>button.nav-active>svg,
+html body #root .app-shell .sidebar .mw-sidebar-groups .mw-sidebar-group>button.nav-active>span,
+html body #root .app-shell .sidebar .mw-sidebar-groups .mw-sidebar-group>button[aria-current="page"]>svg,
+html body #root .app-shell .sidebar .mw-sidebar-groups .mw-sidebar-group>button[aria-current="page"]>span{
+  color:#071006!important;
+}
+html body #root .app-shell .page-content :is(
+  .card,.stat,[class*="-card"],[class*="-panel"],[class*="-workspace"],
+  .mw-repertoire-section,.mw-world-empty,.puzzle-section-card,.section-title
+){
+  background:#14171A!important;
+  background-color:#14171A!important;
+  border-color:#24272C!important;
+  color:#FFFFFF!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.2)!important;
+}
+html body #root .app-shell .page-content :is(
+  .card,[class*="-card"],[class*="-panel"],[class*="-workspace"],
+  .mw-repertoire-section,.mw-world-empty,.puzzle-section-card
+) :is(h1,h2,h3,h4,h5,h6,b,strong){
+  color:#FFFFFF!important;
+}
+html body #root .app-shell .page-content :is(
+  .card,[class*="-card"],[class*="-panel"],[class*="-workspace"],
+  .mw-repertoire-section,.mw-world-empty,.puzzle-section-card
+) :is(p,small,.muted,.micro,.hint,.description,.caption){
+  color:#A8B3CF!important;
+}
+html body #root .app-shell .page-content :is(
+  .eyebrow,.section-kicker,.mw-kicker,.twitch-kicker,
+  .mw-repertoire-section-head small,.zh-analysis-section-head small
+){color:#53FC18!important}
+html body #root .app-shell .page-content .twitch-live-mark{
+  background:#53FC18!important;box-shadow:0 0 0 4px rgba(83,252,24,.12)!important;
+}
+
+/* Mirror Casual's board-left / information-right grid proportions and spacing. */
+@media(min-width:761px){
+  html body #root .app-shell .page-content :is(
+    .mw-opening-drill-layout,.zh-analysis-workspace,.puzzle-session-grid,.explorer-grid,
+    .endgame-layout,.middlegame-study,.mw-blunder-workspace,.mw-unlimited-layout
+  ){
+    display:grid!important;
+    grid-template-columns:minmax(280px,680px) minmax(240px,1fr)!important;
+    align-items:start!important;
+    gap:20px!important;
+    width:100%!important;
+    max-width:none!important;
+    margin-inline:0!important;
+  }
+  html body #root .app-shell .page-content .mw-blunder-workspace>.mw-blunder-board-card{
+    grid-column:1!important;grid-row:1!important;
+  }
+  html body #root .app-shell .page-content .mw-blunder-workspace>.mw-blunder-list{
+    grid-column:2!important;grid-row:1!important;
+  }
+  html body #root .app-shell .modal-game-analysis .game-review-room{
+    display:grid!important;grid-template-columns:minmax(280px,680px) minmax(240px,1fr)!important;
+    align-items:start!important;gap:20px!important;
+  }
+}
+@media(max-width:760px){
+  html body #root .app-shell .page-content :is(
+    .mw-opening-drill-layout,.zh-analysis-workspace,.puzzle-session-grid,
+    .endgame-layout,.middlegame-study,.mw-blunder-workspace,.mw-unlimited-layout
+  ){
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:14px!important;
+  }
+  html body #root .app-shell .page-content .mw-blunder-workspace>.mw-blunder-board-card{
+    grid-column:1!important;grid-row:1!important;
+  }
+  html body #root .app-shell .page-content .mw-blunder-workspace>.mw-blunder-list{
+    grid-column:1!important;grid-row:2!important;
+  }
+  html body #root .app-shell .modal-game-analysis .game-review-room{grid-template-columns:minmax(0,1fr)!important}
+}
+@media(max-width:760px){
+  html body #root .app-shell .page-content :is(
+    .mw-opening-drill-layout,.zh-analysis-workspace,.puzzle-session-grid,
+    .endgame-layout,.middlegame-study,.mw-blunder-workspace,.mw-unlimited-layout
+  ){gap:12px!important}
+}
+
+
+/* Keep analysis dialogs and their board/info split on the same charcoal system. */
+html body #root .modal-game-analysis,
+html body #root .modal-opening-picker{
+  background:#14171A!important;
+  color:#FFFFFF!important;
+  border-color:#24272C!important;
+}
+html body #root .modal-game-analysis :is(.review-side-card,.review-analysis-card,.review-move,.review-grade-summary>div,.review-finding),
+html body #root .modal-opening-picker :is(.opening-detail-meta,.opening-line,.opening-variation){
+  background-color:#191B1F!important;
+  border-color:#24272C!important;
+  color:#FFFFFF!important;
+}
+html body #root .modal-game-analysis :is(h1,h2,h3,h4,b,strong),
+html body #root .modal-opening-picker :is(h1,h2,h3,h4,b,strong){color:#FFFFFF!important}
+html body #root .modal-game-analysis :is(p,small,.muted,.micro),
+html body #root .modal-opening-picker :is(p,small,.muted,.micro){color:#A8B3CF!important}
+html body #root .modal-game-analysis .review-move.active,
+html body #root .modal-opening-picker .opening-variation.selected{
+  border-color:#53FC18!important;
+  box-shadow:inset 3px 0 0 #53FC18!important;
+}
+html body #root .modal-game-analysis .review-controls .primary{
+  background:#53FC18!important;border-color:#53FC18!important;color:#071006!important;
+}
+@media(min-width:761px){
+  html body #root .modal-game-analysis .game-review-room{
+    display:grid!important;
+    grid-template-columns:minmax(280px,680px) minmax(240px,1fr)!important;
+    align-items:start!important;gap:20px!important;
+  }
+}
+@media(max-width:760px){
+  html body #root .modal-game-analysis .game-review-room{grid-template-columns:minmax(0,1fr)!important}
+}
