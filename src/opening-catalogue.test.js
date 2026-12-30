@@ -129,7 +129,8 @@ test("validates 100 unique legal Kholmov Gambit continuations", () => {
       return;
     }
     for (const move of position.moves({ verbose: true })) {
-      const next = new Chess(position.fen());
+      const next = new Chess();
+      next.loadPgn(position.pgn());
       const played = next.move({ from: move.from, to: move.to, promotion: move.promotion });
       assert.ok(played, "Every generated Kholmov continuation must be legal.");
       walk(next, depth + 1);
