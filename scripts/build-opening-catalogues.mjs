@@ -138,14 +138,13 @@ const rankedMoves = (moves, mover) => (moves || [])
   .map(move => ({ ...move, ...scoreExplorerMove(move, mover) }))
   .sort((a, b) => b.practicalScore - a.practicalScore || b.total - a.total);
 
-async function buildLines(opening, variation, key) {
-  let leaves = await collectOpeningLineLeaves(variation.moves, explorer, undefined, { branchPlan: [2, 4, 8], maxLeaves: 64 });
-  if (leaves.length < 50) {
-    console.warn(opening.name + " / " + variation.name + ": widening shared-data search to six moves per position.");
-    leaves = await collectOpeningLineLeaves(variation.moves, explorer, undefined, { branchLimit: 6, maxLeaves: 150 });
-  }
-  if (leaves.length < 50) {
-    console.warn(opening.name + " / " + variation.name + ": widening shared-data search to eight moves per position.");
+async function buildLines(opening, variation, key, expectedCount = 50) {
+  const wideSearch = expectedCount > 50;
+  let leaves = await collectOpeningLineLeaves(variation.moves, explorer, undefined, wideSearch
+    ? { branchPlan: [4, 8, 8, 8], maxLeaves: 180 }
+    : { branchPlan: [2, 4, 8], maxLeaves: 64 });
+  if (leaves.length < expectedCount) {
+    console.warn(opening.name + " / " + variation.name + ": widening shared-data search to six/eight moves per position.");
     leaves = await collectOpeningLineLeaves(variation.moves, explorer, undefined, { branchLimit: 8, maxLeaves: 200 });
   }
   const unique = new Map();
@@ -195,9 +194,9 @@ async function buildLines(opening, variation, key) {
 
   const lines = [...unique.values()]
     .sort((a, b) => b.practicalScore - a.practicalScore || b.games - a.games)
-    .slice(0, 50);
-  if (lines.length !== 50) {
-    throw new Error(opening.name + " / " + variation.name + ": only " + lines.length + " unique legal lines were found; refusing to publish fewer than 50.");
+    .slice(0, expectedCount);
+  if (lines.length !== expectedCount) {
+    throw new Error(opening.name + " / " + variation.name + ": only " + lines.length + " unique legal lines were found; refusing to publish fewer than " + expectedCount + ".");
   }
   for (const line of lines) {
     const game = new Chess();
@@ -215,9 +214,10 @@ for (const opening of openings) {
   if (process.env.FORCE_REBUILD_OPENING_CATALOGUES !== "true") {
     try {
       const old = JSON.parse(await readFile(output, "utf8"));
+      const expectedVariations = opening.id === "petrov" ? 3 : 2;
       const valid = old.schemaVersion === 3 && old.openingId === opening.id && old.ratingBand === "all" &&
-        old.variations?.length === 2 && old.variations.every(variation =>
-          validateOpeningPracticeLines(variation.lines, variation.moves, 50).valid);
+        old.variations?.length === expectedVariations && old.variations.every(variation =>
+          validateOpeningPracticeLines(variation.lines, variation.moves, variation.key === "kholmov-gambit" ? 100 : 50).valid);
       if (valid) { skipped++; console.log("Verified existing catalogue:", opening.name); continue; }
       console.log("Rebuilding stale or invalid catalogue:", opening.name);
     } catch {}
@@ -252,16 +252,40 @@ for (const opening of openings) {
   candidates.sort((a, b) => b.practicalScore - a.practicalScore || b.games - a.games);
   if (candidates.length < 2) throw new Error(opening.name + ": Lichess did not provide two distinct legal variations.");
 
+  const selectedCandidates = candidates.slice(0, 2);
+  if (opening.id === "petrov") {
+    const kholmov = new Chess();
+    const kholmovPgn = "1. e4 e5 2. Nf3 Nf6 3. Nxe5 Nxe4 4. Qe2 Qe7";
+    kholmov.loadPgn(kholmovPgn);
+    if (kholmov.history().length !== 8 || kholmov.turn() !== "w") {
+      throw new Error("The Petrov Damiano / Kholmov Gambit move prefix failed legal validation.");
+    }
+    const kholmovStats = await explorer(kholmov.fen());
+    const kholmovGames = moveTotal(kholmovStats);
+    selectedCandidates.push({
+      key: "kholmov-gambit",
+      name: "Damiano Variation · Kholmov Gambit",
+      moves: kholmov.pgn(),
+      games: kholmovGames,
+      practicalScore: 0,
+      lineCount: 100,
+      description: "The Kholmov Gambit (C42): 1.e4 e5 2.Nf3 Nf6 3.Nxe5 Nxe4 4.Qe2 Qe7. White challenges the e-file; after 5.Qxe4, Black commonly uses ...d6 to attack the e5-knight. The 100 practice continuations are selected from aggregate Lichess games and validated move by move.",
+    });
+  }
+
   const variations = [];
-  for (const candidate of candidates.slice(0, 2)) {
-    const lines = await buildLines(opening, candidate, candidate.key);
-    const validation = validateOpeningPracticeLines(lines, candidate.moves, 50);
+  for (const candidate of selectedCandidates) {
+    const expectedCount = Number(candidate.lineCount) || 50;
+    const lines = await buildLines(opening, candidate, candidate.key, expectedCount);
+    const validation = validateOpeningPracticeLines(lines, candidate.moves, expectedCount);
     if (!validation.valid) {
       throw new Error(opening.name + " / " + candidate.name + ": generated catalogue failed legal-line validation: " + validation.reason);
     }
     variations.push({ ...candidate, lines: validation.lines });
   }
-  if (variations.length !== 2 || variations.some(variation => variation.lines.length !== 50)) {
+  const expectedVariationCount = opening.id === "petrov" ? 3 : 2;
+  if (variations.length !== expectedVariationCount || variations.some(variation =>
+    variation.lines.length !== (variation.key === "kholmov-gambit" ? 100 : 50))) {
     throw new Error(opening.name + ": final catalogue validation failed.");
   }
   const catalogue = {
@@ -272,7 +296,7 @@ for (const opening of openings) {
     source: "Lichess aggregate Opening Explorer",
     generatedAt: new Date().toISOString(),
     validation: {
-      variations: 2,
+      variations: variations.length,
       legalLines: variations.reduce((sum, variation) => sum + variation.lines.length, 0),
       uniqueLineKeys: variations.reduce((sum, variation) => sum + new Set(variation.lines.map(line => line.lineKey)).size, 0),
     },
