@@ -212,6 +212,43 @@ export function normalizeLichessBatchPuzzle(item) {
 }
 
 
+
+
+/**
+ * Check that a verified Lichess position really belongs to the requested
+ * endgame category. The two bishop-colour filters are ZeroHero categories,
+ * not reliable upstream puzzle-theme names, so classify the actual board.
+ */
+export function matchesLichessEndgameTheme(data, position, theme) {
+  const tags = Array.isArray(data?.puzzle?.themes) ? data.puzzle.themes : [];
+  const endgameTags = new Set([
+    "rookEndgame", "bishopEndgame", "pawnEndgame", "knightEndgame",
+    "queenEndgame", "queenRookEndgame",
+  ]);
+  if (!tags.includes("endgame") && !tags.some((tag) => endgameTags.has(tag))) return false;
+
+  if (theme !== "oppositeBishops" && theme !== "sameBishops") {
+    return theme === "endgame" || tags.includes(theme);
+  }
+  // These are ZeroHero sub-categories rather than official Lichess tags.
+  // Require a genuine bishop endgame: kings, bishops and pawns only, with
+  // at least one bishop for each side. This avoids mislabelling positions
+  // that still contain rooks, queens or knights.
+  if (!tags.includes("bishopEndgame")) return false;
+  let board;
+  try { board = new Chess(position).board(); } catch { return false; }
+  const bishops = { w: [], b: [] };
+  let hasOtherPiece = false;
+  board.forEach((rank, row) => rank.forEach((piece, file) => {
+    if (!piece) return;
+    if (piece.type === "b") bishops[piece.color].push((row + file) % 2);
+    else if (piece.type !== "k" && piece.type !== "p") hasOtherPiece = true;
+  }));
+  if (hasOtherPiece || !bishops.w.length || !bishops.b.length) return false;
+  const opposite = bishops.w[0] !== bishops.b[0];
+  return theme === "oppositeBishops" ? opposite : !opposite;
+}
+
 /** Map a Puzzle Rush score to the documented puzzle-feed difficulty bands. */
 export function getRushPuzzleDifficulty(score) {
   const solved = Math.max(0, Math.floor(Number(score) || 0));
