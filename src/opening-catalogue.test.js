@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { Chess } from "chess.js";
 import { collectOpeningLineLeaves, getParentOpeningId, playExplorerMove, scoreExplorerMove, scoreOpponentReplyMove, validateOpeningPracticeLines } from "./opening-catalogue.js";
+import { PETROV_VARIATIONS } from "./petrov-variations.js";
 
 const prefix = "1. e4 e5 2. Nf3 Nc6";
 const line = (id, moves) => ({ id, lineKey: id, moves });
@@ -189,13 +190,13 @@ test("keeps the most popular practical response in the selected-side move branch
   }
 });
 
-test("validates 250 unique legal Kholmov Gambit continuations", () => {
+test("validates exactly 20 unique legal Kholmov Gambit practice exercises", () => {
   const kholmov = "1. e4 e5 2. Nf3 Nf6 3. Nxe5 Nxe4 4. Qe2 Qe7";
   const root = new Chess();
   root.loadPgn(kholmov);
   const generated = [];
   function walk(position, depth) {
-    if (generated.length >= 250) return;
+    if (generated.length >= 20) return;
     if (depth === 4) {
       generated.push({ id: "kholmov-" + generated.length, lineKey: "kholmov-" + generated.length, moves: position.pgn() });
       return;
@@ -204,13 +205,35 @@ test("validates 250 unique legal Kholmov Gambit continuations", () => {
       const next = new Chess();
       next.loadPgn(position.pgn());
       const played = next.move({ from: move.from, to: move.to, promotion: move.promotion });
-      assert.ok(played, "Every generated Kholmov continuation must be legal.");
+      assert.ok(played, "Every generated Kholmov continuation move must be legal.");
       walk(next, depth + 1);
-      if (generated.length >= 250) break;
+      if (generated.length >= 20) break;
     }
   }
   walk(root, 0);
-  assert.equal(generated.length, 250);
-  const result = validateOpeningPracticeLines(generated, kholmov, 250);
+  assert.equal(generated.length, 20);
+  const result = validateOpeningPracticeLines(generated, kholmov, 20);
   assert.equal(result.valid, true, result.reason);
+});
+
+test("defines the 12 Lichess Three Knights replies plus the separate Kholmov Gambit", () => {
+  const expectedKeys = [
+    "three-knights-nc6", "three-knights-bc5", "three-knights-bb4",
+    "three-knights-d6", "three-knights-d5", "three-knights-c6",
+    "three-knights-bd6", "three-knights-nxe4", "three-knights-be7",
+    "three-knights-qe7", "three-knights-g6", "three-knights-ng4",
+    "kholmov-gambit",
+  ];
+  assert.deepEqual(PETROV_VARIATIONS.map(variation => variation.key), expectedKeys);
+  assert.equal(PETROV_VARIATIONS.length, 13);
+  for (const variation of PETROV_VARIATIONS) {
+    assert.equal(variation.lineCount, 20, variation.key + " must have 20 exercises.");
+    const position = new Chess();
+    assert.doesNotThrow(() => position.loadPgn(variation.moves), variation.key + " must be legal.");
+    assert.ok(position.history().length >= 6, variation.key + " must include its named branch prefix.");
+    assert.equal(position.turn(), "w", variation.key + " must leave White to play.");
+  }
+  assert.equal(PETROV_VARIATIONS[0].moves, "1. e4 e5 2. Nf3 Nf6 3. Nc3 Nc6");
+  assert.equal(PETROV_VARIATIONS[11].moves, "1. e4 e5 2. Nf3 Nf6 3. Nc3 Ng4");
+  assert.equal(PETROV_VARIATIONS[12].moves, "1. e4 e5 2. Nf3 Nf6 3. Nxe5 Nxe4 4. Qe2 Qe7");
 });
