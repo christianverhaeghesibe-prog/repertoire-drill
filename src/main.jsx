@@ -1155,7 +1155,7 @@ function saveSelectedRepertoireLines(){
  if(!selectedOpening||!selectedOpeningVariation)return;
  const prefix="library-"+selectedOpening.id+"-variation-"+selectedOpeningVariation.key+"-practice-";
  const selectedIds=new Set(repertoireLineSelection.map(String));
- const expectedLines=selectedOpening.id==="petrov"?20:50;
+ const expectedLines=selectedOpening.id==="petrov"?20:10;
  const validation=validateOpeningPracticeLines(openingVariationLines,selectedOpeningVariation.moves,expectedLines);
  if(!validation.valid){flash("This variation does not have a complete, verified set of "+expectedLines+" lines: "+validation.reason);return}
  const chosen=validation.lines.filter(line=>selectedIds.has(String(line.id)));
