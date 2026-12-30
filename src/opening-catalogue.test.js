@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Chess } from "chess.js";
-import { collectOpeningLineLeaves, getParentOpeningId, resolveOpeningLibraryId, sameOpeningMoveSequence, playExplorerMove, scoreExplorerMove, scoreOpponentReplyMove, validateOpeningPracticeLines } from "./opening-catalogue.js";
+import { collectOpeningLineLeaves, getParentOpeningId, resolveOpeningLibraryId, sameOpeningMoveSequence, playExplorerMove, scoreExplorerMove, scoreOpponentReplyMove, validateOpeningPracticeLines, openingPreferenceKey, applyOpeningMovePreferences, buildPreferredContinuation } from "./opening-catalogue.js";
 import { PETROV_VARIATIONS } from "./petrov-variations.js";
 
 const prefix = "1. e4 e5 2. Nf3 Nc6";
@@ -258,4 +258,48 @@ test("defines the Sicilian Alapin Variation as a legal, independent library open
   alapin.loadPgn("1. e4 c5 2. c3");
   assert.equal(alapin.turn(), "b");
   assert.equal(alapin.history().length, 3);
+});
+
+
+test("keys preferred moves by opening and normalized chess position", () => {
+  const fen = new Chess().fen();
+  assert.equal(openingPreferenceKey("petrov", fen), openingPreferenceKey("petrov", fen.replace(/ \d+ \d+$/, " 12 8")));
+  assert.notEqual(openingPreferenceKey("petrov", fen), openingPreferenceKey("sicilian", fen));
+});
+
+test("applies a saved preferred continuation only at its matching position", () => {
+  const position = new Chess();
+  position.loadPgn("1. e4 e5 2. Nf3 Nc6");
+  const fen = position.fen();
+  const original = [
+    { uci: "f1b5", san: "Bb5" },
+    { uci: "a7a6", san: "a6" },
+  ];
+  const preferences = {
+    [openingPreferenceKey("ruy", fen)]: {
+      moves: [{ uci: "f1c4", san: "Bc4" }, { uci: "g8f6", san: "Nf6" }],
+    },
+  };
+  const adapted = applyOpeningMovePreferences(original, fen, "ruy", preferences);
+  assert.deepEqual(adapted.map(move => move.uci), ["f1c4", "g8f6"]);
+  assert.deepEqual(applyOpeningMovePreferences(original, fen, "sicilian", preferences), original);
+});
+
+test("builds a legal adaptive continuation beginning with the selected move", async () => {
+  const position = new Chess();
+  position.loadPgn("1. e4 e5 2. Nf3 Nc6");
+  const startFen = position.fen();
+  const continuation = await buildPreferredContinuation(startFen, "f1c4", async fen => {
+    const board = new Chess(fen);
+    return { moves: board.moves({ verbose: true }).map((move, index) => ({
+      uci: move.from + move.to + (move.promotion || ""),
+      white: index === 0 ? 100 : 30,
+      draws: 20,
+      black: 40,
+    })) };
+  }, 4);
+  assert.equal(continuation[0].uci, "f1c4");
+  assert.equal(continuation.length, 4);
+  const replay = new Chess(startFen);
+  for (const step of continuation) assert.ok(playExplorerMove(replay, step.uci), "Adaptive continuation must stay legal.");
 });

@@ -7108,3 +7108,16 @@ button:disabled{filter:saturate(.55)}
 .mw-drill-eval-foot{font-size:10px;font-weight:750;letter-spacing:.04em;color:#b8b2c8}
 .mw-drill-eval-foot span:nth-child(2){font-weight:600;letter-spacing:0;text-align:center;opacity:.78}
 @media(max-width:620px){.mw-drill-eval{padding:10px 11px}.mw-drill-eval-foot{font-size:9px}.mw-drill-eval-foot span:nth-child(2){max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+
+
+/* Adaptive Variation Trainer move preferences */
+.mw-preferred-move-panel{display:flex;flex-direction:column;gap:12px;margin:14px 0;padding:16px;border:1px solid rgba(151,119,255,.32);border-radius:14px;background:linear-gradient(145deg,rgba(95,65,160,.18),rgba(17,21,34,.96));}
+.mw-preferred-move-panel>div:first-child{display:flex;flex-direction:column;gap:4px}
+.mw-preferred-move-panel>div:first-child b{font-size:14px;color:var(--text,#f3f1ff)}
+.mw-preferred-move-panel small,.mw-preferred-move-help{font-size:12px;color:var(--muted,#a9a7b8);line-height:1.5}
+.mw-preferred-move-options{display:flex;flex-wrap:wrap;gap:8px}
+.mw-preferred-move-options button{min-width:58px;padding:9px 13px;border:1px solid rgba(164,145,220,.3);border-radius:9px;background:rgba(255,255,255,.055);color:var(--text,#f3f1ff);font-weight:700;cursor:pointer}
+.mw-preferred-move-options button:hover,.mw-preferred-move-options button.selected{border-color:#a78bfa;background:rgba(139,92,246,.22)}
+.mw-preferred-move-options button:disabled{opacity:.55;cursor:wait}
+.mw-preferred-original{align-self:flex-start;border:0;background:transparent;color:#c4b5fd;text-decoration:underline;font-size:12px;cursor:pointer;padding:2px 0}
+.mw-preferred-move-help{margin:8px 0 0}
