@@ -2,6 +2,7 @@ import React,{useCallback,useEffect,useMemo,useRef,useState} from "react";
 import {Chess} from "chess.js";
 import {ArrowLeft,Flag,Mic,MicOff,PhoneOff,Volume2,VolumeX,Copy,RefreshCw,Headphones,Maximize2,Minimize2} from "lucide-react";
 import {supabase} from "./lib/supabase.js";
+import Board from "./SharedChessBoard.jsx";
 
 const files="abcdefgh";
 const RANKS=[{name:"Iron",min:0,max:799},{name:"Bronze",min:800,max:999},{name:"Silver",min:1000,max:1199},{name:"Gold",min:1200,max:1399},{name:"Platinum",min:1400,max:1599},{name:"Diamond",min:1600,max:1799},{name:"Ascendant",min:1800,max:1999},{name:"Immortal",min:2000,max:2999},{name:"Immortality",min:3000,max:5000}];
