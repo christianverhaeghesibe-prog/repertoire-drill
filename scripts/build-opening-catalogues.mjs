@@ -264,10 +264,12 @@ for (const opening of openings) {
     try {
       const old = JSON.parse(await readFile(output, "utf8"));
       const expectedVariations = opening.id === "petrov" ? 13 : 2;
-      const expectedSchemaVersion = opening.id === "petrov" ? 4 : 3;
+      const expectedSchemaVersion = opening.id === "petrov" ? 5 : 3;
+      const expectedTotalLines = opening.id === "petrov" ? 20 : 100;
       const valid = old.schemaVersion === expectedSchemaVersion && old.openingId === opening.id && old.ratingBand === "all" &&
         old.variations?.length === expectedVariations && old.variations.every(variation =>
-          validateOpeningPracticeLines(variation.lines, variation.moves, opening.id === "petrov" ? 20 : 50).valid);
+          validateOpeningPracticeLines(variation.lines, variation.moves, opening.id === "petrov" ? Number(variation.lineCount) : 50).valid) &&
+        old.variations.reduce((sum, variation) => sum + variation.lines.length, 0) === expectedTotalLines;
       if (valid) { skipped++; console.log("Verified existing catalogue:", opening.name); continue; }
       console.log("Rebuilding stale or invalid catalogue:", opening.name);
     } catch {}
@@ -334,12 +336,13 @@ for (const opening of openings) {
   }
   const expectedVariationCount = opening.id === "petrov" ? 13 : 2;
   if (variations.length !== expectedVariationCount || variations.some(variation =>
-    variation.lines.length !== (opening.id === "petrov" ? 20 : 50))) {
+    variation.lines.length !== (opening.id === "petrov" ? Number(variation.lineCount) : 50)) ||
+    (opening.id === "petrov" && variations.reduce((sum, variation) => sum + variation.lines.length, 0) !== 20)) {
     throw new Error(opening.name + ": final catalogue validation failed.");
   }
   const catalogue = {
     // Only the Petrov catalogue changes shape; leave unrelated catalogues on schema 3.
-    schemaVersion: opening.id === "petrov" ? 4 : 3,
+    schemaVersion: opening.id === "petrov" ? 5 : 3,
     openingId: opening.id,
     openingName: opening.name,
     ratingBand: "all",
@@ -354,7 +357,7 @@ for (const opening of openings) {
   };
   await writeFile(output, JSON.stringify(catalogue, null, 2) + "\n", "utf8");
   built++;
-  console.log("Built " + opening.name + ": " + variations.length + " variations with " + (opening.id === "petrov" ? "20" : "50") + " verified lines each.");
+  console.log("Built " + opening.name + ": " + variations.length + " variations and " + variations.reduce((sum, variation) => sum + variation.lines.length, 0) + " verified exercises total.");
 }
 await persistCache();
 console.log("Shared opening catalogue build complete. Built:", built, "verified existing:", skipped, "total:", openings.length);
