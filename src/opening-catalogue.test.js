@@ -263,7 +263,7 @@ test("defines the Sicilian Alapin Variation as a legal, independent library open
 
 test("keys preferred moves by opening and normalized chess position", () => {
   const fen = new Chess().fen();
-  assert.equal(openingPreferenceKey("petrov", fen), openingPreferenceKey("petrov", fen.replace(" 0 1", " 12 8")));
+  assert.equal(openingPreferenceKey("petrov", fen), openingPreferenceKey("petrov", fen.replace(/ \d+ \d+$/, " 12 8")));
   assert.notEqual(openingPreferenceKey("petrov", fen), openingPreferenceKey("sicilian", fen));
 });
 
