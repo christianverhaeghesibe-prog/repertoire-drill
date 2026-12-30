@@ -39,3 +39,13 @@ test("excludes lines already saved in the repertoire",()=>{
  const second=buildChessComPersonalRepertoire(games,"myplayer",["library-"+id]);
  assert.equal(second.recommendations.length,0);
 });
+
+test("keeps different continuations in the same opening as separate addable lines",()=>{
+ const secondLine=whiteWin.replace("4. c3 Nf6 5. d3 d6","4. d3 Bc5 5. c3 d6");
+ const result=buildChessComPersonalRepertoire([
+  {source:"Chess.com",pgn:whiteWin,userColor:"white",outcome:"win"},
+  {source:"Chess.com",pgn:secondLine,userColor:"white",outcome:"loss"},
+ ],"myplayer");
+ assert.equal(result.recommendations.length,2);
+ assert.notEqual(result.recommendations[0].id,result.recommendations[1].id);
+});
