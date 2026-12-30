@@ -7121,3 +7121,12 @@ button:disabled{filter:saturate(.55)}
 .mw-preferred-move-options button:disabled{opacity:.55;cursor:wait}
 .mw-preferred-original{align-self:flex-start;border:0;background:transparent;color:#c4b5fd;text-decoration:underline;font-size:12px;cursor:pointer;padding:2px 0}
 .mw-preferred-move-help{margin:8px 0 0}
+
+
+/* Keep annotation controls outside the playable board surface. */
+.app-shell .board-layout{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;max-width:820px;margin:0 auto}
+.app-shell .board-layout .board-wrap{flex:1 1 auto;min-width:0;margin:0!important}
+.app-shell .board-draw-tools{display:flex;flex:0 0 auto;flex-direction:column;align-items:stretch;justify-content:center;gap:8px;min-width:108px;padding:8px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2,var(--surface));box-shadow:0 6px 18px #05091420}
+.app-shell .board-draw-tools button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:8px 10px;border:1px solid var(--border);border-radius:9px;background:transparent;color:var(--text);font-size:12px;font-weight:650;white-space:nowrap;cursor:pointer}
+.app-shell .board-draw-tools button.active{border-color:var(--accent,#bd83ff);background:color-mix(in srgb,var(--accent,#bd83ff) 17%,transparent);color:var(--text)}
+@media(max-width:700px){.app-shell .board-layout{flex-direction:column;align-items:stretch;gap:8px}.app-shell .board-draw-tools{flex-direction:row;justify-content:flex-start;min-width:0;width:max-content;max-width:100%;padding:5px}.app-shell .board-draw-tools button{min-height:40px;padding:7px 10px}}
