@@ -2,6 +2,7 @@ import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { Chess } from "chess.js";
 import { collectOpeningLineLeaves, playExplorerMove, scoreExplorerMove, validateOpeningPracticeLines } from "../src/opening-catalogue.js";
+import { PETROV_VARIATIONS } from "../src/petrov-variations.js";
 
 if (process.env.SKIP_OPENING_CATALOGUES === "true") {
   console.log("Skipping shared opening catalogue generation in the lightweight build-check workflow.");
@@ -139,9 +140,9 @@ const rankedMoves = (moves, mover) => (moves || [])
   .sort((a, b) => b.practicalScore - a.practicalScore || b.total - a.total);
 
 async function buildLines(opening, variation, key, expectedCount = 50) {
-  const curatedKholmov = key === "kholmov-gambit" && expectedCount === 20;
+  const curatedPetrov = opening.id === "petrov" && expectedCount === 20;
   const wideSearch = expectedCount > 50;
-  const searchOptions = curatedKholmov
+  const searchOptions = curatedPetrov
     ? { branchPlan: [8, 2, 2, 2], maxLeaves: 96, opponentMistakeTurns: [0, 2], includeMostPopularTurns: [1, 3] }
     : wideSearch
       ? { branchPlan: [8, 2, 2, 8], maxLeaves: 400, opponentMistakeTurns: [0, 2], includeMostPopularTurns: [1, 3] }
@@ -149,7 +150,7 @@ async function buildLines(opening, variation, key, expectedCount = 50) {
   let leaves = await collectOpeningLineLeaves(variation.moves, explorer, undefined, searchOptions);
   if (leaves.length < expectedCount) {
     console.warn(opening.name + " / " + variation.name + ": widening with a balanced human-reply search.");
-    const fallbackOptions = curatedKholmov
+    const fallbackOptions = curatedPetrov
       ? { branchPlan: [8, 3, 3, 2], maxLeaves: 180, opponentMistakeTurns: [0, 2], includeMostPopularTurns: [1, 3] }
       : wideSearch
         ? { branchPlan: [8, 3, 3, 8], maxLeaves: 500, opponentMistakeTurns: [0, 2], includeMostPopularTurns: [1, 3] }
@@ -215,7 +216,7 @@ async function buildLines(opening, variation, key, expectedCount = 50) {
   const rankedLines = [...unique.values()]
     .sort((a, b) => b.practicalScore - a.practicalScore || b.games - a.games);
   let lines;
-  if (curatedKholmov) {
+  if (curatedPetrov) {
     // Round-robin across distinct first replies so 20 exercises cover the
     // practical continuation grid instead of overfilling the first branch.
     const prefix = new Chess();
@@ -262,63 +263,62 @@ for (const opening of openings) {
   if (process.env.FORCE_REBUILD_OPENING_CATALOGUES !== "true") {
     try {
       const old = JSON.parse(await readFile(output, "utf8"));
-      const expectedVariations = opening.id === "petrov" ? 3 : 2;
-      const valid = old.schemaVersion === 3 && old.openingId === opening.id && old.ratingBand === "all" &&
+      const expectedVariations = opening.id === "petrov" ? 13 : 2;
+      const valid = old.schemaVersion === 4 && old.openingId === opening.id && old.ratingBand === "all" &&
         old.variations?.length === expectedVariations && old.variations.every(variation =>
-          validateOpeningPracticeLines(variation.lines, variation.moves, variation.key === "kholmov-gambit" ? 20 : 50).valid);
+          validateOpeningPracticeLines(variation.lines, variation.moves, opening.id === "petrov" ? 20 : 50).valid);
       if (valid) { skipped++; console.log("Verified existing catalogue:", opening.name); continue; }
       console.log("Rebuilding stale or invalid catalogue:", opening.name);
     } catch {}
   }
 
-  const base = new Chess();
-  base.loadPgn(opening.moves);
-  if (!base.history().length) throw new Error(opening.name + " has an invalid starting PGN.");
-  const rootStats = await explorer(base.fen());
-  const roots = rankedMoves(rootStats.moves, base.turn()).slice(0, 3);
-  const candidates = [];
-  for (const rootMove of roots) {
-    const afterRoot = new Chess(base.fen());
-    if (!playExplorerMove(afterRoot, rootMove.uci)) continue;
-    const replies = await explorer(afterRoot.fen());
-    for (const reply of rankedMoves(replies.moves, afterRoot.turn()).slice(0, 4)) {
+  let selectedCandidates;
+  if (opening.id === "petrov") {
+    selectedCandidates = [];
+    for (const variation of PETROV_VARIATIONS) {
       const position = new Chess();
-      position.loadPgn(opening.moves);
-      if (!playExplorerMove(position, rootMove.uci) || !playExplorerMove(position, reply.uci)) continue;
-      const moves = position.pgn();
-      if (candidates.some(candidate => candidate.moves === moves)) continue;
-      candidates.push({
-        key: String(candidates.length),
-        name: opening.name + " · " + rootMove.san + " " + reply.san,
-        moves,
-        games: rootMove.total,
-        practicalScore: (rootMove.practicalScore + reply.practicalScore) / 2,
-        description: "A distinct variation selected from shared human-game frequency and results.",
+      position.loadPgn(variation.moves);
+      if (position.history().length < 6 || position.turn() !== "w") {
+        throw new Error("Petrov variation " + variation.key + " has an invalid or incomplete starting position.");
+      }
+      const stats = await explorer(position.fen());
+      selectedCandidates.push({
+        ...variation,
+        games: moveTotal(stats),
+        practicalScore: 0,
       });
     }
-  }
-  candidates.sort((a, b) => b.practicalScore - a.practicalScore || b.games - a.games);
-  if (candidates.length < 2) throw new Error(opening.name + ": Lichess did not provide two distinct legal variations.");
-
-  const selectedCandidates = candidates.slice(0, 2);
-  if (opening.id === "petrov") {
-    const kholmov = new Chess();
-    const kholmovPgn = "1. e4 e5 2. Nf3 Nf6 3. Nxe5 Nxe4 4. Qe2 Qe7";
-    kholmov.loadPgn(kholmovPgn);
-    if (kholmov.history().length !== 8 || kholmov.turn() !== "w") {
-      throw new Error("The Petrov Damiano / Kholmov Gambit move prefix failed legal validation.");
+  } else {
+    const base = new Chess();
+    base.loadPgn(opening.moves);
+    if (!base.history().length) throw new Error(opening.name + " has an invalid starting PGN.");
+    const rootStats = await explorer(base.fen());
+    const roots = rankedMoves(rootStats.moves, base.turn()).slice(0, 3);
+    const candidates = [];
+    for (const rootMove of roots) {
+      const afterRoot = new Chess(base.fen());
+      if (!playExplorerMove(afterRoot, rootMove.uci)) continue;
+      const replies = await explorer(afterRoot.fen());
+      for (const reply of rankedMoves(replies.moves, afterRoot.turn()).slice(0, 4)) {
+        const position = new Chess();
+        position.loadPgn(opening.moves);
+        if (!playExplorerMove(position, rootMove.uci) || !playExplorerMove(position, reply.uci)) continue;
+        const moves = position.pgn();
+        if (candidates.some(candidate => candidate.moves === moves)) continue;
+        candidates.push({
+          key: String(candidates.length),
+          name: opening.name + " · " + rootMove.san + " " + reply.san,
+          moves,
+          games: rootMove.total,
+          practicalScore: (rootMove.practicalScore + reply.practicalScore) / 2,
+          lineCount: 50,
+          description: "A distinct variation selected from shared human-game frequency and results.",
+        });
+      }
     }
-    const kholmovStats = await explorer(kholmov.fen());
-    const kholmovGames = moveTotal(kholmovStats);
-    selectedCandidates.push({
-      key: "kholmov-gambit",
-      name: "Damiano Variation · Kholmov Gambit",
-      moves: kholmov.pgn(),
-      games: kholmovGames,
-      practicalScore: 0,
-      lineCount: 20,
-      description: "The Kholmov Gambit (C42): 1.e4 e5 2.Nf3 Nf6 3.Nxe5 Nxe4 4.Qe2 Qe7. White challenges the e-file; after 5.Qxe4, Black commonly uses ...d6 to attack the e5-knight. The 20 curated practice exercises cover popular continuations, common human mistakes and tactical traps, selected from aggregate Lichess games and validated move by move.",
-    });
+    candidates.sort((a, b) => b.practicalScore - a.practicalScore || b.games - a.games);
+    if (candidates.length < 2) throw new Error(opening.name + ": Lichess did not provide two distinct legal variations.");
+    selectedCandidates = candidates.slice(0, 2);
   }
 
   const variations = [];
@@ -331,13 +331,13 @@ for (const opening of openings) {
     }
     variations.push({ ...candidate, lines: validation.lines });
   }
-  const expectedVariationCount = opening.id === "petrov" ? 3 : 2;
+  const expectedVariationCount = opening.id === "petrov" ? 13 : 2;
   if (variations.length !== expectedVariationCount || variations.some(variation =>
-    variation.lines.length !== (variation.key === "kholmov-gambit" ? 20 : 50))) {
+    variation.lines.length !== (opening.id === "petrov" ? 20 : 50))) {
     throw new Error(opening.name + ": final catalogue validation failed.");
   }
   const catalogue = {
-    schemaVersion: 3,
+    schemaVersion: 4,
     openingId: opening.id,
     openingName: opening.name,
     ratingBand: "all",
@@ -352,7 +352,7 @@ for (const opening of openings) {
   };
   await writeFile(output, JSON.stringify(catalogue, null, 2) + "\n", "utf8");
   built++;
-  console.log("Built " + opening.name + ": 2 variations × 50 verified lines.");
+  console.log("Built " + opening.name + ": " + variations.length + " variations with " + (opening.id === "petrov" ? "20" : "50") + " verified lines each.");
 }
 await persistCache();
 console.log("Shared opening catalogue build complete. Built:", built, "verified existing:", skipped, "total:", openings.length);
