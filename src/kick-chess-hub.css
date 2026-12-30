@@ -839,3 +839,104 @@ html body #root .app-shell .board-wrap .board .square:hover:not(:disabled) {
   filter:none!important;
   box-shadow:none!important;
 }
+
+
+/* Mobile Workplace viewport + document scrolling.
+   Use the page as the scroll container (not nested fixed-height panels), so
+   the complete section can be reached on short phones and with browser chrome. */
+@media(max-width:760px){
+  html,body,#root{
+    width:100%!important;
+    min-width:0!important;
+    min-height:100%!important;
+    height:auto!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    overscroll-behavior-y:contain;
+  }
+  html body #root .app-shell{
+    display:block!important;
+    position:relative!important;
+    width:100%!important;
+    min-width:0!important;
+    min-height:100vh!important;
+    min-height:100svh!important;
+    height:auto!important;
+    max-height:none!important;
+    overflow:visible!important;
+  }
+  html body #root .app-shell .main-area,
+  html body #root .app-shell.sidebar-collapsed .main-area{
+    display:block!important;
+    position:relative!important;
+    width:100%!important;
+    min-width:0!important;
+    min-height:100vh!important;
+    min-height:100svh!important;
+    height:auto!important;
+    max-height:none!important;
+    margin:0!important;
+    overflow:visible!important;
+  }
+  html body #root .app-shell .topbar{
+    position:sticky!important;
+    top:0!important;
+    z-index:55!important;
+    min-height:60px!important;
+    height:auto!important;
+    max-height:none!important;
+    padding-top:max(8px,env(safe-area-inset-top))!important;
+    flex-shrink:0!important;
+  }
+  html body #root .app-shell .page-content{
+    display:flow-root!important;
+    position:relative!important;
+    width:100%!important;
+    min-width:0!important;
+    min-height:calc(100vh - 60px)!important;
+    min-height:calc(100svh - 60px)!important;
+    height:auto!important;
+    max-height:none!important;
+    margin:0!important;
+    padding:16px 12px calc(28px + env(safe-area-inset-bottom))!important;
+    overflow:visible!important;
+    overscroll-behavior:contain;
+    scroll-margin-top:68px;
+  }
+  /* Remove accidental nested scroll/height constraints from section wrappers. */
+  html body #root .app-shell .page-content :is(
+    .mw-workplace,.mw-workspace,.mw-workspace-content,.mw-dashboard,
+    .mw-section,.mw-repertoire-section,.mw-practice-lines-page,
+    .mw-opening-drill-page,.zh-analysis-workspace,.puzzle-session-grid,
+    .explorer-grid,.endgame-layout,.middlegame-study,.mw-blunder-workspace
+  ){
+    min-height:0!important;
+    height:auto!important;
+    max-height:none!important;
+    overflow:visible!important;
+    overscroll-behavior:initial!important;
+  }
+  html body #root .app-shell .page-content :is(
+    section,article,.card,[class*="-card"],[class*="-panel"]
+  ){
+    scroll-margin-top:76px;
+  }
+  html body #root .app-shell .sidebar{
+    height:100vh!important;
+    height:100dvh!important;
+    max-height:100dvh!important;
+    padding-top:max(16px,env(safe-area-inset-top))!important;
+    padding-bottom:max(16px,env(safe-area-inset-bottom))!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain!important;
+    -webkit-overflow-scrolling:touch!important;
+  }
+}
+@media(max-width:430px){
+  html body #root .app-shell .page-content{
+    padding-left:10px!important;
+    padding-right:10px!important;
+    padding-bottom:calc(24px + env(safe-area-inset-bottom))!important;
+  }
+}
