@@ -7060,3 +7060,38 @@ button:disabled{filter:saturate(.55)}
 .zh-home-image-notice{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:10px 13px;border:1px solid #8870c9;border-radius:9px;background:#211b38;color:#eee7ff;font-size:12px}
 .zh-home-image-notice button{margin-left:auto;border:0;background:transparent;color:inherit;font-size:18px}
 @media(max-width:600px){.zh-home-image-edit{align-self:flex-start;padding:9px 12px}.zh-home-image-edit span{display:inline}}
+
+/* Coordinate placement for the rotated (Black-at-bottom) shared board.
+   The board itself rotates 180deg, so labels are placed on opposite local
+   edges to remain on the visible left and bottom edges after rotation. */
+.app-shell .board.flipped .square i {
+  top: auto !important;
+  bottom: 2px !important;
+  right: 3px !important;
+  left: auto !important;
+}
+.app-shell .board.flipped .square em {
+  top: 2px !important;
+  bottom: auto !important;
+  left: 3px !important;
+  right: auto !important;
+}
+/* Readable coordinates on the read-only spectator board. */
+.mw-social-spectator-square { position: relative; }
+.mw-spectator-coordinate-rank,
+.mw-spectator-coordinate-file {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  font: 700 clamp(8px, 1.1vw, 11px)/1 Arial, sans-serif;
+  color: #f7f4e9;
+  text-shadow: 0 1px 2px #17212b;
+}
+.mw-spectator-coordinate-rank { top: 3px; left: 4px; }
+.mw-spectator-coordinate-file { right: 4px; bottom: 3px; }
+.mw-social-spectator-square.light .mw-spectator-coordinate-rank,
+.mw-social-spectator-square.light .mw-spectator-coordinate-file { color: #536b54; text-shadow: 0 1px 1px #fff8; }
+@media(max-width:760px) {
+  .mw-spectator-coordinate-rank,
+  .mw-spectator-coordinate-file { font-size: 9px; }
+}
