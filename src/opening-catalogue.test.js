@@ -133,9 +133,9 @@ test("balances 250-plus Kholmov continuations across human replies and punishing
         const uci = move.from + move.to + (move.promotion || "");
         return {
           uci, san: move.san,
-          white: uci === "a2a3" ? 5 : 40,
-          draws: uci === "a2a3" ? 5 : 20,
-          black: uci === "a2a3" ? 40 : 40,
+          white: uci === "a2a3" ? 10 : 40,
+          draws: uci === "a2a3" ? 10 : 20,
+          black: uci === "a2a3" ? 80 : 40,
           performance: 1800,
         };
       }),
