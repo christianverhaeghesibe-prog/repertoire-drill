@@ -145,7 +145,7 @@ async function buildLines(opening, variation, key, expectedCount = 50) {
     : { branchPlan: [2, 4, 8], maxLeaves: 64 });
   if (leaves.length < expectedCount) {
     console.warn(opening.name + " / " + variation.name + ": widening shared-data search to six/eight moves per position.");
-    leaves = await collectOpeningLineLeaves(variation.moves, explorer, undefined, { branchLimit: 8, maxLeaves: 200 });
+    leaves = await collectOpeningLineLeaves(variation.moves, explorer, undefined, { branchLimit: 8, maxLeaves: 400 });
   }
   const unique = new Map();
   for (const leaf of leaves) {
