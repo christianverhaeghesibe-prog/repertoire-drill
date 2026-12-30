@@ -1,0 +1,145 @@
+/* ZeroHeroChess responsive layout hardening — additive overrides.
+   Keep the chessboard geometry, squares, pieces and coordinates untouched. */
+:root {
+  --zh-fluid-gutter: clamp(1rem, 2.2vw, 2rem);
+  --zh-fluid-gap: clamp(.75rem, 1.4vw, 1.25rem);
+}
+html { width: 100%; max-width: 100%; overflow-x: clip; }
+body { width: 100%; max-width: 100%; min-width: 0; overflow-x: clip; }
+#root, .app-shell, .main-area, .page-content,
+main, section, article, header, footer, aside {
+  min-width: 0;
+}
+.app-shell { width: 100%; max-width: 100%; }
+.main-area { min-width: 0; width: auto; }
+.page-content {
+  width: 100%;
+  max-width: 100%;
+  padding-inline: var(--zh-fluid-gutter);
+  overflow-wrap: anywhere;
+}
+.page-heading { min-width: 0; flex-wrap: wrap; }
+.page-heading > div { min-width: 0; max-width: 100%; }
+.page-heading h1 {
+  font-size: clamp(1.55rem, 3.2vw, 2.45rem);
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+.page-heading p, .card p, .muted, .micro { overflow-wrap: anywhere; }
+img, picture, video, canvas, svg:not(.board svg) {
+  max-width: 100%;
+}
+img, video { height: auto; }
+iframe { max-width: 100%; }
+.card, .stat, .hero, .modal, .opening-card,
+[class*="mw-"] { min-width: 0; }
+.card, .stat, .hero, .opening-card { overflow-wrap: anywhere; }
+.stats, .two-col, .explorer-grid, .puzzle-grid,
+.game-review, .opening-catalog, .opening-library-tools {
+  min-width: 0;
+}
+.stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.two-col { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); }
+.explorer-grid, .puzzle-grid {
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+}
+.opening-catalog { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.opening-library-tools { grid-template-columns: minmax(0, 360px) minmax(0, 1fr); }
+button, a, input, select, textarea { max-width: 100%; }
+button, a { touch-action: manipulation; }
+button:not(.square):not(.board button),
+a, input, select, textarea {
+  min-height: 44px;
+}
+button, a { overflow-wrap: anywhere; }
+input, select, textarea { font-size: max(16px, 1rem); }
+button:focus-visible, a:focus-visible, input:focus-visible,
+select:focus-visible, textarea:focus-visible {
+  outline: 2px solid #53fc18;
+  outline-offset: 2px;
+}
+.sidebar { min-width: 0; }
+.sidebar nav { min-width: 0; overflow-y: auto; overscroll-behavior: contain; }
+.sidebar nav button { min-height: 44px; }
+.topbar { min-width: 0; gap: .75rem; }
+.breadcrumbs { min-width: 0; max-width: 65%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.top-actions { min-width: 0; flex-wrap: wrap; }
+.toolbar, .game-filters, .review-controls,
+.mw-line-showcase-controls, .mw-planner-section-head {
+  min-width: 0; flex-wrap: wrap;
+}
+.rep-row, .game-row, .quick-row { min-width: 0; }
+.rep-row > div, .game-row > div, .quick-row > span { min-width: 0; }
+.import-controls { min-width: 0; }
+.modal-backdrop { overflow-y: auto; overscroll-behavior: contain; }
+.modal { max-height: calc(100dvh - 2rem); overflow-y: auto; }
+.board, .board-wrap, .drill-board, .review-board, .hero-board {
+  max-width: 100%;
+}
+.board { flex: 0 1 auto; }
+@media (max-width: 1100px) {
+  .page-content { padding-block: clamp(1rem, 2.5vw, 1.75rem); }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .opening-catalog { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .opening-library-tools { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 900px) {
+  .sidebar { width: min(17rem, 86vw); }
+  .main-area { margin-left: 0; }
+  .topbar { padding-inline: var(--zh-fluid-gutter); }
+  .two-col, .explorer-grid, .puzzle-grid, .game-review {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .puzzle-info { position: static; }
+  .review-board { grid-row: auto; }
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .hero-board { justify-self: center; }
+}
+@media (max-width: 600px) {
+  .page-content { padding: 1rem  .875rem 2.5rem; }
+  .topbar { min-height: 3.5rem; height: auto; padding-block: .5rem; flex-wrap: wrap; }
+  .breadcrumbs { max-width: calc(100% - 5.5rem); font-size: .625rem; }
+  .top-actions { gap: .5rem; }
+  .page-heading { align-items: stretch; flex-direction: column; gap: .75rem; margin-bottom: 1.125rem; }
+  .page-heading .primary { width: 100%; white-space: normal; }
+  .hero { padding: clamp(1rem, 5vw, 1.375rem); gap: 1rem; }
+  .hero h2 { font-size: clamp(1.45rem, 7vw, 2rem); }
+  .stats, .two-col, .explorer-grid, .puzzle-grid,
+  .game-review, .opening-catalog, .opening-library-tools {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stat { min-height: 0; }
+  .section-title { align-items: flex-start; flex-direction: column; gap: .4rem; }
+  .card { padding: clamp(.875rem, 4vw, 1.125rem); }
+  .rep-row, .game-row { align-items: flex-start; flex-wrap: wrap; gap: .625rem; }
+  .rep-row > div:nth-child(2), .game-row > div { flex: 1 1 10rem; }
+  .rep-row > button, .game-row > a { min-width: 44px; min-height: 44px; }
+  .toolbar, .game-filters { gap: .5rem; }
+  .toolbar > *, .game-filters > * { max-width: 100%; }
+  .upload-btn { margin-left: 0; }
+  .import-card { align-items: stretch; flex-direction: column; }
+  .import-controls { width: 100%; flex-direction: column; }
+  .move-row { grid-template-columns: 2.25rem minmax(0, 1fr) minmax(0, 1fr) 1rem; gap: .375rem; }
+  .modal-backdrop { padding: .5rem; align-items: start; }
+  .modal { width: 100%; max-height: calc(100dvh - 1rem); padding: 1rem; }
+  .board { width: min(100%, calc(100vw - 2rem)); }
+  .board .square { min-width: 0; min-height: 0; }
+  .mw-floating-coach { max-width: calc(100vw - 1.5rem); }
+}
+@media (max-width: 380px) {
+  .page-content { padding-inline: .75rem; }
+  .topbar { padding-inline: .75rem; }
+  .stats { gap: .625rem; }
+  .stat { padding: .75rem; }
+  .stat strong { font-size: clamp(1.15rem, 7vw, 1.4rem); }
+  .hero-board { width: 100%; }
+  .board { width: min(100%, calc(100vw - 1.5rem)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
