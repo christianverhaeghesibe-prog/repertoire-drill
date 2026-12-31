@@ -795,7 +795,9 @@ async function fetchPuzzleLibraryBatch(theme,difficulty="normal"){
   try{
    const position=validatePuzzle({puzzle:item.puzzle});
    if(position!==item.position)continue;
-   if(theme!=="mix"&&theme!=="opening"&&theme!=="middlegame"&&theme!=="endgame"&&!matchesEndgameMaterial({fen:position,endgame_types:item.puzzle.endgameTypes},theme))continue;
+   const endgameCategories=new Set(["rookEndgame","pawnEndgame","bishopEndgame","knightEndgame","queenEndgame","queenRookEndgame","oppositeBishops","sameBishops"]);
+   if(endgameCategories.has(theme)&&!matchesEndgameMaterial({fen:position,endgame_types:item.puzzle.endgameTypes},theme))continue;
+   if(!endgameCategories.has(theme)&&theme!=="mix"&&!item.puzzle.themes?.includes(theme))continue;
    batch.push({puzzle:item.puzzle,position});
   }catch(error){console.warn("Skipped an invalid local puzzle record",id,error?.message)}
  }
