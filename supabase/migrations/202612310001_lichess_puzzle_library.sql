@@ -38,17 +38,36 @@ security definer
 set search_path = public
 volatile
 as $
-  with pivot as (select random() as value)
-  select p.id, p.fen, p.side_to_move, p.solution, p.rating,
-         p.rating_deviation, p.popularity, p.nb_plays,
-         p.themes, p.endgame_types, p.game_url, p.opening_tags
-  from public.lichess_puzzles p, pivot
-  where p.rating between greatest(0, p_min_rating) and least(4000, p_max_rating)
-    and (p_theme = 'mix'
-      or p.themes @> array[p_theme]
-      or p.endgame_types @> array[p_theme])
-    and not (p.id = any(coalesce(p_excluded_ids, '{}'::text[])))
-  order by (p.selection_key >= pivot.value) desc, p.selection_key
+  with pivot as (select random() as value),
+  first_batch as materialized (
+    select p.id, p.fen, p.side_to_move, p.solution, p.rating,
+           p.rating_deviation, p.popularity, p.nb_plays,
+           p.themes, p.endgame_types, p.game_url, p.opening_tags, p.selection_key
+    from public.lichess_puzzles p, pivot
+    where p.selection_key >= pivot.value
+      and p.rating between greatest(0, p_min_rating) and least(4000, p_max_rating)
+      and (p_theme = 'mix' or p.themes @> array[p_theme] or p.endgame_types @> array[p_theme])
+      and not (p.id = any(coalesce(p_excluded_ids, '{}'::text[])))
+    order by p.selection_key
+    limit greatest(1, least(coalesce(p_limit, 24), 50))
+  ),
+  wrapped_batch as (
+    select p.id, p.fen, p.side_to_move, p.solution, p.rating,
+           p.rating_deviation, p.popularity, p.nb_plays,
+           p.themes, p.endgame_types, p.game_url, p.opening_tags, p.selection_key
+    from public.lichess_puzzles p, pivot
+    where p.selection_key < pivot.value
+      and p.rating between greatest(0, p_min_rating) and least(4000, p_max_rating)
+      and (p_theme = 'mix' or p.themes @> array[p_theme] or p.endgame_types @> array[p_theme])
+      and not (p.id = any(coalesce(p_excluded_ids, '{}'::text[])))
+      and not exists (select 1 from first_batch f where f.id = p.id)
+    order by p.selection_key
+    limit greatest(1, least(coalesce(p_limit, 24), 50))
+  )
+  select q.id, q.fen, q.side_to_move, q.solution, q.rating,
+         q.rating_deviation, q.popularity, q.nb_plays,
+         q.themes, q.endgame_types, q.game_url, q.opening_tags
+  from (select * from first_batch union all select * from wrapped_batch) q
   limit greatest(1, least(coalesce(p_limit, 24), 50));
 $$;
 revoke all on function public.select_lichess_puzzle_batch(text,integer,text[],integer,integer) from public, anon, authenticated;
