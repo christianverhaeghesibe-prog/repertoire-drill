@@ -36,8 +36,8 @@ returns table (
 language sql
 security definer
 set search_path = public
-stable
-as $$
+volatile
+as $
   with pivot as (select random() as value)
   select p.id, p.fen, p.side_to_move, p.solution, p.rating,
          p.rating_deviation, p.popularity, p.nb_plays,
