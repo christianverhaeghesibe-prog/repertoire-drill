@@ -38,3 +38,11 @@ test("does not label one-sided rooks, bishops or knights as those endings", () =
   assert.equal(classifyEndgameMaterial("7k/8/8/8/8/8/8/K1B5 w - - 0 1").includes("bishopEndgame"), false);
   assert.equal(classifyEndgameMaterial("7k/8/8/8/8/8/8/K1N5 w - - 0 1").includes("knightEndgame"), false);
 });
+
+test("does not classify mixed-colour promoted bishop sets as same or opposite", () => {
+  const mixedBishopColours = "4b2k/8/8/8/8/8/B7/K1B5 w - - 0 1";
+  const types = classifyEndgameMaterial(mixedBishopColours);
+  assert.ok(types.includes("bishopEndgame"));
+  assert.equal(types.includes("sameBishops"), false);
+  assert.equal(types.includes("oppositeBishops"), false);
+});
