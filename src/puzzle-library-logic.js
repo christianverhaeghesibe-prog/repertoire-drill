@@ -42,7 +42,13 @@ export function classifyEndgameMaterial(fen) {
   if (noBishops && noKnights && c.w.q > 0 && c.b.q > 0 && c.w.r > 0 && c.b.r > 0) result.push("queenRookEndgame");
   if (noQueens && total("r") + total("b") + total("n") <= 4) result.push("endgame");
   if (noQueens && noRooks && noKnights && bishops.w.length && bishops.b.length) {
-    result.push(bishops.w[0] === bishops.b[0] ? "sameBishops" : "oppositeBishops");
+    const whiteSquares = new Set(bishops.w);
+    const blackSquares = new Set(bishops.b);
+    // A strict same/opposite-colour label is only valid when every bishop
+    // belonging to each side occupies one square colour.
+    if (whiteSquares.size === 1 && blackSquares.size === 1) {
+      result.push(bishops.w[0] === bishops.b[0] ? "sameBishops" : "oppositeBishops");
+    }
   }
   return result;
 }
