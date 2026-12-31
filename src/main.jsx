@@ -2,7 +2,8 @@ import React,{useEffect,useId,useMemo,useRef,useState} from "react";
 import{createKokoroTts,createWebSpeechTts,DEFAULT_KOKORO_MODEL}from"@superactive/inbrowser-ai";
 import{createRoot}from"react-dom/client";
 import{Chess}from"chess.js";
-import{validateLichessPuzzle,playLichessPuzzleMove,normalizeLichessBatchPuzzle,matchesLichessEndgameTheme,getRushPuzzleDifficulty}from"./puzzle-logic.js";
+import{validateLichessPuzzle,playLichessPuzzleMove,normalizeLichessBatchPuzzle,getRushPuzzleDifficulty}from"./puzzle-logic.js";
+import{matchesEndgameMaterial}from"./puzzle-library-logic.js";
 import{collectOpeningLineLeaves,getParentOpeningId,resolveOpeningLibraryId,sameOpeningMoveSequence,validateOpeningPracticeLines,openingPreferenceKey,applyOpeningMovePreferences,buildPreferredContinuation,playExplorerMove}from"./opening-catalogue.js";
 import{getBoardCoordinateLabels}from"./board-coordinates.js";
 import Board,{ChessPiece}from"./SharedChessBoard.jsx";
@@ -772,6 +773,57 @@ const EXTRA_MIDDLEGAME_PLANS=[
 ];
 
 const RECENT_PUZZLE_IDS=new Set((()=>{try{const ids=JSON.parse(storageGet("mw-puzzle-rush-seen")||"[]");return Array.isArray(ids)?ids.filter(x=>typeof x==="string").slice(-500):[]}catch{return[]}})());
+const puzzleLibraryQueues=new Map();
+const puzzleLibrarySeenIds=new Set();
+const puzzleLibraryPending=new Map();
+async function fetchPuzzleLibraryBatch(theme,difficulty="normal"){
+ const ranges={easiest:[0,1100],easier:[800,1400],normal:[1200,1800],harder:[1600,2200],hardest:[2000,4000]};
+ const [minRating,maxRating]=ranges[difficulty]||ranges.normal;
+ const params=new URLSearchParams({theme,limit:"32",minRating:String(minRating),maxRating:String(maxRating)});
+ const excluded=[...puzzleLibrarySeenIds].slice(-450);
+ if(excluded.length)params.set("exclude",excluded.join(","));
+ const response=await fetchPuzzleResponse(supabaseFunctionUrl("puzzle-library",params),20000);
+ let payload=null;try{payload=await response.json()}catch{}
+ if(!response.ok)throw Error(payload?.error||"The local Lichess puzzle database is unavailable.");
+ if(!Array.isArray(payload?.puzzles))throw Error("The local puzzle database returned an invalid batch.");
+ const batch=[];
+ const batchIds=new Set();
+ for(const item of payload.puzzles){
+  const id=String(item?.puzzle?.id||"");
+  if(!id||batchIds.has(id)||puzzleLibrarySeenIds.has(id))continue;
+  batchIds.add(id);
+  try{
+   const position=validatePuzzle({puzzle:item.puzzle});
+   if(position!==item.position)continue;
+   const endgameCategories=new Set(["endgame","rookEndgame","pawnEndgame","bishopEndgame","knightEndgame","queenEndgame","queenRookEndgame","oppositeBishops","sameBishops"]);
+   if(endgameCategories.has(theme)&&!matchesEndgameMaterial({fen:position,endgame_types:item.puzzle.endgameTypes},theme))continue;
+   if(!endgameCategories.has(theme)&&theme!=="mix"&&!item.puzzle.themes?.includes(theme))continue;
+   batch.push({puzzle:item.puzzle,position});
+  }catch(error){console.warn("Skipped an invalid local puzzle record",id,error?.message)}
+ }
+ return batch;
+}
+async function fetchQueuedLibraryPuzzle(theme="mix",difficulty="normal"){
+ const key=theme+"|"+difficulty;
+ if(!puzzleLibraryQueues.has(key))puzzleLibraryQueues.set(key,[]);
+ const queue=puzzleLibraryQueues.get(key);
+ const refill=async()=>{
+  if(puzzleLibraryPending.has(key))return puzzleLibraryPending.get(key);
+  const pending=fetchPuzzleLibraryBatch(theme,difficulty).then(items=>{queue.push(...items);return items}).finally(()=>puzzleLibraryPending.delete(key));
+  puzzleLibraryPending.set(key,pending);
+  return pending;
+ };
+ if(queue.length<6)refill().catch(error=>console.warn("Background puzzle queue refill failed",error?.message));
+ if(!queue.length)await refill();
+ while(queue.length){
+  const item=queue.shift();
+  if(puzzleLibrarySeenIds.has(item.puzzle.id))continue;
+  puzzleLibrarySeenIds.add(item.puzzle.id);
+  if(queue.length<6)refill().catch(error=>console.warn("Background puzzle queue refill failed",error?.message));
+  return item;
+ }
+ throw Error("No unused verified puzzles are available for this category. The official Lichess puzzle database may not have been imported yet.");
+}
 async function fetchPuzzleResponse(url,timeoutMs=12000){
  const controller=new AbortController();
  const timeout=window.setTimeout(()=>controller.abort(),timeoutMs);
@@ -956,7 +1008,7 @@ function finishPuzzleRush(scoreOverride=rushScore){
  rushSessionActiveRef.current=false;rushDeadlineRef.current=0;setRushActive(false);setRushRemaining(0);setPuzzleDone(true);
  setRushBest(best=>{const next=Math.max(best,scoreOverride);storageSet("mw-puzzle-rush-best",String(next));return next})
 }
-async function loadPuzzle(theme=puzzleTheme,difficulty=puzzleDifficulty){const request=++puzzleLoadSequence.current;setBusy(true);setRatedPuzzle(false);setPuzzleTheme(theme);setPuzzle(null);setPuzzleMessage("");setPuzzleDone(false);setPuzzleIndex(0);setPuzzleFen(START);try{let data;if(theme==="daily"){const r=await fetchPuzzleResponse(supabaseFunctionUrl("lichess-puzzle","mode=daily&_="+encodeURIComponent(String(Date.now())+"-"+String(request))));let payload=null;try{payload=await r.json()}catch{}if(r.status===429)throw Error(payload?.error||"Puzzle requests are temporarily limited. Please try again shortly.");if(!r.ok)throw Error(payload?.error||"The daily puzzle is temporarily unavailable.");data=payload;if(!data?.puzzle?.id||!Array.isArray(data.puzzle.solution)||!data.puzzle.solution.length)throw Error("The daily puzzle returned incomplete data.");}else{const adaptiveDifficulty=difficulty|| (puzzleRating<900?"easiest":puzzleRating<1200?"easier":puzzleRating<1600?"normal":puzzleRating<2000?"harder":"hardest");setPuzzleDifficulty(adaptiveDifficulty);data=await fetchThemePuzzle(theme,adaptiveDifficulty)}const position=validatePuzzle(data);if(request!==puzzleLoadSequence.current)return false;setPuzzle(data.puzzle);setPuzzleFen(position);setPuzzleOrientation(position.split(" ")[1]==="b"?"Black":"White");setRatedPuzzle(false);setPuzzleMessage("Puzzle loaded. Find the strongest move.");return true}catch(error){if(request!==puzzleLoadSequence.current)return false;setPuzzle(null);setPuzzleMessage(error?.message||"Puzzle could not be loaded. Please try again.");return false}finally{if(request===puzzleLoadSequence.current)setBusy(false)}}
+async function loadPuzzle(theme=puzzleTheme,difficulty=puzzleDifficulty){const request=++puzzleLoadSequence.current;setBusy(true);setRatedPuzzle(false);setPuzzleTheme(theme);setPuzzle(null);setPuzzleMessage("");setPuzzleDone(false);setPuzzleIndex(0);setPuzzleFen(START);try{let data;if(theme==="daily"){const r=await fetchPuzzleResponse(supabaseFunctionUrl("lichess-puzzle","mode=daily&_="+encodeURIComponent(String(Date.now())+"-"+String(request))));let payload=null;try{payload=await r.json()}catch{}if(r.status===429)throw Error(payload?.error||"Puzzle requests are temporarily limited. Please try again shortly.");if(!r.ok)throw Error(payload?.error||"The daily puzzle is temporarily unavailable.");data=payload;if(!data?.puzzle?.id||!Array.isArray(data.puzzle.solution)||!data.puzzle.solution.length)throw Error("The daily puzzle returned incomplete data.");}else{const adaptiveDifficulty=difficulty|| (puzzleRating<900?"easiest":puzzleRating<1200?"easier":puzzleRating<1600?"normal":puzzleRating<2000?"harder":"hardest");setPuzzleDifficulty(adaptiveDifficulty);data=await fetchQueuedLibraryPuzzle(theme,adaptiveDifficulty)}const position=validatePuzzle(data);if(request!==puzzleLoadSequence.current)return false;setPuzzle(data.puzzle);setPuzzleFen(position);setPuzzleOrientation(position.split(" ")[1]==="b"?"Black":"White");setRatedPuzzle(false);setPuzzleMessage("Puzzle loaded from the verified Lichess library. Find the strongest move.");return true}catch(error){if(request!==puzzleLoadSequence.current)return false;setPuzzle(null);setPuzzleMessage(error?.message||"Puzzle could not be loaded. Please try again.");return false}finally{if(request===puzzleLoadSequence.current)setBusy(false)}}
 useEffect(()=>{if(authorized)loadPuzzle("mix")},[authorized]);
 useEffect(()=>{rushMistakeProcessingRef.current=false},[puzzle?.id]);
 useEffect(()=>{if(!rushActive)return;const tick=()=>{const left=Math.max(0,Math.ceil((rushDeadlineRef.current-Date.now())/1000));setRushRemaining(left);if(left===0){rushSessionActiveRef.current=false;setRushActive(false);setRushBest(best=>{const next=Math.max(best,rushScore);storageSet("mw-puzzle-rush-best",String(next));return next});setPuzzleMessage("Time is up! Your score: "+rushScore);setPuzzleDone(true)}};tick();const timer=window.setInterval(tick,200);return()=>window.clearInterval(timer)},[rushActive,rushScore]);
@@ -977,54 +1029,22 @@ useEffect(()=>{if(!authorized||!authSession?.user?.id)return;let active=true;(as
 useEffect(()=>{if(!cloudReady||!authorized||!authSession?.user?.id)return;supabase.from("puzzle_leaderboard").upsert({user_id:authSession.user.id,display_name:username||chessComUsername||"ZeroHeroChess player",puzzle_elo:puzzleRating,puzzles_solved:solved,updated_at:new Date().toISOString()},{onConflict:"user_id"}).then(async({error})=>{if(error){setLeaderboardStatus("Run the puzzle leaderboard SQL migration to enable global rankings.");return}const result=await supabase.from("puzzle_leaderboard").select("user_id,display_name,puzzle_elo,puzzles_solved").order("puzzle_elo",{ascending:false}).limit(10);if(result.data)setLeaderboard(result.data)});},[cloudReady,authorized,authSession?.user?.id,puzzleRating,solved,username,chessComUsername]);
 async function loadEndgamePuzzle(theme=endgameTheme){
  const request=++endgameLoadSequence.current;
- const bishopColourFilter=theme==="oppositeBishops"||theme==="sameBishops";
- const feedTheme=bishopColourFilter?"bishopEndgame":theme;
- setEndgameBusy(true);
- setEndgamePuzzle(null);
- setEndgameDone(false);
- setEndgameIndex(0);
- setEndgameFen(START);
- setEndgameMessage("Finding a verified endgame position…");
+ setEndgameBusy(true);setEndgamePuzzle(null);setEndgameDone(false);setEndgameIndex(0);setEndgameFen(START);
+ setEndgameMessage("Selecting a verified position from the local Lichess database…");
  try{
-  let accepted=null,lastError=null;
-  for(let attempt=0;attempt<5;attempt++){
-   try{
-    const params=new URLSearchParams({difficulty:"normal",angle:feedTheme});
-    params.set("_",String(Date.now())+"-"+String(request)+"-"+String(attempt));
-    const response=await fetchPuzzleResponse(supabaseFunctionUrl("lichess-puzzle",params));
-    let data=null;try{data=await response.json()}catch{}
-    if(response.status===429)throw Error(data?.error||"Puzzle requests are temporarily limited. Please wait a minute and try again.");
-    if([401,403,503].includes(response.status))throw Error(data?.error||"The ZeroHero puzzle service is temporarily unavailable.");
-    if(!response.ok){lastError=Error(data?.error||"The puzzle service returned "+response.status+".");if(response.status>=500)continue;throw lastError}
-    if(!data?.puzzle?.id){lastError=Error("The puzzle feed returned an incomplete record.");continue}
-    let position;
-    try{position=validatePuzzle(data)}catch(error){lastError=error;continue}
-    if(!matchesLichessEndgameTheme(data,position,theme)||RECENT_PUZZLE_IDS.has(data.puzzle.id)){
-     lastError=Error("The feed returned a different or recently used endgame. Checking another position.");
-     continue;
-    }
-    accepted={data,position};
-    break;
-   }catch(error){
-    const message=String(error?.message||"");
-    if(/temporarily limited|rate.?limit|not configured|permission/i.test(message))throw error;
-    lastError=error;
-   }
+  const accepted=await fetchQueuedLibraryPuzzle(theme,"normal");
+  const position=validatePuzzle({puzzle:accepted.puzzle});
+  if(!matchesEndgameMaterial({fen:position,endgame_types:accepted.puzzle.endgameTypes},theme)){
+   throw Error("The selected position did not pass the strict material check for "+theme+".");
   }
-  if(!accepted)throw Error(lastError?.message||"No verified position matched this endgame type. Please try again.");
   if(request!==endgameLoadSequence.current)return;
-  RECENT_PUZZLE_IDS.add(accepted.data.puzzle.id);
-  while(RECENT_PUZZLE_IDS.size>500)RECENT_PUZZLE_IDS.delete(RECENT_PUZZLE_IDS.values().next().value);
-  setEndgamePuzzle(accepted.data.puzzle);
-  setEndgameFen(accepted.position);
-  setEndgameMessage("Verified "+theme+" endgame position. Find the best move and complete the full solution.");
+  setEndgamePuzzle(accepted.puzzle);setEndgameFen(position);
+  setEndgameMessage("Verified "+theme+" material from the local Lichess library. Find the best move and complete the full solution.");
  }catch(error){
   if(request!==endgameLoadSequence.current)return;
   setEndgamePuzzle(null);
-  setEndgameMessage(error?.message||"Could not load a valid endgame exercise. Try another theme.");
- }finally{
-  if(request===endgameLoadSequence.current)setEndgameBusy(false);
- }
+  setEndgameMessage(error?.message||"Could not load a valid endgame exercise.");
+ }finally{if(request===endgameLoadSequence.current)setEndgameBusy(false)}
 }
 function tryEndgameMove(from,to){if(!endgamePuzzle||endgameDone)return;const result=playLichessPuzzleMove(endgameFen,endgamePuzzle.solution,endgameIndex,from,to);if(result.status==="illegal")return;if(result.status==="incorrect"){recordCoachEvent("endgames",false,endgameTheme);setEndgameMessage("Not quite. Check the king, forcing moves and pawn races, then try again.");return}if(result.status==="invalid-line"){setEndgamePuzzle(null);setEndgameMessage("This exercise line could not be replayed. Load a fresh position.");return}recordCoachEvent("endgames",true,endgameTheme);setEndgameFen(result.fen);setEndgameIndex(result.nextIndex);if(result.status==="complete"){setEndgameDone(true);setEndgameMessage("Endgame exercise completed — well played. You can load another position now.");}else setEndgameMessage("Correct. Your opponent's reply was played automatically. Find the next move.");}
 function resolveMiddleOpening(key){if(!key)return null;if(key.startsWith("rep:"))return repertoire.find(x=>String(x.id)===key.slice(4))||null;if(key.startsWith("lib:"))return OPENING_LIBRARY.find(x=>x.id===key.slice(4))||null;return null}

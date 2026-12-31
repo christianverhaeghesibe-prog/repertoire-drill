@@ -11,3 +11,6 @@ verify_jwt = false
 
 [functions.lichess-cloud-eval]
 verify_jwt = false
+
+[functions.puzzle-library]
+verify_jwt = false
