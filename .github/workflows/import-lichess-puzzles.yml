@@ -15,7 +15,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
       - name: Install project dependencies and PostgreSQL client
         run: npm install && npm install --no-save --package-lock=false pg
       - name: Install Zstandard
