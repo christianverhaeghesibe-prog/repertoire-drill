@@ -32,3 +32,9 @@ test("rejects malformed or illegal source rows", () => {
 test("parses CSV quoted fields and escaped quotes", () => {
   assert.deepEqual(parseCsvLine('id,"field, with comma","a ""quote""",tail'), ["id","field, with comma",'a "quote"',"tail"]);
 });
+
+test("does not label one-sided rooks, bishops or knights as those endings", () => {
+  assert.equal(classifyEndgameMaterial("7k/8/8/8/8/8/8/K1R5 w - - 0 1").includes("rookEndgame"), false);
+  assert.equal(classifyEndgameMaterial("7k/8/8/8/8/8/8/K1B5 w - - 0 1").includes("bishopEndgame"), false);
+  assert.equal(classifyEndgameMaterial("7k/8/8/8/8/8/8/K1N5 w - - 0 1").includes("knightEndgame"), false);
+});
