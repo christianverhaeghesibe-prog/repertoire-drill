@@ -37,7 +37,7 @@ language sql
 security definer
 set search_path = public
 volatile
-as $
+as $function$
   with pivot as (select random() as value),
   first_batch as materialized (
     select p.id, p.fen, p.side_to_move, p.solution, p.rating,
@@ -69,7 +69,7 @@ as $
          q.themes, q.endgame_types, q.game_url, q.opening_tags
   from (select * from first_batch union all select * from wrapped_batch) q
   limit greatest(1, least(coalesce(p_limit, 24), 50));
-$$;
+$function$;
 revoke all on function public.select_lichess_puzzle_batch(text,integer,text[],integer,integer) from public, anon, authenticated;
 grant execute on function public.select_lichess_puzzle_batch(text,integer,text[],integer,integer) to service_role;
 
