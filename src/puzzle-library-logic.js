@@ -40,7 +40,7 @@ export function classifyEndgameMaterial(fen) {
   if (noQueens && noRooks && noBishops && c.w.n > 0 && c.b.n > 0) result.push("knightEndgame");
   if (noRooks && noBishops && noKnights && c.w.q > 0 && c.b.q > 0) result.push("queenEndgame");
   if (noBishops && noKnights && c.w.q > 0 && c.b.q > 0 && c.w.r > 0 && c.b.r > 0) result.push("queenRookEndgame");
-  if (noQueens && total("r") + total("b") + total("n") <= 2) result.push("endgame");
+  if (noQueens && total("r") + total("b") + total("n") <= 4) result.push("endgame");
   if (noQueens && noRooks && noKnights && bishops.w.length && bishops.b.length) {
     result.push(bishops.w[0] === bishops.b[0] ? "sameBishops" : "oppositeBishops");
   }
