@@ -19,7 +19,7 @@ test("rejects a pawn ending containing bishops or a rook ending containing queen
 
 test("validates the setup move and every solution move from the official CSV format", () => {
   const row = validateLichessCsvPuzzle(["unit-test","rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1","e2e4 e7e5 g1f3 b8c6","1200","60","90","100","opening fork","https://lichess.org/abc","C20",""]);
-  assert.equal(row.side_to_move, "w");
+  assert.equal(row.side_to_move, "b");
   assert.deepEqual(row.solution, ["e7e5","g1f3","b8c6"]);
   assert.equal(row.fen.split(" ")[1], "b");
 });
