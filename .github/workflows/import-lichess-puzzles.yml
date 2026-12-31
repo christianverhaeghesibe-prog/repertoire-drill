@@ -1,0 +1,34 @@
+name: Import official Lichess puzzle database
+on:
+  workflow_dispatch:
+    inputs:
+      dataset_version:
+        description: Dataset version label for the import record
+        required: false
+        default: lichess-puzzle-2026-12
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install project dependencies and PostgreSQL client
+        run: npm ci && npm install --no-save --package-lock=false pg
+      - name: Install Zstandard
+        run: sudo apt-get update && sudo apt-get install -y zstd
+      - name: Download official Lichess CC0 puzzle database
+        run: curl --fail --location --retry 5 --retry-all-errors --output /tmp/lichess_db_puzzle.csv.zst https://database.lichess.org/lichess_db_puzzle.csv.zst
+      - name: Stream, validate and import puzzles
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          LICHESS_PUZZLE_DATASET_VERSION: ${{ inputs.dataset_version }}
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::error::Add the SUPABASE_DB_URL repository secret (Supabase PostgreSQL connection string) before running this import."
+            exit 1
+          fi
+          node scripts/import-lichess-puzzles.mjs /tmp/lichess_db_puzzle.csv.zst
