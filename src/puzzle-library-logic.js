@@ -34,12 +34,12 @@ export function classifyEndgameMaterial(fen) {
   const noBishops = total("b") === 0;
   const noKnights = total("n") === 0;
   const result = [];
-  if (noQueens && noBishops && noKnights && total("r") > 0) result.push("rookEndgame");
+  if (noQueens && noBishops && noKnights && c.w.r > 0 && c.b.r > 0) result.push("rookEndgame");
   if (noQueens && noRooks && noBishops && noKnights && total("p") > 0) result.push("pawnEndgame");
-  if (noQueens && noRooks && noKnights && total("b") > 0) result.push("bishopEndgame");
-  if (noQueens && noRooks && noBishops && total("n") > 0) result.push("knightEndgame");
-  if (noRooks && noBishops && noKnights && total("q") > 0) result.push("queenEndgame");
-  if (noBishops && noKnights && total("q") > 0 && total("r") > 0) result.push("queenRookEndgame");
+  if (noQueens && noRooks && noKnights && c.w.b > 0 && c.b.b > 0) result.push("bishopEndgame");
+  if (noQueens && noRooks && noBishops && c.w.n > 0 && c.b.n > 0) result.push("knightEndgame");
+  if (noRooks && noBishops && noKnights && c.w.q > 0 && c.b.q > 0) result.push("queenEndgame");
+  if (noBishops && noKnights && c.w.q > 0 && c.b.q > 0 && c.w.r > 0 && c.b.r > 0) result.push("queenRookEndgame");
   if (noQueens && total("r") + total("b") + total("n") <= 2) result.push("endgame");
   if (noQueens && noRooks && noKnights && bishops.w.length && bishops.b.length) {
     result.push(bishops.w[0] === bishops.b[0] ? "sameBishops" : "oppositeBishops");
