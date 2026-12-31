@@ -12,7 +12,7 @@ Deno.serve(async (req) => {
   if (req.method !== "GET") return json({ error: "Method not allowed." }, 405);
   const url = new URL(req.url);
   const theme = url.searchParams.get("theme") || "mix";
-  if (!allowed.has(theme)) return json({ error: "Unsupported puzzle category." }, 400);
+  if (!/^[A-Za-z][A-Za-z0-9]{0,40}$/.test(theme)) return json({ error: "Unsupported puzzle category." }, 400);
   const limit = Math.max(1, Math.min(50, Number(url.searchParams.get("limit")) || 24));
   const excluded = (url.searchParams.get("exclude") || "").split(",").filter(Boolean).slice(0, 500);
   const minRating = Math.max(0, Number(url.searchParams.get("minRating")) || 0);
