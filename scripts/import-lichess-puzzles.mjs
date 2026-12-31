@@ -34,9 +34,11 @@ async function main() {
     const existing = await client.query("select 1 from public.lichess_puzzle_imports where dataset_version=$1 limit 1", [DATASET_VERSION]);
     if (existing.rowCount && process.env.FORCE_PUZZLE_IMPORT !== "1") {
       process.stdout.write("Dataset version "+DATASET_VERSION+" is already imported; skipping the download. Set FORCE_PUZZLE_IMPORT=1 to rebuild it.\n");
+      await client.end();
       return;
     }
   } catch (error) {
+    await client.end();
     throw new Error("The puzzle-library migration must be applied before importing: "+error.message);
   }
   if (!existsSync(DATASET_PATH)) {
