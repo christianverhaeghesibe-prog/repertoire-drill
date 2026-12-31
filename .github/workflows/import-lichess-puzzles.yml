@@ -20,8 +20,6 @@ jobs:
         run: npm install && npm install --no-save --package-lock=false pg
       - name: Install Zstandard
         run: sudo apt-get update && sudo apt-get install -y zstd
-      - name: Download official Lichess CC0 puzzle database
-        run: curl --fail --location --retry 5 --retry-all-errors --output /tmp/lichess_db_puzzle.csv.zst https://database.lichess.org/lichess_db_puzzle.csv.zst
       - name: Stream, validate and import puzzles
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
