@@ -236,6 +236,17 @@ jobs:
             --header "Content-Type: application/json" \
             --data "$payload"
 
+      - name: Create validated Lichess puzzle library database
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          payload="$(jq -n --rawfile query supabase/migrations/202612310001_lichess_puzzle_library.sql '{query:$query}')"
+          curl --fail-with-body --silent --show-error --request POST \
+            "https://api.supabase.com/v1/projects/yfhzcuwzxzwntvvixfaz/database/query" \
+            --header "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            --header "Content-Type: application/json" \
+            --data "$payload"
+
       - name: Apply per-user workspace persistence migration
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
@@ -271,6 +282,12 @@ jobs:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
           supabase functions deploy lichess-puzzle --project-ref yfhzcuwzxzwntvvixfaz --yes
+
+      - name: Deploy local puzzle library Edge Function
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          supabase functions deploy puzzle-library --project-ref yfhzcuwzxzwntvvixfaz --yes
 
       - name: Deploy Lichess opening Edge Function
         env:
