@@ -31,6 +31,7 @@ async function main() {
   await client.connect();
   let imported = 0, rejected = 0, batch = [];
   const zstd = spawn("zstd", ["-dc", DATASET_PATH], { stdio: ["ignore", "pipe", "inherit"] });
+  const zstdClosed = once(zstd, "close");
   const input = createInterface({ input: zstd.stdout, crlfDelay: Infinity });
   const insertBatch = async () => {
     if (!batch.length) return;
@@ -60,7 +61,7 @@ async function main() {
       } catch { rejected += 1; }
     }
     await insertBatch();
-    const [exitCode] = await once(zstd, "close");
+    const [exitCode] = await zstdClosed;
     if (exitCode !== 0) throw new Error("Zstandard decompression failed; the import is incomplete.");
     await client.query(
       "insert into public.lichess_puzzle_imports(dataset_version,imported_rows,rejected_rows,completed_at) values($1,$2,$3,now()) on conflict(dataset_version) do update set imported_rows=excluded.imported_rows,rejected_rows=excluded.rejected_rows,completed_at=now()",
