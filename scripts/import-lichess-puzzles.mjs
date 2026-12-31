@@ -1,4 +1,4 @@
-import { createReadStream } from "node:fs";
+import { existsSync } from "node:fs";
 import { createInterface } from "node:readline";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
@@ -9,6 +9,7 @@ const DATASET_VERSION = process.env.LICHESS_PUZZLE_DATASET_VERSION || "lichess-p
 const DATABASE_URL = process.env.SUPABASE_DB_URL;
 const DATASET_PATH = process.argv[2] || "/tmp/lichess_db_puzzle.csv.zst";
 const BATCH_SIZE = Math.max(100, Math.min(2000, Number(process.env.PUZZLE_IMPORT_BATCH_SIZE) || 1000));
+const DATASET_URL = "https://database.lichess.org/lichess_db_puzzle.csv.zst";
 
 function parseCsvLine(line) {
   const cells = []; let value = ""; let quoted = false;
@@ -29,6 +30,21 @@ async function main() {
   const { Client } = await import("pg");
   const client = new Client({ connectionString: DATABASE_URL, ssl: { rejectUnauthorized: false }, statement_timeout: 120000 });
   await client.connect();
+  try {
+    const existing = await client.query("select 1 from public.lichess_puzzle_imports where dataset_version=$1 limit 1", [DATASET_VERSION]);
+    if (existing.rowCount && process.env.FORCE_PUZZLE_IMPORT !== "1") {
+      process.stdout.write("Dataset version "+DATASET_VERSION+" is already imported; skipping the download. Set FORCE_PUZZLE_IMPORT=1 to rebuild it.\n");
+      return;
+    }
+  } catch (error) {
+    throw new Error("The puzzle-library migration must be applied before importing: "+error.message);
+  }
+  if (!existsSync(DATASET_PATH)) {
+    process.stdout.write("Downloading the official Lichess CC0 puzzle database…\n");
+    const curl = spawn("curl", ["--fail","--location","--retry","5","--retry-all-errors","--output",DATASET_PATH,DATASET_URL], { stdio: "inherit" });
+    const [curlCode] = await once(curl, "close");
+    if (curlCode !== 0) throw new Error("Could not download the official Lichess puzzle database.");
+  }
   let imported = 0, rejected = 0, batch = [];
   const zstd = spawn("zstd", ["-dc", DATASET_PATH], { stdio: ["ignore", "pipe", "inherit"] });
   const zstdClosed = once(zstd, "close");
