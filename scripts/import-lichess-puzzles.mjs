@@ -45,7 +45,7 @@ async function main() {
     process.stdout.write("Downloading the official Lichess CC0 puzzle database…\n");
     const curl = spawn("curl", ["--fail","--location","--retry","5","--retry-all-errors","--output",DATASET_PATH,DATASET_URL], { stdio: "inherit" });
     const [curlCode] = await once(curl, "close");
-    if (curlCode !== 0) throw new Error("Could not download the official Lichess puzzle database.");
+    if (curlCode !== 0) { await client.end(); throw new Error("Could not download the official Lichess puzzle database."); }
   }
   let imported = 0, rejected = 0, batch = [];
   const zstd = spawn("zstd", ["-dc", DATASET_PATH], { stdio: ["ignore", "pipe", "inherit"] });
@@ -81,6 +81,7 @@ async function main() {
     await insertBatch();
     const [exitCode] = await zstdClosed;
     if (exitCode !== 0) throw new Error("Zstandard decompression failed; the import is incomplete.");
+    await client.query("analyze public.lichess_puzzles");
     await client.query(
       "insert into public.lichess_puzzle_imports(dataset_version,imported_rows,rejected_rows,completed_at) values($1,$2,$3,now()) on conflict(dataset_version) do update set imported_rows=excluded.imported_rows,rejected_rows=excluded.rejected_rows,completed_at=now()",
       [DATASET_VERSION, imported, rejected]
