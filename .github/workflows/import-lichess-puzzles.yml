@@ -17,7 +17,7 @@ jobs:
           node-version: 22
           cache: npm
       - name: Install project dependencies and PostgreSQL client
-        run: npm ci && npm install --no-save --package-lock=false pg
+        run: npm install && npm install --no-save --package-lock=false pg
       - name: Install Zstandard
         run: sudo apt-get update && sudo apt-get install -y zstd
       - name: Download official Lichess CC0 puzzle database
