@@ -1,6 +1,7 @@
 import { createReadStream } from "node:fs";
 import { createInterface } from "node:readline";
 import { spawn } from "node:child_process";
+import { once } from "node:events";
 import { pathToFileURL } from "node:url";
 import { validateLichessCsvPuzzle } from "../src/puzzle-library-logic.js";
 
@@ -59,6 +60,8 @@ async function main() {
       } catch { rejected += 1; }
     }
     await insertBatch();
+    const [exitCode] = await once(zstd, "close");
+    if (exitCode !== 0) throw new Error("Zstandard decompression failed; the import is incomplete.");
     await client.query(
       "insert into public.lichess_puzzle_imports(dataset_version,imported_rows,rejected_rows,completed_at) values($1,$2,$3,now()) on conflict(dataset_version) do update set imported_rows=excluded.imported_rows,rejected_rows=excluded.rejected_rows,completed_at=now()",
       [DATASET_VERSION, imported, rejected]
