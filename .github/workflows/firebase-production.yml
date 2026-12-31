@@ -131,6 +131,11 @@ jobs:
             --header "Content-Type: application/json" \
             --data '{"external_anonymous_users_enabled":true}'
 
+      - name: Install PostgreSQL client for writable Supabase migrations
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+
       - name: Apply Social Hub database migration
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
